@@ -2446,6 +2446,8 @@
     "pace_quiet_description": "Fellows with no recent activity",
     "pace_minors": "Under 18",
     "pace_minors_description": "Fellows who are under 18",
+    "submissions_to_review": "Submissions to review",
+    "submissions_to_review_description": "Submitted work that has not been graded",
     "recent_enrollments": "Recent Enrollments",
     "publish_first_course": "Publish Your First Course",
     "publish_first_course_description": "To track enrollments, publish a course and invite students",

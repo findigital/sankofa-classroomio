@@ -6,8 +6,8 @@
   import AwardIcon from '@lucide/svelte/icons/award';
   import BookIcon from '@lucide/svelte/icons/book';
   import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
+  import ClipboardCheckIcon from '@lucide/svelte/icons/clipboard-check';
   import MoonIcon from '@lucide/svelte/icons/moon';
-  import ShieldIcon from '@lucide/svelte/icons/shield';
   import UsersIcon from '@lucide/svelte/icons/users';
   import { Skeleton } from '@cio/ui/base/skeleton';
 
@@ -40,10 +40,12 @@
 
   const overdueFellows = $derived(paceApi.fellows?.filter((fellow) => fellow.flags.includes('overdue')).length ?? 0);
   const quietFellows = $derived(paceApi.fellows?.filter((fellow) => fellow.flags.includes('gone_quiet')).length ?? 0);
-  const minorFellows = $derived(paceApi.fellows?.filter((fellow) => fellow.isMinor).length ?? 0);
   const paceHref = $derived(resolve(`${$currentOrgPath}/pace`, {}));
 
   const stats = $derived(data.stats);
+  const submissionsHref = $derived(
+    stats?.submissionsCourseId ? resolve(`/courses/${stats.submissionsCourseId}/submissions`, {}) : undefined
+  );
   const loginActivity = $derived(data.loginActivity);
   const recentCertifications = $derived(stats?.recentCertifications || []);
   const numberOfCourses = $derived(stats?.numberOfCourses || 0);
@@ -73,7 +75,7 @@
         <div class="grid w-full min-w-0 grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {#if isStaff}
             {#if paceApi.fellows === null}
-              {#each [0, 1, 2] as index (index)}
+              {#each [0, 1] as index (index)}
                 <Skeleton class="h-28 w-full rounded-xl" />
               {/each}
             {:else}
@@ -97,14 +99,18 @@
                   href: paceHref
                 }}
               />
+            {/if}
+            {#if !stats}
+              <Skeleton class="h-28 w-full rounded-xl" />
+            {:else}
               <ActivityCard
                 activity={{
-                  icon: ShieldIcon,
-                  title: $t('dashboard.pace_minors'),
-                  percentage: minorFellows,
-                  description: $t('dashboard.pace_minors_description'),
+                  icon: ClipboardCheckIcon,
+                  title: $t('dashboard.submissions_to_review'),
+                  percentage: stats.submissionsToReview,
+                  description: $t('dashboard.submissions_to_review_description'),
                   hidePercentage: true,
-                  href: paceHref
+                  href: submissionsHref
                 }}
               />
             {/if}

@@ -20,6 +20,7 @@ vi.mock('@cio/db/queries/dash', () => ({
   getDashOrgStats: vi.fn(),
   getCourseStats: vi.fn(),
   getRecentCertifications: vi.fn(),
+  getSubmissionsToReview: vi.fn(),
   getTotalCertificatesIssued: vi.fn(),
   getOrgStudentLoginsByDayOfWeek: vi.fn(),
   getUserLoginStreak: vi.fn()
@@ -33,6 +34,7 @@ import {
   getCourseStats,
   getDashOrgStats,
   getRecentCertifications,
+  getSubmissionsToReview,
   getTotalCertificatesIssued
 } from '@cio/db/queries/dash';
 import { getOrganisationAnalytics } from '@api/services/dash';
@@ -41,6 +43,8 @@ const sampleAnalytics = {
   totalCertificates: 2,
   numberOfCourses: 8,
   totalStudents: 10,
+  submissionsToReview: 0,
+  submissionsCourseId: null,
   topCourses: [],
   recentCertifications: []
 };
@@ -53,6 +57,7 @@ describe('getOrganisationAnalytics cache', () => {
     vi.mocked(getCourseStats).mockResolvedValue([]);
     vi.mocked(getRecentCertifications).mockResolvedValue([]);
     vi.mocked(getTotalCertificatesIssued).mockResolvedValue([{ count: 2 }]);
+    vi.mocked(getSubmissionsToReview).mockResolvedValue([]);
   });
 
   it('computes from the database on cache miss and writes the payload', async () => {

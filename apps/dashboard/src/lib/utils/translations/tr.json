@@ -2339,7 +2339,9 @@
     "pace_quiet": "Gone quiet",
     "pace_quiet_description": "Fellows with no recent activity",
     "pace_minors": "Under 18",
-    "pace_minors_description": "Fellows who are under 18"
+    "pace_minors_description": "Fellows who are under 18",
+    "submissions_to_review": "Submissions to review",
+    "submissions_to_review_description": "Submitted work that has not been graded"
   },
   "ai": {
     "help_me": "Yazmama yardım et",

@@ -12,9 +12,11 @@ import {
   isNotNull,
   lesson,
   lessonCompletion,
+  ne,
   organizationmember,
   profile,
-  sql
+  sql,
+  submission
 } from '@db/drizzle';
 
 import { ROLE } from '@cio/utils/constants';
@@ -69,6 +71,19 @@ export function getCourseStats(orgId: string) {
     .where(sql`${subquery.totalStudents} > 0`)
     .orderBy(desc(subquery.totalStudents), desc(subquery.completedLessons))
     .limit(5);
+}
+
+export function getSubmissionsToReview(orgId: string) {
+  return db
+    .select({
+      courseId: course.id,
+      count: sql<number>`COUNT(${submission.id})::int`.as('review_count')
+    })
+    .from(submission)
+    .innerJoin(course, eq(course.id, submission.courseId))
+    .innerJoin(group, eq(group.id, course.groupId))
+    .where(and(eq(group.organizationId, orgId), ne(submission.gradingState, 'completed')))
+    .groupBy(course.id);
 }
 
 export function getRecentEnrollments(orgId: string) {
