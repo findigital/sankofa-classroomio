@@ -13,6 +13,7 @@
   import NotificationsPanel from '$features/notifications/components/notifications-panel.svelte';
   import AppSetup from './app-setup.svelte';
   import VisitOrgSiteBtn from '$features/ui/visit-org-site-btn.svelte';
+  import { t } from '$lib/utils/functions/translations';
 
   const siteName = $derived($currentOrg.siteName);
   const notificationCount = $derived(notificationsApi.unreadCount);
@@ -51,7 +52,13 @@
       <Popover.Root>
         <Popover.Trigger>
           {#snippet child({ props })}
-            <Button {...props} variant="secondary" size="icon" testId="app-notifications-trigger">
+            <Button
+              {...props}
+              variant="secondary"
+              size="icon"
+              testId="app-notifications-trigger"
+              aria-label={$t('notifications.title')}
+            >
               <BellIcon class="custom rounded-full" />
             </Button>
           {/snippet}

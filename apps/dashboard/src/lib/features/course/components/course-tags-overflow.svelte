@@ -107,20 +107,10 @@
           <Item.SubDescription
             class="ui:border-border inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2"
           >
-            <span
-              class="ui:bg-primary/60 inline-block h-1.5 w-1.5 shrink-0 rounded-full"
-              style={tag.color ? `background-color: ${tag.color}` : undefined}
-              aria-hidden="true"
-            ></span>
             <span>{tag.name}</span>
           </Item.SubDescription>
         {:else}
           <span class="ui:text-muted-foreground text-2xs inline-flex shrink-0 items-center gap-1.5">
-            <span
-              class="ui:bg-primary/60 inline-block h-1.5 w-1.5 shrink-0 rounded-full"
-              style={tag.color ? `background-color: ${tag.color}` : undefined}
-              aria-hidden="true"
-            ></span>
             <span>{tag.name}</span>
           </span>
         {/if}
@@ -148,20 +138,10 @@
           <Item.SubDescription
             class="ui:border-border inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2"
           >
-            <span
-              class="ui:bg-primary/60 inline-block h-1.5 w-1.5 shrink-0 rounded-full"
-              style={tag.color ? `background-color: ${tag.color}` : undefined}
-              aria-hidden="true"
-            ></span>
             <span>{tag.name}</span>
           </Item.SubDescription>
         {:else}
           <span class="inline-flex shrink-0 items-center gap-1.5">
-            <span
-              class="ui:bg-primary/60 inline-block h-1.5 w-1.5 shrink-0 rounded-full"
-              style={tag.color ? `background-color: ${tag.color}` : undefined}
-              aria-hidden="true"
-            ></span>
             <span>{tag.name}</span>
           </span>
         {/if}

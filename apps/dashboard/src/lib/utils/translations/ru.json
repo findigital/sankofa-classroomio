@@ -3421,7 +3421,7 @@
     "compliance_met": "выполнено {completed} из {total}",
     "required_courses_completed": "Пройдено {completed} из {total} обязательных курсов",
     "streak": "Серия",
-    "days_active": "дней активности",
+    "days_active": "{count, plural, one {day active} other {days active}}",
     "items_done": "{completed} из {total} выполнено",
     "login_activity_title": "Активность входа учащихся",
     "login_activity_description": "Самые активные дни недели (последние 90 дней)",
@@ -3430,7 +3430,16 @@
     "open_academy": "Ваша академия",
     "explore_more_courses": "Ознакомьтесь с другими курсами",
     "view_more": "Посмотреть больше",
-    "upcoming_sessions_heading": "Живые сессии"
+    "upcoming_sessions_heading": "Живые сессии",
+    "heading": "Dashboard",
+    "top_courses_empty": "No enrolled courses yet",
+    "top_courses_empty_description": "Publish a course and enroll a student to see it ranked here.",
+    "pace_overdue": "Overdue",
+    "pace_overdue_description": "Fellows with work past its due date",
+    "pace_quiet": "Gone quiet",
+    "pace_quiet_description": "Fellows with no recent activity",
+    "pace_minors": "Under 18",
+    "pace_minors_description": "Fellows who are under 18"
   },
   "schedule": {
     "title": "Ваше расписание",
@@ -3705,7 +3714,7 @@
     "widgets": "Виджеты",
     "stats": "Статистика",
     "analytics": "Аналитика",
-    "compliance": "Соответствие требованиям",
+    "compliance": "Fellowship requirements",
     "cohorts": "Когорты",
     "exit_course": "Выйти из этого курса",
     "exit_cohort": "Выйти из этой когорты",
@@ -3724,7 +3733,7 @@
   "media_manager": {
     "page_title": "Медиаменеджер",
     "heading": "Медиа-менеджер",
-    "empty": "Активы не найдены",
+    "empty": "No files yet",
     "usage": {
       "title": "Где используется",
       "description": "Текущие ссылки на использование",
@@ -3877,7 +3886,7 @@
     "common": {
       "not_available": "Н/Д"
     },
-    "empty_description": "Актив не существует или недоступен в этой организации.",
+    "empty_description": "Upload your first file.",
     "page_subtitle": "Храните файлы, видео и ссылки для курсов в одной библиотеке.",
     "thumbnails": {
       "manage_title": "Управление миниатюрами",
@@ -3941,7 +3950,7 @@
     "integrations": {
       "heading": "Telegram",
       "sub_heading": "Подключите свою учетную запись к Telegram, чтобы получать уведомления о любых изменениях в приложении.",
-      "step_authenticate": "Шаг 1. Подтвердите свою учетную запись с помощью бота ClassroomIO.",
+      "step_authenticate": "Step 1: Authenticate your account via the Telegram bot.",
       "open_bot_button": "Открыть бот",
       "step_chatId": "Шаг 2. Введите идентификатор чата, предоставленный вам ботом.",
       "connect_button": "Подключиться",
@@ -4281,7 +4290,7 @@
       "gallery": {
         "heading": "Популярные темы",
         "description": "Создан с использованием основных функций, которые можно легко настроить — кодирование не требуется.",
-        "by_classroomio": "от ClassroomIO",
+        "by_classroomio": "Example",
         "add": "Добавить",
         "upgrade": "Обновить",
         "apply_theme": "Применить тему",
@@ -4589,7 +4598,8 @@
       "toggles": {
         "courseCompletion": {
           "label": "Завершение курса и сертификаты",
-          "description": "Отправлять письмо студентам, когда они завершают курс и получают сертификат."
+          "description": "Отправлять письмо студентам, когда они завершают курс и получают сертификат.",
+          "description_learner": "Email you when you complete a course and earn a certificate."
         },
         "enrollmentWelcome": {
           "label": "Приветственные письма при записи",
@@ -4597,23 +4607,28 @@
         },
         "session": {
           "label": "Напоминания и обновления живых сессий",
-          "description": "Отправлять письмо студентам перед живыми сессиями и при изменении деталей сессии."
+          "description": "Отправлять письмо студентам перед живыми сессиями и при изменении деталей сессии.",
+          "description_learner": "Email you before live sessions and when session details change."
         },
         "cohortReminder": {
           "label": "Напоминания о целях когорты",
-          "description": "Отправлять письмо студентам о предстоящих или просроченных целях обучения когорты."
+          "description": "Отправлять письмо студентам о предстоящих или просроченных целях обучения когорты.",
+          "description_learner": "Email you about upcoming or overdue cohort goals."
         },
         "quizAssigned": {
           "label": "Назначено упражнение",
-          "description": "Отправлять письмо студентам, когда упражнение назначено или напоминается."
+          "description": "Отправлять письмо студентам, когда упражнение назначено или напоминается.",
+          "description_learner": "Email you when an exercise is assigned."
         },
         "newsfeed": {
           "label": "Объявления курса и комментарии",
-          "description": "Отправлять письмо участникам курса о новых публикациях и комментариях в ленте."
+          "description": "Отправлять письмо участникам курса о новых публикациях и комментариях в ленте.",
+          "description_learner": "Email you about new posts and comments."
         },
         "gradingResult": {
           "label": "Review results",
-          "description": "Email students when their submission is reviewed or updated."
+          "description": "Email students when their submission is reviewed or updated.",
+          "description_learner": "Email you when a submission is reviewed or updated."
         },
         "newSubmission": {
           "label": "New submissions to review",
@@ -4651,7 +4666,7 @@
           "description": "Записи, сдачи, уроки, объявления и завершения в ваших курсах."
         }
       },
-      "personal_page_subtitle": "Выберите, какие уведомления по электронной почте вы получаете от ClassroomIO."
+      "personal_page_subtitle": "Choose which emails you receive."
     },
     "account": {
       "language": "Язык",
@@ -5070,7 +5085,8 @@
       "title": "This catalog is for members",
       "description": "Only members of this academy can browse courses here. Sign in with a member account, or ask an administrator for access.",
       "sign_in": "Sign in"
-    }
+    },
+    "member_sign_in": "Sign in"
   },
   "tags_admin": {
     "page_title": "Теги",
@@ -5119,7 +5135,8 @@
       "save": "Сохранить",
       "cancel": "Отмена",
       "actions_menu": "Действия с тегами",
-      "delete_tag": "Delete tag"
+      "delete_tag": "Delete tag",
+      "actions_for": "Actions for {name}"
     },
     "common": {
       "not_available": "Н/Д"
@@ -5887,8 +5904,8 @@
     }
   },
   "compliance": {
-    "title": "Соответствие требованиям",
-    "subtitle": "Отслеживайте статус сертификации по каждому курсу соответствия в вашей организации.",
+    "title": "Fellowship requirements",
+    "subtitle": "Track each fellow's required courses.",
     "learners": {
       "heading": "Студенты",
       "subtitle": "{count, number} совпадение",
@@ -5902,7 +5919,7 @@
     "courses": {
       "heading": "Курсы",
       "description": "Курсы соответствия с подсчетом статуса студента",
-      "empty": "Курсов соответствия пока нет",
+      "empty": "No fellowship requirements yet",
       "course": "Курс",
       "learners": "Студенты",
       "completion": "Завершение"
@@ -5934,7 +5951,8 @@
     },
     "summary": {
       "heading": "Статус студентов",
-      "description": "Учитывается среди студентов на всех курсах соответствия."
+      "description": "Учитывается среди студентов на всех курсах соответствия.",
+      "none": "No fellowship requirement records yet."
     }
   },
   "public_course": {
@@ -6783,7 +6801,7 @@
     "ratio": "{completed}/{required}",
     "last_activity_never": "No activity yet",
     "last_activity_today": "Today",
-    "last_activity_days": "{days} days ago",
+    "last_activity_days": "{days, plural, one {# day ago} other {# days ago}}",
     "minor_yes": "Under 18",
     "minor_no": "18 or over",
     "filters": {

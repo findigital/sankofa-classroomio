@@ -220,24 +220,24 @@ export function getFooterTokens(variant: OrgLandingPageTheme): FooterRegionToken
       root: 'ui:bg-[#ebeae3] ui:text-[#1a1a1a] ui:py-14 ui:px-4 ui:sm:px-6 ui:md:py-16',
       container: 'ui:max-w-[1240px] ui:mx-auto',
       compactRow:
-        'ui:flex ui:flex-col ui:gap-3 ui:items-start ui:md:flex-row ui:md:items-center ui:md:justify-between ui:text-sm ui:text-[#76746c]',
+        'ui:flex ui:flex-col ui:gap-3 ui:items-start ui:md:flex-row ui:md:items-center ui:md:justify-between ui:text-sm ui:text-[#5e5c54]',
       bottomRow:
-        'ui:flex ui:flex-col ui:gap-3 ui:sm:flex-row ui:sm:items-center ui:sm:justify-between ui:mt-12 ui:pt-6 ui:border-t ui:border-[#d9d8d0] ui:text-xs ui:text-[#76746c]',
+        'ui:flex ui:flex-col ui:gap-3 ui:sm:flex-row ui:sm:items-center ui:sm:justify-between ui:mt-12 ui:pt-6 ui:border-t ui:border-[#d9d8d0] ui:text-xs ui:text-[#5e5c54]',
       brandName:
         'ui:font-semibold ui:text-base ui:tracking-tight ui:text-[#1a1a1a] ui:flex ui:items-center ui:gap-2 ui:no-underline ui:break-words',
-      brandTagline: 'ui:text-sm ui:text-[#76746c] ui:break-words ui:mt-3 ui:max-w-[260px] ui:leading-relaxed',
-      columnHeading: 'ui:text-[13px] ui:font-normal ui:text-[#76746c] ui:mb-3',
+      brandTagline: 'ui:text-sm ui:text-[#5e5c54] ui:break-words ui:mt-3 ui:max-w-[260px] ui:leading-relaxed',
+      columnHeading: 'ui:text-[13px] ui:font-normal ui:text-[#5e5c54] ui:mb-3',
       columnLink:
         'ui:block ui:text-sm ui:text-[#2c2b29] ui:hover:text-[#1a1a1a] ui:transition-colors ui:break-words ui:py-1 ui:md:py-0 ui:no-underline',
       columnCta:
-        'ui:text-sm ui:font-medium ui:text-[#c25237] ui:inline-flex ui:items-center ui:gap-1.5 ui:mt-3 ui:no-underline ui:hover:underline',
+        'ui:text-sm ui:font-medium ui:text-[#a8452c] ui:inline-flex ui:items-center ui:gap-1.5 ui:mt-3 ui:no-underline ui:hover:underline',
       socialWrap: 'ui:flex ui:flex-wrap ui:gap-3 ui:mt-4 ui:list-none ui:m-0 ui:p-0',
       socialIcon:
-        'ui:inline-flex ui:items-center ui:justify-center ui:text-[#76746c] ui:hover:text-[#1a1a1a] ui:transition-colors ui:no-underline',
+        'ui:inline-flex ui:items-center ui:justify-center ui:text-[#5e5c54] ui:hover:text-[#1a1a1a] ui:transition-colors ui:no-underline',
       bottomText: 'ui:break-words',
       bottomLinksWrap: 'ui:flex ui:flex-wrap ui:gap-x-6 ui:gap-y-2 ui:justify-start ui:sm:justify-end',
       bottomLink:
-        'ui:text-xs ui:text-[#76746c] ui:hover:text-[#1a1a1a] ui:transition-colors ui:break-words ui:inline-block ui:py-1 ui:md:py-0 ui:no-underline',
+        'ui:text-xs ui:text-[#5e5c54] ui:hover:text-[#1a1a1a] ui:transition-colors ui:break-words ui:inline-block ui:py-1 ui:md:py-0 ui:no-underline',
       logoImg: 'ui:h-6 ui:md:h-7 ui:w-auto'
     };
   }

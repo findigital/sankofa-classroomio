@@ -470,11 +470,12 @@
     "back": "Back"
   },
   "compliance": {
-    "title": "Compliance",
-    "subtitle": "Track certification status across every compliance course in your organization.",
+    "title": "Fellowship requirements",
+    "subtitle": "Track each fellow's required courses.",
     "summary": {
       "heading": "Student status",
-      "description": "Counts across students in all compliance courses."
+      "description": "Counts across students in all compliance courses.",
+      "none": "No fellowship requirement records yet."
     },
     "tabs": {
       "courses": "By course",
@@ -504,7 +505,7 @@
     "courses": {
       "heading": "Courses",
       "description": "Compliance courses with student status counts",
-      "empty": "No compliance courses yet",
+      "empty": "No fellowship requirements yet",
       "course": "Course",
       "learners": "Students",
       "completion": "Completion"
@@ -734,7 +735,7 @@
       "heading": "Notifications",
       "page_title": "Notifications",
       "page_subtitle": "Choose which email notifications you receive and, as an admin, which emails your organization sends.",
-      "personal_page_subtitle": "Choose which email notifications you receive from ClassroomIO.",
+      "personal_page_subtitle": "Choose which emails you receive.",
       "personal": {
         "heading": "Your email preferences",
         "description": "These apply to emails sent to you in this organization. Your organization may still disable certain emails for everyone.",
@@ -773,23 +774,28 @@
         },
         "gradingResult": {
           "label": "Review results",
-          "description": "Email students when their submission is reviewed or updated."
+          "description": "Email students when their submission is reviewed or updated.",
+          "description_learner": "Email you when a submission is reviewed or updated."
         },
         "newsfeed": {
           "label": "Course announcements and comments",
-          "description": "Email course members about new posts and comments on the newsfeed."
+          "description": "Email course members about new posts and comments on the newsfeed.",
+          "description_learner": "Email you about new posts and comments."
         },
         "quizAssigned": {
           "label": "Exercise assigned",
-          "description": "Email students when an exercise is assigned or nudged."
+          "description": "Email students when an exercise is assigned or nudged.",
+          "description_learner": "Email you when an exercise is assigned."
         },
         "cohortReminder": {
           "label": "Cohort goal reminders",
-          "description": "Email students about upcoming or overdue cohort learning goals."
+          "description": "Email students about upcoming or overdue cohort learning goals.",
+          "description_learner": "Email you about upcoming or overdue cohort goals."
         },
         "session": {
           "label": "Live session reminders and updates",
-          "description": "Email students before live sessions and when session details change."
+          "description": "Email students before live sessions and when session details change.",
+          "description_learner": "Email you before live sessions and when session details change."
         },
         "enrollmentWelcome": {
           "label": "Enrollment welcome emails",
@@ -797,7 +803,8 @@
         },
         "courseCompletion": {
           "label": "Course completion and certificates",
-          "description": "Email students when they complete a course and earn a certificate."
+          "description": "Email students when they complete a course and earn a certificate.",
+          "description_learner": "Email you when you complete a course and earn a certificate."
         }
       }
     },
@@ -1070,7 +1077,7 @@
       "gallery": {
         "heading": "Popular themes",
         "description": "Made with core features you can easily customize — no coding needed.",
-        "by_classroomio": "by ClassroomIO",
+        "by_classroomio": "Example",
         "add": "Add",
         "upgrade": "Upgrade",
         "apply_theme": "Apply Theme",
@@ -1354,7 +1361,7 @@
       "page_subtitle": "Connect Telegram to get notified when important things happen.",
       "heading": "Telegram",
       "sub_heading": "Connect your account to telegram to get notified of any change within the application.",
-      "step_authenticate": "Step 1: Authenticate your account via the ClassroomIO bot.",
+      "step_authenticate": "Step 1: Authenticate your account via the Telegram bot.",
       "open_bot_button": "Open Bot",
       "step_chatId": "Step 2: Enter the Chat ID given to you by the bot.",
       "connect_button": "Connect",
@@ -1442,8 +1449,8 @@
     "page_title": "Media Manager",
     "heading": "Media Manager",
     "page_subtitle": "Keep files, videos, and links for your courses in one library.",
-    "empty": "No assets found",
-    "empty_description": "The asset does not exist or is not available in this organization.",
+    "empty": "No files yet",
+    "empty_description": "Upload your first file.",
     "common": {
       "not_available": "N/A"
     },
@@ -1634,6 +1641,7 @@
       "create_tag": "Create Tag",
       "create_group": "Create Tag Group",
       "actions_menu": "Tag actions",
+      "actions_for": "Actions for {name}",
       "edit_group": "Edit Group",
       "edit_tag": "Edit Tag",
       "delete_tag": "Delete tag",
@@ -1711,7 +1719,8 @@
       "title": "This catalog is for members",
       "description": "Only members of this academy can browse courses here. Sign in with a member account, or ask an administrator for access.",
       "sign_in": "Sign in"
-    }
+    },
+    "member_sign_in": "Sign in"
   },
   "pace": {
     "page_title": "Fellow pace",
@@ -1723,7 +1732,7 @@
     "ratio": "{completed}/{required}",
     "last_activity_never": "No activity yet",
     "last_activity_today": "Today",
-    "last_activity_days": "{days} days ago",
+    "last_activity_days": "{days, plural, one {# day ago} other {# days ago}}",
     "minor_yes": "Under 18",
     "minor_no": "18 or over",
     "filters": {
@@ -1843,7 +1852,7 @@
     "dashboard": "Dashboard",
     "stats": "Stats",
     "analytics": "Analytics",
-    "compliance": "Compliance",
+    "compliance": "Fellowship requirements",
     "courses": "Courses",
     "tags": "Tags",
     "community": "Community",
@@ -2372,6 +2381,7 @@
     "no": "No Lesson on this day"
   },
   "dashboard": {
+    "heading": "Dashboard",
     "morning_heading": "Good Morning",
     "afternoon_heading": "Good Afternoon",
     "evening_heading": "Good Evening",
@@ -2401,7 +2411,7 @@
     "compliance_met": "{completed} of {total} met",
     "required_courses_completed": "{completed} of {total} required courses completed",
     "streak": "Streak",
-    "days_active": "days active",
+    "days_active": "{count, plural, one {day active} other {days active}}",
     "no_courses": "No courses in progress yet",
     "start_course": "Once you start a course, your progress will reflect here",
     "lms_dashboard_hero": "Today is another day to bring you closer to your learning goals. Don’t give up, the more you learn the better you get.",
@@ -2428,6 +2438,14 @@
     "completion": "completion",
     "create_first_course": "Create Your First Course",
     "create_first_course_description": "Start creating courses to track course progress",
+    "top_courses_empty": "No enrolled courses yet",
+    "top_courses_empty_description": "Publish a course and enroll a student to see it ranked here.",
+    "pace_overdue": "Overdue",
+    "pace_overdue_description": "Fellows with work past its due date",
+    "pace_quiet": "Gone quiet",
+    "pace_quiet_description": "Fellows with no recent activity",
+    "pace_minors": "Under 18",
+    "pace_minors_description": "Fellows who are under 18",
     "recent_enrollments": "Recent Enrollments",
     "publish_first_course": "Publish Your First Course",
     "publish_first_course_description": "To track enrollments, publish a course and invite students",

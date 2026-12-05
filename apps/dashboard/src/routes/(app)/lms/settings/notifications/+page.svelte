@@ -29,7 +29,7 @@
 <Page.Header>
   <Page.HeaderContent>
     <Page.Title>{$t('settings.notifications.heading')}</Page.Title>
-    <Page.Subtitle>{$t('settings.notifications.page_subtitle')}</Page.Subtitle>
+    <Page.Subtitle>{$t('settings.notifications.personal_page_subtitle')}</Page.Subtitle>
   </Page.HeaderContent>
 </Page.Header>
 <Page.Body>

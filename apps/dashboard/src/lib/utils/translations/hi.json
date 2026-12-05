@@ -3421,7 +3421,7 @@
     "compliance_met": "{completed} में से {total} मिले",
     "required_courses_completed": "{total} आवश्यक पाठ्यक्रमों में से {completed} पूर्ण",
     "streak": "लकीर",
-    "days_active": "सक्रिय दिन",
+    "days_active": "{count, plural, one {day active} other {days active}}",
     "items_done": "{completed} का {total} हो गया",
     "login_activity_title": "छात्र लॉगिन गतिविधि",
     "login_activity_description": "सप्ताह के सर्वाधिक सक्रिय दिन (पिछले 90 दिन)",
@@ -3430,7 +3430,16 @@
     "open_academy": "आपकी अकादमी",
     "explore_more_courses": "अधिक पाठ्यक्रम खोजें",
     "view_more": "और देखें",
-    "upcoming_sessions_heading": "लाइव सत्र"
+    "upcoming_sessions_heading": "लाइव सत्र",
+    "heading": "Dashboard",
+    "top_courses_empty": "No enrolled courses yet",
+    "top_courses_empty_description": "Publish a course and enroll a student to see it ranked here.",
+    "pace_overdue": "Overdue",
+    "pace_overdue_description": "Fellows with work past its due date",
+    "pace_quiet": "Gone quiet",
+    "pace_quiet_description": "Fellows with no recent activity",
+    "pace_minors": "Under 18",
+    "pace_minors_description": "Fellows who are under 18"
   },
   "schedule": {
     "title": "आपका शेड्यूल",
@@ -3705,7 +3714,7 @@
     "widgets": "विजेट्स",
     "stats": "आँकड़े",
     "analytics": "विश्लेषिकी",
-    "compliance": "अनुपालन",
+    "compliance": "Fellowship requirements",
     "cohorts": "कोहोर्ट",
     "exit_course": "इस पाठ्यक्रम से बाहर निकलें",
     "exit_cohort": "इस कोहोर्ट से बाहर निकलें",
@@ -3724,7 +3733,7 @@
   "media_manager": {
     "page_title": "मीडिया मैनेजर",
     "heading": "मीडिया मैनेजर",
-    "empty": "कोई संपत्ति नहीं मिली",
+    "empty": "No files yet",
     "usage": {
       "title": "कहाँ उपयोग किया जाता है",
       "description": "के लिए वर्तमान उपयोग संदर्भ",
@@ -3877,7 +3886,7 @@
     "common": {
       "not_available": "एन/ए"
     },
-    "empty_description": "संपत्ति इस संगठन में मौजूद नहीं है या उपलब्ध नहीं है.",
+    "empty_description": "Upload your first file.",
     "page_subtitle": "अपने पाठ्यक्रमों की फ़ाइलें, वीडियो और लिंक एक लाइब्रेरी में रखें।",
     "thumbnails": {
       "manage_title": "थंबनेल प्रबंधित करें",
@@ -3941,7 +3950,7 @@
     "integrations": {
       "heading": "टेलीग्राम",
       "sub_heading": "एप्लिकेशन में किसी भी बदलाव की सूचना पाने के लिए अपने खाते को टेलीग्राम से कनेक्ट करें।",
-      "step_authenticate": "चरण 1: ClassroomIO बॉट के माध्यम से अपने खाते को प्रमाणित करें।",
+      "step_authenticate": "Step 1: Authenticate your account via the Telegram bot.",
       "open_bot_button": "बॉट खोलें",
       "step_chatId": "चरण 2: बॉट द्वारा आपको दी गई चैट आईडी दर्ज करें।",
       "connect_button": "कनेक्ट करें",
@@ -4281,7 +4290,7 @@
       "gallery": {
         "heading": "लोकप्रिय विषय",
         "description": "मुख्य विशेषताओं के साथ बनाया गया जिसे आप आसानी से अनुकूलित कर सकते हैं - किसी कोडिंग की आवश्यकता नहीं है।",
-        "by_classroomio": "क्लासरूमआईओ द्वारा",
+        "by_classroomio": "Example",
         "add": "जोड़ें",
         "upgrade": "अपग्रेड करें",
         "apply_theme": "थीम लागू करें",
@@ -4589,7 +4598,8 @@
       "toggles": {
         "courseCompletion": {
           "label": "पाठ्यक्रम पूर्णता और प्रमाणपत्र",
-          "description": "जब छात्र पाठ्यक्रम पूरा करें और प्रमाणपत्र प्राप्त करें तो ईमेल भेजें।"
+          "description": "जब छात्र पाठ्यक्रम पूरा करें और प्रमाणपत्र प्राप्त करें तो ईमेल भेजें।",
+          "description_learner": "Email you when you complete a course and earn a certificate."
         },
         "enrollmentWelcome": {
           "label": "नामांकन स्वागत ईमेल",
@@ -4597,23 +4607,28 @@
         },
         "session": {
           "label": "लाइव सत्र अनुस्मारक और अपडेट",
-          "description": "लाइव सत्रों से पहले और सत्र विवरण बदलने पर छात्रों को ईमेल भेजें।"
+          "description": "लाइव सत्रों से पहले और सत्र विवरण बदलने पर छात्रों को ईमेल भेजें।",
+          "description_learner": "Email you before live sessions and when session details change."
         },
         "cohortReminder": {
           "label": "समूह लक्ष्य अनुस्मारक",
-          "description": "आगामी या अतिदेय समूह सीखने के लक्ष्यों के बारे में छात्रों को ईमेल भेजें।"
+          "description": "आगामी या अतिदेय समूह सीखने के लक्ष्यों के बारे में छात्रों को ईमेल भेजें।",
+          "description_learner": "Email you about upcoming or overdue cohort goals."
         },
         "quizAssigned": {
           "label": "अभ्यास असाइन किया गया",
-          "description": "जब अभ्यास असाइन या याद दिलाया जाए तो छात्रों को ईमेल भेजें।"
+          "description": "जब अभ्यास असाइन या याद दिलाया जाए तो छात्रों को ईमेल भेजें।",
+          "description_learner": "Email you when an exercise is assigned."
         },
         "newsfeed": {
           "label": "पाठ्यक्रम घोषणाएँ और टिप्पणियाँ",
-          "description": "न्यूज़फ़ीड पर नई पोस्ट और टिप्पणियों के बारे में पाठ्यक्रम सदस्यों को ईमेल भेजें।"
+          "description": "न्यूज़फ़ीड पर नई पोस्ट और टिप्पणियों के बारे में पाठ्यक्रम सदस्यों को ईमेल भेजें।",
+          "description_learner": "Email you about new posts and comments."
         },
         "gradingResult": {
           "label": "Review results",
-          "description": "Email students when their submission is reviewed or updated."
+          "description": "Email students when their submission is reviewed or updated.",
+          "description_learner": "Email you when a submission is reviewed or updated."
         },
         "newSubmission": {
           "label": "New submissions to review",
@@ -4651,7 +4666,7 @@
           "description": "आपके पाठ्यक्रमों में नामांकन, सबमिशन, पाठ, घोषणाएँ और पूर्णता।"
         }
       },
-      "personal_page_subtitle": "चुनें कि आप ClassroomIO से कौन सी ईमेल सूचनाएँ प्राप्त करते हैं।"
+      "personal_page_subtitle": "Choose which emails you receive."
     },
     "account": {
       "language": "भाषा",
@@ -5070,7 +5085,8 @@
       "title": "This catalog is for members",
       "description": "Only members of this academy can browse courses here. Sign in with a member account, or ask an administrator for access.",
       "sign_in": "Sign in"
-    }
+    },
+    "member_sign_in": "Sign in"
   },
   "tags_admin": {
     "page_title": "टैग",
@@ -5119,7 +5135,8 @@
       "save": "सहेजें",
       "cancel": "रद्द करें",
       "actions_menu": "क्रियाएँ टैग करें",
-      "delete_tag": "Delete tag"
+      "delete_tag": "Delete tag",
+      "actions_for": "Actions for {name}"
     },
     "common": {
       "not_available": "एन/ए"
@@ -5887,8 +5904,8 @@
     }
   },
   "compliance": {
-    "title": "अनुपालन",
-    "subtitle": "अपने संगठन में प्रत्येक अनुपालन पाठ्यक्रम में प्रमाणन स्थिति को ट्रैक करें।",
+    "title": "Fellowship requirements",
+    "subtitle": "Track each fellow's required courses.",
     "learners": {
       "heading": "छात्र",
       "subtitle": "{count, number} मिलान",
@@ -5902,7 +5919,7 @@
     "courses": {
       "heading": "पाठ्यक्रम",
       "description": "छात्र स्थिति गणना के साथ अनुपालन पाठ्यक्रम",
-      "empty": "अभी तक कोई अनुपालन पाठ्यक्रम नहीं",
+      "empty": "No fellowship requirements yet",
       "course": "पाठ्यक्रम",
       "learners": "छात्र",
       "completion": "समापन"
@@ -5934,7 +5951,8 @@
     },
     "summary": {
       "heading": "छात्र स्थिति",
-      "description": "सभी अनुपालन पाठ्यक्रमों में छात्रों की गिनती होती है।"
+      "description": "सभी अनुपालन पाठ्यक्रमों में छात्रों की गिनती होती है।",
+      "none": "No fellowship requirement records yet."
     }
   },
   "public_course": {
@@ -6783,7 +6801,7 @@
     "ratio": "{completed}/{required}",
     "last_activity_never": "No activity yet",
     "last_activity_today": "Today",
-    "last_activity_days": "{days} days ago",
+    "last_activity_days": "{days, plural, one {# day ago} other {# days ago}}",
     "minor_yes": "Under 18",
     "minor_no": "18 or over",
     "filters": {

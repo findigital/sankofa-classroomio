@@ -25,6 +25,7 @@
   import { getPostJoinRedirect } from '$features/org/utils/org-join-redirect';
   import { onboardingApi } from '$features/onboarding/api/onboarding.svelte';
   import { PUBLIC_IS_SELFHOSTED } from '$env/static/public';
+  import { isGoogleAuthConfigured } from '$features/auth/utils/google-auth';
 
   let { data } = $props();
   const emailFromUrl = page.url.searchParams.get('email') ?? '';
@@ -69,11 +70,14 @@
   const inviteOnly = $derived(!!org?.settings?.signup?.inviteOnly);
   const signupRestricted = $derived($globalStore.isOrgSite && (org.disableSignup || (inviteOnly && !hasInviteContext)));
 
-  // Hide Google Auth if disabled for org
-  const hideGoogleAuth = $derived(!!($globalStore.isOrgSite && org.disableGoogleAuth));
+  let googleConfigured = $state(false);
+  const hideGoogleAuth = $derived(!googleConfigured || !!($globalStore.isOrgSite && org.disableGoogleAuth));
 
-  // Check if signup is disabled
   onMount(() => {
+    void isGoogleAuthConfigured().then((configured) => {
+      googleConfigured = configured;
+    });
+
     if ($globalStore.isOrgSite && org.disableSignup) {
       goto(resolve('/login?error=signup_disabled', {}));
     }

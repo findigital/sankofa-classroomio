@@ -5,6 +5,7 @@
   import { isYoutubeUrl, getYoutubeVideoId } from '../utils';
   import { PLYR_DEFAULT_CONTROLS } from './constants';
   import { classroomio } from '$lib/utils/services/api';
+  import { currentOrg } from '$lib/utils/store/org';
   import type Plyr from 'plyr';
 
   /**
@@ -28,6 +29,9 @@
     const built = classroomio.hls[':assetId']['*'].$url({ param: { assetId } });
     return built.toString().replace(/\/\*$/, '') + '/' + rest;
   }
+
+  const watermarkUrl = $derived($currentOrg.avatarUrl || '');
+  const watermarkAlt = $derived($currentOrg.name || '');
 
   interface Props {
     src: string;
@@ -169,12 +173,13 @@
     {/if}
   {/if}
 
-  <!-- ClassroomIO Logo Overlay -->
-  <div
-    class="plyr-logo-overlay absolute top-2 right-2 z-10 opacity-90 transition-opacity duration-200 ease-in-out hover:opacity-100"
-  >
-    <img src="/logo-192.png" alt="ClassroomIO" class="h-7 w-7 rounded-sm bg-white/90 p-0.5 shadow-sm" />
-  </div>
+  {#if watermarkUrl}
+    <div
+      class="plyr-logo-overlay absolute top-2 right-2 z-10 opacity-90 transition-opacity duration-200 ease-in-out hover:opacity-100"
+    >
+      <img src={watermarkUrl} alt={watermarkAlt} class="h-7 w-7 rounded-sm bg-white/90 p-0.5 shadow-sm" />
+    </div>
+  {/if}
 </div>
 
 <style>

@@ -1,6 +1,6 @@
 import * as schema from '@db/schema';
 
-import { and, asc, desc, eq, inArray, isNull, lt, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 
 import { db } from '@db/drizzle';
 
@@ -764,31 +764,90 @@ export async function selectPopularCourseTypes(orgId: string, fromDate: string, 
   }
 }
 
+function courseViewRangeStart(fromDate: string): string {
+  return `${fromDate}T00:00:00.000Z`;
+}
+
+function courseViewRangeEnd(toDate: string): string {
+  const end = new Date(`${toDate}T00:00:00.000Z`);
+  end.setUTCDate(end.getUTCDate() + 1);
+
+  return end.toISOString();
+}
+
+function attributedCourseId() {
+  return sql<string>`COALESCE(${schema.analyticsPageEvent.courseId}, (
+    SELECT course_match.id
+    FROM ${schema.course} AS course_match
+    INNER JOIN ${schema.group} AS group_match ON group_match.id = course_match.group_id
+    WHERE group_match.organization_id = ${schema.analyticsPageEvent.orgId}
+      AND course_match.slug = substring(${schema.analyticsPageEvent.path} from '^/course/([^/]+)')
+    ORDER BY course_match.id
+    LIMIT 1
+  ))`;
+}
+
+function coursePageViewFilters(orgId: string, fromDate: string, toDate: string, courseId?: string) {
+  const filters = [
+    eq(schema.analyticsPageEvent.orgId, orgId),
+    eq(schema.analyticsPageEvent.eventType, 'course_page_view'),
+    gte(schema.analyticsPageEvent.occurredAt, courseViewRangeStart(fromDate)),
+    lt(schema.analyticsPageEvent.occurredAt, courseViewRangeEnd(toDate))
+  ];
+
+  if (courseId) filters.push(eq(schema.course.id, courseId));
+
+  return and(...filters);
+}
+
 /**
- * Top courses by page views for an org in a date range. Joins the daily
- * course rollup with the canonical course row so the result includes the
- * live title. Courses with zero views in the window are omitted.
+ * Count course page views that belong to a course in this org, including
+ * events stored with only a `/course/{slug}` path.
+ */
+export async function selectAttributedCoursePageViews(
+  orgId: string,
+  fromDate: string,
+  toDate: string,
+  courseId?: string
+) {
+  try {
+    const resolvedCourseId = attributedCourseId();
+    const rows = await db
+      .select({
+        views: sql<number>`COUNT(*)::int`
+      })
+      .from(schema.analyticsPageEvent)
+      .innerJoin(schema.course, sql`${schema.course.id} = (${resolvedCourseId})`)
+      .innerJoin(schema.group, and(eq(schema.group.id, schema.course.groupId), eq(schema.group.organizationId, orgId)))
+      .where(coursePageViewFilters(orgId, fromDate, toDate, courseId));
+
+    return rows[0]?.views ?? 0;
+  } catch (error) {
+    console.error('selectAttributedCoursePageViews error:', error);
+    throw new Error('Failed to count attributed course page views');
+  }
+}
+
+/**
+ * Top courses by attributed page views. Events with a course id or a
+ * `/course/{slug}` path both count. Courses with zero views are omitted.
  */
 export async function selectTopCoursesByViews(orgId: string, fromDate: string, toDate: string, limit: number = 10) {
   try {
+    const resolvedCourseId = attributedCourseId();
+
     return await db
       .select({
-        courseId: schema.analyticsCourseDaily.courseId,
+        courseId: schema.course.id,
         title: schema.course.title,
-        views: sql<number>`SUM(${schema.analyticsCourseDaily.views})::int`.as('views')
+        views: sql<number>`COUNT(*)::int`.as('views')
       })
-      .from(schema.analyticsCourseDaily)
-      .innerJoin(schema.course, eq(schema.course.id, schema.analyticsCourseDaily.courseId))
-      .where(
-        and(
-          eq(schema.analyticsCourseDaily.orgId, orgId),
-          sql`${schema.analyticsCourseDaily.date} >= ${fromDate}`,
-          sql`${schema.analyticsCourseDaily.date} <= ${toDate}`
-        )
-      )
-      .groupBy(schema.analyticsCourseDaily.courseId, schema.course.title)
-      .having(sql`SUM(${schema.analyticsCourseDaily.views}) > 0`)
-      .orderBy(desc(sql`SUM(${schema.analyticsCourseDaily.views})`), asc(schema.analyticsCourseDaily.courseId))
+      .from(schema.analyticsPageEvent)
+      .innerJoin(schema.course, sql`${schema.course.id} = (${resolvedCourseId})`)
+      .innerJoin(schema.group, and(eq(schema.group.id, schema.course.groupId), eq(schema.group.organizationId, orgId)))
+      .where(coursePageViewFilters(orgId, fromDate, toDate))
+      .groupBy(schema.course.id, schema.course.title)
+      .orderBy(desc(sql`COUNT(*)`), asc(schema.course.id))
       .limit(limit);
   } catch (error) {
     console.error('selectTopCoursesByViews error:', error);

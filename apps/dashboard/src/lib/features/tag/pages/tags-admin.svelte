@@ -146,12 +146,14 @@
                         {/if}
                       </div>
                       <DropdownMenu.Root>
-                        <DropdownMenu.Trigger class="flex shrink-0 items-center justify-center">
+                        <DropdownMenu.Trigger
+                          class="flex shrink-0 items-center justify-center"
+                          aria-label={$t('tags_admin.actions.actions_for', { name: group.name })}
+                        >
                           <IconButton
                             variant="outline"
                             size="icon-sm"
                             class="pointer-events-none opacity-0 transition-opacity group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
-                            aria-label={$t('tags_admin.actions.actions_menu')}
                           >
                             <EllipsisVerticalIcon size={16} />
                           </IconButton>
@@ -176,14 +178,7 @@
                   {#each group.tags as tag (tag.id)}
                     <Table.Row class="group">
                       <Table.Cell>
-                        <div class="flex items-center gap-2">
-                          <span
-                            class="inline-block h-3 w-3 rounded-full border"
-                            style={`background-color: ${tag.color}`}
-                            aria-hidden="true"
-                          ></span>
-                          <span class="font-medium">{tag.name}</span>
-                        </div>
+                        <span class="font-medium">{tag.name}</span>
                       </Table.Cell>
                       <Table.Cell>
                         <Button variant="link" class="h-auto p-0" href={getTagCoursesHref(tag.slug)}>
@@ -198,12 +193,14 @@
                       <Table.Cell>{group.name}</Table.Cell>
                       <Table.Cell class="text-right">
                         <DropdownMenu.Root>
-                          <DropdownMenu.Trigger class="inline-flex items-center justify-center">
+                          <DropdownMenu.Trigger
+                            class="inline-flex items-center justify-center"
+                            aria-label={$t('tags_admin.actions.actions_for', { name: tag.name })}
+                          >
                             <IconButton
                               variant="outline"
                               size="icon-sm"
                               class="pointer-events-none opacity-0 transition-opacity group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
-                              aria-label={$t('tags_admin.actions.actions_menu')}
                             >
                               <EllipsisVerticalIcon size={16} />
                             </IconButton>

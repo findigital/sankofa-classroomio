@@ -3421,7 +3421,7 @@
     "compliance_met": "{completed} sur {total} atteint",
     "required_courses_completed": "{completed} sur {total} cours obligatoires terminés",
     "streak": "Série",
-    "days_active": "jours d'activité",
+    "days_active": "{count, plural, one {day active} other {days active}}",
     "items_done": "{completed} sur {total} réalisé",
     "login_activity_title": "Activité de connexion des étudiants",
     "login_activity_description": "Jours les plus actifs de la semaine (90 derniers jours)",
@@ -3430,7 +3430,16 @@
     "open_academy": "Votre académie",
     "explore_more_courses": "Explorez plus de cours",
     "view_more": "Voir plus",
-    "upcoming_sessions_heading": "Séances en direct"
+    "upcoming_sessions_heading": "Séances en direct",
+    "heading": "Dashboard",
+    "top_courses_empty": "No enrolled courses yet",
+    "top_courses_empty_description": "Publish a course and enroll a student to see it ranked here.",
+    "pace_overdue": "Overdue",
+    "pace_overdue_description": "Fellows with work past its due date",
+    "pace_quiet": "Gone quiet",
+    "pace_quiet_description": "Fellows with no recent activity",
+    "pace_minors": "Under 18",
+    "pace_minors_description": "Fellows who are under 18"
   },
   "schedule": {
     "title": "Votre emploi du temps",
@@ -3705,7 +3714,7 @@
     "widgets": "Widgets",
     "stats": "Statistiques",
     "analytics": "Analytique",
-    "compliance": "Conformité",
+    "compliance": "Fellowship requirements",
     "cohorts": "Cohortes",
     "exit_course": "Quitter ce cours",
     "exit_cohort": "Quitter cette cohorte",
@@ -3724,7 +3733,7 @@
   "media_manager": {
     "page_title": "Gestionnaire de médias",
     "heading": "Gestionnaire de médias",
-    "empty": "Aucun élément trouvé",
+    "empty": "No files yet",
     "usage": {
       "title": "Où utilisé",
       "description": "Références d'utilisation actuelles pour",
@@ -3877,7 +3886,7 @@
     "common": {
       "not_available": "N/D"
     },
-    "empty_description": "L'actif n'existe pas ou n'est pas disponible dans cette organisation.",
+    "empty_description": "Upload your first file.",
     "page_subtitle": "Conservez fichiers, vidéos et liens pour vos cours dans une seule bibliothèque.",
     "thumbnails": {
       "manage_title": "Gérer les vignettes",
@@ -3941,7 +3950,7 @@
     "integrations": {
       "heading": "Telegram",
       "sub_heading": "Connectez votre compte à Telegram pour être informé de tout changement dans l'application.",
-      "step_authenticate": "Étape 1 : Authentifiez votre compte via le bot ClassroomIO.",
+      "step_authenticate": "Step 1: Authenticate your account via the Telegram bot.",
       "open_bot_button": "Ouvrir le robot",
       "step_chatId": "Étape 2 : Saisissez l’ID de chat qui vous a été fourni par le bot.",
       "connect_button": "Se connecter",
@@ -4281,7 +4290,7 @@
       "gallery": {
         "heading": "Thèmes populaires",
         "description": "Conçu avec des fonctionnalités de base que vous pouvez facilement personnaliser – aucun codage requis.",
-        "by_classroomio": "par ClassroomIO",
+        "by_classroomio": "Example",
         "add": "Ajouter",
         "upgrade": "Mettre à niveau",
         "apply_theme": "Appliquer le thème",
@@ -4589,7 +4598,8 @@
       "toggles": {
         "courseCompletion": {
           "label": "Achèvement du cours et certificats",
-          "description": "Envoyer un e-mail aux étudiants lorsqu'ils terminent un cours et obtiennent un certificat."
+          "description": "Envoyer un e-mail aux étudiants lorsqu'ils terminent un cours et obtiennent un certificat.",
+          "description_learner": "Email you when you complete a course and earn a certificate."
         },
         "enrollmentWelcome": {
           "label": "E-mails de bienvenue d'inscription",
@@ -4597,23 +4607,28 @@
         },
         "session": {
           "label": "Rappels et mises à jour des sessions en direct",
-          "description": "Envoyer un e-mail aux étudiants avant les sessions en direct et lors des changements de détails."
+          "description": "Envoyer un e-mail aux étudiants avant les sessions en direct et lors des changements de détails.",
+          "description_learner": "Email you before live sessions and when session details change."
         },
         "cohortReminder": {
           "label": "Rappels d'objectifs de cohorte",
-          "description": "Envoyer un e-mail aux étudiants concernant les objectifs d'apprentissage à venir ou en retard."
+          "description": "Envoyer un e-mail aux étudiants concernant les objectifs d'apprentissage à venir ou en retard.",
+          "description_learner": "Email you about upcoming or overdue cohort goals."
         },
         "quizAssigned": {
           "label": "Exercice assigné",
-          "description": "Envoyer un e-mail aux étudiants lorsqu'un exercice est assigné ou rappelé."
+          "description": "Envoyer un e-mail aux étudiants lorsqu'un exercice est assigné ou rappelé.",
+          "description_learner": "Email you when an exercise is assigned."
         },
         "newsfeed": {
           "label": "Annonces et commentaires du cours",
-          "description": "Envoyer un e-mail aux membres du cours concernant les nouvelles publications et commentaires."
+          "description": "Envoyer un e-mail aux membres du cours concernant les nouvelles publications et commentaires.",
+          "description_learner": "Email you about new posts and comments."
         },
         "gradingResult": {
           "label": "Review results",
-          "description": "Email students when their submission is reviewed or updated."
+          "description": "Email students when their submission is reviewed or updated.",
+          "description_learner": "Email you when a submission is reviewed or updated."
         },
         "newSubmission": {
           "label": "New submissions to review",
@@ -4651,7 +4666,7 @@
           "description": "Inscriptions, soumissions, leçons, annonces et complétions dans vos cours."
         }
       },
-      "personal_page_subtitle": "Choisissez les notifications par e-mail que vous recevez de ClassroomIO."
+      "personal_page_subtitle": "Choose which emails you receive."
     },
     "account": {
       "language": "Langue",
@@ -5070,7 +5085,8 @@
       "title": "This catalog is for members",
       "description": "Only members of this academy can browse courses here. Sign in with a member account, or ask an administrator for access.",
       "sign_in": "Sign in"
-    }
+    },
+    "member_sign_in": "Sign in"
   },
   "tags_admin": {
     "page_title": "Étiquettes",
@@ -5119,7 +5135,8 @@
       "save": "Enregistrer",
       "cancel": "Annuler",
       "actions_menu": "Actions de balise",
-      "delete_tag": "Delete tag"
+      "delete_tag": "Delete tag",
+      "actions_for": "Actions for {name}"
     },
     "common": {
       "not_available": "N/D"
@@ -5887,8 +5904,8 @@
     }
   },
   "compliance": {
-    "title": "Conformité",
-    "subtitle": "Suivez le statut de la certification pour chaque cours de conformité de votre organisation.",
+    "title": "Fellowship requirements",
+    "subtitle": "Track each fellow's required courses.",
     "learners": {
       "heading": "Étudiants",
       "subtitle": "{count, number} correspondant",
@@ -5902,7 +5919,7 @@
     "courses": {
       "heading": "Cours",
       "description": "Cours de conformité avec le statut d'étudiant compte",
-      "empty": "Pas encore de cours de conformité",
+      "empty": "No fellowship requirements yet",
       "course": "Cours",
       "learners": "Étudiants",
       "completion": "Achèvement"
@@ -5934,7 +5951,8 @@
     },
     "summary": {
       "heading": "Statut des étudiants",
-      "description": "Compte parmi les étudiants dans tous les cours de conformité."
+      "description": "Compte parmi les étudiants dans tous les cours de conformité.",
+      "none": "No fellowship requirement records yet."
     }
   },
   "public_course": {
@@ -6783,7 +6801,7 @@
     "ratio": "{completed}/{required}",
     "last_activity_never": "No activity yet",
     "last_activity_today": "Today",
-    "last_activity_days": "{days} days ago",
+    "last_activity_days": "{days, plural, one {# day ago} other {# days ago}}",
     "minor_yes": "Under 18",
     "minor_no": "18 or over",
     "filters": {

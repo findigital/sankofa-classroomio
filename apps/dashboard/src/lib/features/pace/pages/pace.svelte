@@ -175,7 +175,7 @@
                   <Table.Head>{$t('pace.columns.flags')}</Table.Head>
                   <Table.Head>{$t('pace.columns.minor')}</Table.Head>
                   {#if $currentOrg.roleId === ROLE.ADMIN}
-                    <Table.Head></Table.Head>
+                    <Table.Head class="ui:bg-background sticky right-0"></Table.Head>
                   {/if}
                 </Table.Row>
               </Table.Header>
@@ -232,7 +232,7 @@
                       {fellow.isMinor ? $t('pace.minor_yes') : $t('pace.minor_no')}
                     </Table.Cell>
                     {#if $currentOrg.roleId === ROLE.ADMIN}
-                      <Table.Cell>
+                      <Table.Cell class="ui:bg-background sticky right-0">
                         <Button size="sm" variant="outline" onclick={() => openSafeguarding(fellow)}>
                           {$t('pace.safeguarding.open')}
                         </Button>

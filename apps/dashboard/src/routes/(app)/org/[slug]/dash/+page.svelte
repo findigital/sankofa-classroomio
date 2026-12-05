@@ -2,15 +2,20 @@
   import { appBrandName } from '$lib/utils/functions/brand';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
+  import AlertTriangleIcon from '@lucide/svelte/icons/alert-triangle';
   import AwardIcon from '@lucide/svelte/icons/award';
   import BookIcon from '@lucide/svelte/icons/book';
   import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
+  import MoonIcon from '@lucide/svelte/icons/moon';
+  import ShieldIcon from '@lucide/svelte/icons/shield';
   import UsersIcon from '@lucide/svelte/icons/users';
   import { Skeleton } from '@cio/ui/base/skeleton';
 
   import { t } from '$lib/utils/functions/translations';
   import { calDateDiff } from '$lib/utils/functions/date';
-  import { currentOrgPath, isOrgAdmin } from '$lib/utils/store/org';
+  import { currentOrg, currentOrgPath, isOrgAdmin } from '$lib/utils/store/org';
+  import { ROLE } from '@cio/utils/constants';
+  import { paceApi } from '$features/pace/api/pace.svelte';
 
   import { CreateCourseButton } from '$features/course/components';
   import { UserAvatar } from '@cio/ui/custom/user-avatar';
@@ -20,10 +25,23 @@
   import LoginActivityChart from '$features/org/components/login-activity-chart.svelte';
   import * as Page from '@cio/ui/base/page';
   import { Empty } from '@cio/ui/custom/empty';
-  import { profile } from '$lib/utils/store/user';
-  import { getGreeting } from '$lib/utils/functions/date';
-
   const { data } = $props();
+
+  const isStaff = $derived($currentOrg.roleId === ROLE.ADMIN || $currentOrg.roleId === ROLE.TUTOR);
+  let paceLoadedFor = '';
+
+  $effect(() => {
+    const organizationId = $currentOrg.id;
+    if (!organizationId || !isStaff || organizationId === paceLoadedFor) return;
+
+    paceLoadedFor = organizationId;
+    void paceApi.loadPace({});
+  });
+
+  const overdueFellows = $derived(paceApi.fellows?.filter((fellow) => fellow.flags.includes('overdue')).length ?? 0);
+  const quietFellows = $derived(paceApi.fellows?.filter((fellow) => fellow.flags.includes('gone_quiet')).length ?? 0);
+  const minorFellows = $derived(paceApi.fellows?.filter((fellow) => fellow.isMinor).length ?? 0);
+  const paceHref = $derived(resolve(`${$currentOrgPath}/pace`, {}));
 
   const stats = $derived(data.stats);
   const loginActivity = $derived(data.loginActivity);
@@ -41,12 +59,9 @@
 <Page.Root class="w-full">
   <Page.Header>
     <Page.HeaderContent>
-      <Page.Title>
-        {$t(getGreeting())}
-        {$profile.fullname}!
-      </Page.Title>
+      <Page.Title>{$t('dashboard.heading')}</Page.Title>
     </Page.HeaderContent>
-    <Page.Action>
+    <Page.Action class="min-w-0 flex-wrap justify-end">
       <CreateCourseButton variant="outline" isResponsive />
 
       <VisitOrgSiteButton />
@@ -54,42 +69,81 @@
   </Page.Header>
   <Page.Body>
     {#snippet child()}
-      <div class="mb-10 flex flex-wrap items-start">
-        <div class="grid w-full grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          <ActivityCard
-            activity={{
-              icon: AwardIcon,
-              title: $t('dashboard.certificates_earned'),
-              percentage: totalCertificates ?? 0,
-              description: $t('dashboard.certificates_earned_description'),
-              hidePercentage: true,
-              href: $isOrgAdmin ? resolve(`${$currentOrgPath}/audience?certificate=earned`, {}) : undefined
-            }}
-          />
-          <ActivityCard
-            activity={{
-              icon: BookIcon,
-              title: $t('dashboard.no_of_courses'),
-              percentage: numberOfCourses ?? 0,
-              description: $t('dashboard.no_courses_description'),
-              hidePercentage: true,
-              href: resolve(`${$currentOrgPath}/courses`, {})
-            }}
-          />
-          <ActivityCard
-            activity={{
-              icon: UsersIcon,
-              title: $t('dashboard.total_students'),
-              percentage: totalStudents ?? 0,
-              description: $t('dashboard.total_students_description'),
-              hidePercentage: true,
-              href: $isOrgAdmin ? resolve(`${$currentOrgPath}/audience`, {}) : undefined
-            }}
-          />
+      <div class="mb-10 flex min-w-0 flex-wrap items-start">
+        <div class="grid w-full min-w-0 grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {#if isStaff}
+            {#if paceApi.fellows === null}
+              {#each [0, 1, 2] as index (index)}
+                <Skeleton class="h-28 w-full rounded-xl" />
+              {/each}
+            {:else}
+              <ActivityCard
+                activity={{
+                  icon: AlertTriangleIcon,
+                  title: $t('dashboard.pace_overdue'),
+                  percentage: overdueFellows,
+                  description: $t('dashboard.pace_overdue_description'),
+                  hidePercentage: true,
+                  href: paceHref
+                }}
+              />
+              <ActivityCard
+                activity={{
+                  icon: MoonIcon,
+                  title: $t('dashboard.pace_quiet'),
+                  percentage: quietFellows,
+                  description: $t('dashboard.pace_quiet_description'),
+                  hidePercentage: true,
+                  href: paceHref
+                }}
+              />
+              <ActivityCard
+                activity={{
+                  icon: ShieldIcon,
+                  title: $t('dashboard.pace_minors'),
+                  percentage: minorFellows,
+                  description: $t('dashboard.pace_minors_description'),
+                  hidePercentage: true,
+                  href: paceHref
+                }}
+              />
+            {/if}
+          {:else}
+            <ActivityCard
+              activity={{
+                icon: AwardIcon,
+                title: $t('dashboard.certificates_earned'),
+                percentage: totalCertificates ?? 0,
+                description: $t('dashboard.certificates_earned_description'),
+                hidePercentage: true,
+                href: $isOrgAdmin ? resolve(`${$currentOrgPath}/audience?certificate=earned`, {}) : undefined
+              }}
+            />
+            <ActivityCard
+              activity={{
+                icon: BookIcon,
+                title: $t('dashboard.no_of_courses'),
+                percentage: numberOfCourses ?? 0,
+                description: $t('dashboard.no_courses_description'),
+                hidePercentage: true,
+                href: resolve(`${$currentOrgPath}/courses`, {})
+              }}
+            />
+            <ActivityCard
+              activity={{
+                icon: UsersIcon,
+                title: $t('dashboard.total_students'),
+                percentage: totalStudents ?? 0,
+                description: $t('dashboard.total_students_description'),
+                hidePercentage: true,
+                href: $isOrgAdmin ? resolve(`${$currentOrgPath}/audience`, {}) : undefined
+              }}
+            />
+          {/if}
         </div>
       </div>
 
-      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div class="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
         <div class="ui:bg-card flex min-h-[45vh] w-full flex-col rounded-xl border p-3 md:p-5 dark:text-white">
           <div class="mb-4 flex items-center justify-between">
             <h3 class="text-lg font-semibold tracking-tight">
@@ -104,7 +158,7 @@
                   <Skeleton class="h-16 w-full rounded-lg" />
                 {/each}
               </div>
-            {:else if topCourses.length === 0}
+            {:else if topCourses.length === 0 && numberOfCourses === 0}
               <Empty
                 title={$t('dashboard.create_first_course')}
                 description={$t('dashboard.create_first_course_description')}
@@ -113,6 +167,13 @@
               >
                 <CreateCourseButton variant="outline" />
               </Empty>
+            {:else if topCourses.length === 0}
+              <Empty
+                title={$t('dashboard.top_courses_empty')}
+                description={$t('dashboard.top_courses_empty_description')}
+                icon={BookIcon}
+                class="h-full"
+              />
             {:else}
               <ul class="ui:divide-border -mx-2 divide-y">
                 {#each topCourses as course, i (course.id)}

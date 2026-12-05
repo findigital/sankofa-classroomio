@@ -162,10 +162,15 @@
           <p class="ui:text-muted-foreground text-center text-sm">
             {#if isLogin}
               {$t('login.not_registered_yet')}
-              <a class="ui:text-primary hover:underline" href="/signup{page.url.search}">{$t('login.signup')}</a>
+              <a
+                class="ui:text-primary inline-flex min-h-6 items-center hover:underline"
+                href="/signup{page.url.search}">{$t('login.signup')}</a
+              >
             {:else}
               {$t('login.already_have_account')}
-              <a class="ui:text-primary hover:underline" href="/login{page.url.search}">{$t('login.login')}</a>
+              <a class="ui:text-primary inline-flex min-h-6 items-center hover:underline" href="/login{page.url.search}"
+                >{$t('login.login')}</a
+              >
             {/if}
           </p>
         </Card.Footer>

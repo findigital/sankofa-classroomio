@@ -6,11 +6,11 @@ export const vars: LandingThemeVars = {
   '--landing-card': '#fafaf5',
   '--landing-card-soft': '#ecebe5',
   '--landing-fg': '#1a1a1a',
-  '--landing-fg-muted': '#76746c',
+  '--landing-fg-muted': '#5e5c54',
   '--landing-fg-faint': '#98968e',
   '--landing-border': '#d9d8d0',
   '--landing-border-soft': '#e3e2da',
-  '--landing-accent': '#c25237',
+  '--landing-accent': '#a8452c',
   '--landing-accent-fg': '#fafaf5',
   '--landing-button-primary-bg': '#1a1a1a',
   '--landing-button-primary-fg': '#fafaf5',
@@ -19,7 +19,7 @@ export const vars: LandingThemeVars = {
   '--landing-button-secondary-fg': '#1a1a1a',
   '--landing-button-secondary-border': '#d9d8d0',
   '--landing-button-secondary-bg-hover': '#ebeae3',
-  '--landing-button-tertiary-fg': '#c25237',
+  '--landing-button-tertiary-fg': '#a8452c',
   '--landing-button-tertiary-bg-hover': '#ebeae3',
   '--landing-heading-weight': '500',
   '--landing-heading-tracking': '-0.025em',
@@ -32,5 +32,5 @@ export const vars: LandingThemeVars = {
   '--landing-divider': '1px solid color-mix(in oklab, #1a1a1a, transparent 80%)',
   '--landing-mono-family': 'ui-serif, Georgia, serif',
   '--landing-glow': 'none',
-  '--landing-panel-bg-accent': 'color-mix(in oklab, #c25237, #f4f3ed 85%)'
+  '--landing-panel-bg-accent': 'color-mix(in oklab, #a8452c, #f4f3ed 85%)'
 };

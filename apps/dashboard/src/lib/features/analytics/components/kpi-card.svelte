@@ -53,7 +53,7 @@
 <Card.Root class={cn('ui:bg-card relative overflow-hidden', className)}>
   <Card.Header class="pb-2">
     <div class="flex items-start justify-between gap-2">
-      <Card.Title class="ui:text-muted-foreground text-xs font-medium tracking-wide uppercase">
+      <Card.Title class="ui:text-muted-foreground text-xs font-medium tracking-wide">
         {title}
       </Card.Title>
       {#if Icon}

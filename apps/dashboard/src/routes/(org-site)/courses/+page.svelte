@@ -14,7 +14,12 @@
   import LibraryBigIcon from '@lucide/svelte/icons/library-big';
   import XIcon from '@lucide/svelte/icons/x';
   import FilterIcon from '@lucide/svelte/icons/filter';
-  import { normalizeLandingPageSettings, themeRendersNavInsideHero } from '$features/org/utils/landing-page';
+  import {
+    applySignedInAuthLinks,
+    isAuthEntryHref,
+    normalizeLandingPageSettings,
+    themeRendersNavInsideHero
+  } from '$features/org/utils/landing-page';
 
   import { LandingButton, LandingThemeScope, OrgLandingPageFooter } from '@cio/ui/custom/org-landing-page';
 
@@ -98,6 +103,16 @@
     })
   );
 
+  const landingChrome = $derived.by(() => {
+    const signedIn = Boolean(learnerAccount) || Boolean(authAction && !isAuthEntryHref(authAction.href));
+    const replacement =
+      authAction && !authAction.loading && authAction.label && !isAuthEntryHref(authAction.href)
+        ? { label: authAction.label, href: authAction.href }
+        : null;
+
+    return applySignedInAuthLinks(landingSettings, { signedIn, replacement });
+  });
+
   const navInsideHero = $derived(themeRendersNavInsideHero(landingSettings.theme));
 
   const NavComponent = $derived(data.theme.Nav);
@@ -110,7 +125,7 @@
   });
 
   const heroProps = $derived({
-    ...landingSettings.hero,
+    ...landingChrome.hero,
     heading: t.get('public_courses.heading'),
     image: ''
   });
@@ -351,7 +366,7 @@
           <NavComponent
             orgName={data.org.name}
             logoUrl={data.org.avatarUrl ?? undefined}
-            navItems={landingSettings.navItems}
+            navItems={landingChrome.navItems}
             {authAction}
             {learnerAccount}
           />
@@ -364,7 +379,7 @@
       <NavComponent
         orgName={data.org.name}
         logoUrl={data.org.avatarUrl ?? undefined}
-        navItems={landingSettings.navItems}
+        navItems={landingChrome.navItems}
         {authAction}
         {learnerAccount}
       />
@@ -516,7 +531,7 @@
     <OrgLandingPageFooter
       orgName={data.org.name}
       logoUrl={data.org.avatarUrl ?? undefined}
-      footer={landingSettings.footer}
+      footer={landingChrome.footer}
       variant={landingSettings.theme}
     />
   </main>

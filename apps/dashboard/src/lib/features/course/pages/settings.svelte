@@ -784,11 +784,6 @@
             {:else}
               {#each selectedTagChips as tag (tag.id)}
                 <Badge variant="outline" class="flex items-center gap-2">
-                  <span
-                    class="inline-block h-2.5 w-2.5 rounded-full border"
-                    style={`background-color: ${tag.color}`}
-                    aria-hidden="true"
-                  ></span>
                   <span>{tag.name}</span>
                   <Button
                     type="button"

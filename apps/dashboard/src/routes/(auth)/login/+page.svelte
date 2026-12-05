@@ -20,6 +20,8 @@
   import { buildSsoRedirectUrl, createSsoEmailChecker, type SsoAuthState } from '$features/auth/utils/auth-sso';
   import { authSsoStore, ensureSsoInfoLoaded } from '$features/auth/utils/auth-sso-store';
   import { buildOAuthAuthorizeUrl, isOAuthAuthorizationQuery } from '$features/oauth/utils/oauth-scopes';
+  import { isGoogleAuthConfigured } from '$features/auth/utils/google-auth';
+  import { onMount } from 'svelte';
 
   const emailFromUrl = page.url.searchParams.get('email') ?? '';
   const isEmailPrefilled = !!emailFromUrl;
@@ -37,7 +39,14 @@
     isOAuthAuthorizationQuery(page.url.searchParams) ? buildOAuthAuthorizeUrl(page.url.search) : null
   );
 
-  const hideGoogleAuth = $derived(!!($globalStore.isOrgSite && $currentOrg.disableGoogleAuth));
+  let googleConfigured = $state(false);
+  const hideGoogleAuth = $derived(!googleConfigured || !!($globalStore.isOrgSite && $currentOrg.disableGoogleAuth));
+
+  onMount(() => {
+    void isGoogleAuthConfigured().then((configured) => {
+      googleConfigured = configured;
+    });
+  });
 
   const ssoState = $derived(discoveryState ?? $authSsoStore.ssoState);
   const orgSupportsSso = $derived($authSsoStore.orgSupportsSso);
@@ -196,7 +205,10 @@
       <Field.Field>
         <div class="flex items-center justify-between">
           <Field.Label for="password">{$t('login.password')}</Field.Label>
-          <a class="ui:text-primary text-sm hover:underline" href={resolve('/forgot', {})}>
+          <a
+            class="ui:text-primary inline-flex min-h-6 items-center text-sm hover:underline"
+            href={resolve('/forgot', {})}
+          >
             {$t('login.forgot')}
           </a>
         </div>

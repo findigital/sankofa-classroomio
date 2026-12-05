@@ -283,25 +283,27 @@
         />
       </BlurFade>
 
-      <BlurFade delay={0.15} once class="flex h-full min-w-0">
-        <ActivityCard
-          className="h-full overflow-hidden [&>div:nth-child(2)]:min-w-0"
-          classes={{
-            title: 'text-balance break-words',
-            description: 'break-words'
-          }}
-          activity={{
-            icon: ClipboardCheckIcon,
-            title: $t('dashboard.compliance'),
-            percentage: complianceScore ?? '--',
-            description: $t('dashboard.compliance_met', {
-              completed: completedComplianceCourses.length,
-              total: complianceCourses.length
-            }),
-            hidePercentage: complianceScore === null
-          }}
-        />
-      </BlurFade>
+      {#if complianceCourses.length > 0}
+        <BlurFade delay={0.15} once class="flex h-full min-w-0">
+          <ActivityCard
+            className="h-full overflow-hidden [&>div:nth-child(2)]:min-w-0"
+            classes={{
+              title: 'text-balance break-words',
+              description: 'break-words'
+            }}
+            activity={{
+              icon: ClipboardCheckIcon,
+              title: $t('dashboard.compliance'),
+              percentage: complianceScore ?? '--',
+              description: $t('dashboard.compliance_met', {
+                completed: completedComplianceCourses.length,
+                total: complianceCourses.length
+              }),
+              hidePercentage: complianceScore === null
+            }}
+          />
+        </BlurFade>
+      {/if}
 
       <BlurFade delay={0.2} once class="flex h-full min-w-0">
         <ActivityCard
@@ -310,7 +312,7 @@
             icon: FlameIcon,
             title: $t('dashboard.streak'),
             percentage: loginStreak ?? 0,
-            description: $t('dashboard.days_active'),
+            description: $t('dashboard.days_active', { count: loginStreak ?? 0 }),
             hidePercentage: true
           }}
         />
@@ -318,7 +320,11 @@
     </div>
   </section>
 
-  <div class="grid items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.72fr)]">
+  <div
+    class={complianceCourses.length > 0
+      ? 'grid items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.72fr)]'
+      : 'grid items-stretch gap-6'}
+  >
     <section class="flex h-full flex-col space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="ui:text-muted-foreground text-sm font-semibold tracking-[0.14em] uppercase">
@@ -427,50 +433,52 @@
       </div>
     </section>
 
-    <section class="flex h-full min-w-0 flex-col space-y-4">
-      <h2
-        class="ui:text-muted-foreground max-w-full text-sm font-semibold tracking-[0.14em] text-balance break-words uppercase"
-      >
-        {$t('dashboard.compliance')}
-      </h2>
+    {#if complianceCourses.length > 0}
+      <section class="flex h-full min-w-0 flex-col space-y-4">
+        <h2
+          class="ui:text-muted-foreground max-w-full text-sm font-semibold tracking-[0.14em] text-balance break-words uppercase"
+        >
+          {$t('dashboard.compliance')}
+        </h2>
 
-      {#if coursesApi.isLoading}
-        <div class="ui:text-muted-foreground flex flex-1 items-center justify-center rounded border py-16">
-          <Spinner class="size-6" />
-        </div>
-      {:else}
-        <article class="ui:bg-card ui:text-card-foreground flex flex-1 rounded border p-4">
-          <div class="flex items-center justify-between gap-4 lg:flex-col lg:items-start xl:flex-row xl:items-center">
-            <div class="flex min-w-0 items-center gap-4">
-              <div class="ui:bg-primary/10 flex size-12 shrink-0 items-center justify-center rounded">
-                <ClipboardCheckIcon class="ui:text-primary size-5" />
-              </div>
-              <div class="min-w-0">
-                <h3 class="font-semibold text-balance break-words">{$t('dashboard.compliance_score')}</h3>
-                <p class="ui:text-muted-foreground mt-1 text-sm break-words">
-                  {#if complianceCourses.length > 0}
-                    {$t('dashboard.required_courses_completed', {
-                      completed: completedComplianceCourses.length,
-                      total: complianceCourses.length
-                    })}
-                  {:else}
-                    {$t('dashboard.compliance_score_empty')}
-                  {/if}
-                </p>
-              </div>
-            </div>
-
-            <p class="ui:text-primary shrink-0 text-2xl font-semibold">
-              {#if complianceScore === null}
-                --
-              {:else}
-                {complianceScore}%
-              {/if}
-            </p>
+        {#if coursesApi.isLoading}
+          <div class="ui:text-muted-foreground flex flex-1 items-center justify-center rounded border py-16">
+            <Spinner class="size-6" />
           </div>
-        </article>
-      {/if}
-    </section>
+        {:else}
+          <article class="ui:bg-card ui:text-card-foreground flex flex-1 rounded border p-4">
+            <div class="flex items-center justify-between gap-4 lg:flex-col lg:items-start xl:flex-row xl:items-center">
+              <div class="flex min-w-0 items-center gap-4">
+                <div class="ui:bg-primary/10 flex size-12 shrink-0 items-center justify-center rounded">
+                  <ClipboardCheckIcon class="ui:text-primary size-5" />
+                </div>
+                <div class="min-w-0">
+                  <h3 class="font-semibold text-balance break-words">{$t('dashboard.compliance_score')}</h3>
+                  <p class="ui:text-muted-foreground mt-1 text-sm break-words">
+                    {#if complianceCourses.length > 0}
+                      {$t('dashboard.required_courses_completed', {
+                        completed: completedComplianceCourses.length,
+                        total: complianceCourses.length
+                      })}
+                    {:else}
+                      {$t('dashboard.compliance_score_empty')}
+                    {/if}
+                  </p>
+                </div>
+              </div>
+
+              <p class="ui:text-primary shrink-0 text-2xl font-semibold">
+                {#if complianceScore === null}
+                  --
+                {:else}
+                  {complianceScore}%
+                {/if}
+              </p>
+            </div>
+          </article>
+        {/if}
+      </section>
+    {/if}
   </div>
 
   {#if coursesApi.isLoading || coursesApi.recommendedCourses.length > 0}

@@ -10,6 +10,9 @@
   const isNotFound = $derived(page.status === 404);
   const isOrgSite = $derived(Boolean(page.data.isOrgSite));
   const brandName = $derived(appBrandName());
+  const org = $derived(page.data.org ?? null);
+  const signedIn = $derived(Boolean(page.data.locals?.user));
+  const logoSrc = $derived(isOrgSite ? org?.avatarUrl || null : undefined);
 
   console.error('Error message:', page.error?.message);
   console.error('Error page:', page.url);
@@ -20,6 +23,10 @@
 
   function continueLearning() {
     goto('/lms');
+  }
+
+  function goToLogin() {
+    goto('/login');
   }
 </script>
 
@@ -40,13 +47,16 @@
     variant="page"
     layout="full-page"
     showLogo={true}
-    logoName={brandName}
+    logoName={isOrgSite && org?.name ? org.name : brandName}
     logoHref="/"
+    {logoSrc}
     media={brokenTrack}
   >
     <div class="flex items-center gap-2">
-      {#if isOrgSite}
+      {#if isOrgSite && signedIn}
         <Button variant="link" onclick={continueLearning}>Continue Learning</Button>
+      {:else if isOrgSite}
+        <Button variant="link" onclick={goToLogin}>Log in</Button>
       {/if}
       <HoverableItem>
         {#snippet children(isHovered)}
@@ -65,8 +75,9 @@
     variant="page"
     layout="full-page"
     showLogo={true}
-    logoName={brandName}
+    logoName={isOrgSite && org?.name ? org.name : brandName}
     logoHref="/"
+    {logoSrc}
     media={brokenTrack}
   >
     <div class="flex gap-2">

@@ -138,7 +138,6 @@
                     );
                   }}
                 />
-                <span class="inline-block h-2 w-2 shrink-0 rounded-full" style="background-color: {tag.color}"></span>
                 <span class="text-xs">{tag.name}</span>
               </label>
             {/each}

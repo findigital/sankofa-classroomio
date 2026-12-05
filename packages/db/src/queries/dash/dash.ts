@@ -43,9 +43,8 @@ export function getCourseStats(orgId: string) {
       lessonCompletion,
       and(eq(lessonCompletion.lessonId, lesson.id), eq(lessonCompletion.profileId, groupmember.profileId))
     )
-    .where(and(eq(course.status, 'ACTIVE'), eq(group.organizationId, orgId)))
+    .where(and(eq(course.status, 'ACTIVE'), eq(course.isPublished, true), eq(group.organizationId, orgId)))
     .groupBy(course.id, course.title)
-    .orderBy(sql`completed_lessons DESC`)
     .as('course_stats');
 
   return db
@@ -67,7 +66,8 @@ export function getCourseStats(orgId: string) {
       `
     })
     .from(subquery)
-    .orderBy(subquery.completedLessons)
+    .where(sql`${subquery.totalStudents} > 0`)
+    .orderBy(desc(subquery.totalStudents), desc(subquery.completedLessons))
     .limit(5);
 }
 

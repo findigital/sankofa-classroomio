@@ -448,14 +448,16 @@
         <div class="ui:max-w-[1240px] ui:mx-auto">
           <div class="ui:flex ui:flex-col ui:md:flex-row ui:md:items-end ui:justify-between ui:gap-6 ui:mb-10">
             <div>
-              <p class="ui:text-[13px] ui:text-[#76746c] ui:mb-2">{resolvedResourcesEyebrow}</p>
+              {#if labels?.resourcesEyebrow}
+                <p class="ui:text-[13px] ui:text-[var(--landing-fg-muted)] ui:mb-2">{labels.resourcesEyebrow}</p>
+              {/if}
               <h2
                 class="ui:text-3xl ui:md:text-[38px] ui:font-medium ui:tracking-tight ui:m-0 ui:text-[#1a1a1a] ui:leading-[1.1]"
               >
                 {links.heading}
               </h2>
               {#if links.description?.trim()}
-                <p class="ui:text-base ui:text-[#76746c] ui:mt-3 ui:max-w-xl ui:leading-relaxed">
+                <p class="ui:text-base ui:text-[var(--landing-fg-muted)] ui:mt-3 ui:max-w-xl ui:leading-relaxed">
                   {links.description}
                 </p>
               {/if}
@@ -472,18 +474,20 @@
                 aria-label={`${card.title} — ${linkDisplayHint(card.href)} (opens in new tab)`}
               >
                 <div
-                  class="ui:inline-flex ui:items-center ui:justify-center ui:size-9 ui:rounded-lg ui:bg-[#fafaf5] ui:border ui:border-[#d9d8d0] ui:text-[#c25237] ui:mb-5"
+                  class="ui:inline-flex ui:items-center ui:justify-center ui:size-9 ui:rounded-lg ui:bg-[#fafaf5] ui:border ui:border-[#d9d8d0] ui:text-[var(--landing-accent)] ui:mb-5"
                 >
                   <IconComponent class="ui:size-4" aria-hidden="true" />
                 </div>
                 <h3 class="ui:text-base ui:font-semibold ui:tracking-tight ui:m-0 ui:mb-1.5 ui:text-[#1a1a1a]">
                   {card.title}
                 </h3>
-                <p class="ui:text-[13.5px] ui:text-[#76746c] ui:leading-relaxed ui:line-clamp-3 ui:m-0 ui:mb-5">
+                <p
+                  class="ui:text-[13.5px] ui:text-[var(--landing-fg-muted)] ui:leading-relaxed ui:line-clamp-3 ui:m-0 ui:mb-5"
+                >
                   {card.description}
                 </p>
                 <span
-                  class="ui:mt-auto ui:inline-flex ui:items-center ui:gap-1 ui:text-[13.5px] ui:font-medium ui:text-[#c25237]"
+                  class="ui:mt-auto ui:inline-flex ui:items-center ui:gap-1 ui:text-[13.5px] ui:font-medium ui:text-[var(--landing-accent)]"
                   aria-hidden="true"
                 >
                   {labels?.learnMoreLabel ?? 'Visit'}

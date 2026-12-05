@@ -9,7 +9,7 @@
 
 <p class={cn('ui:text-muted-foreground px-4 py-3 text-center text-xs', className)}>
   <a
-    class="inline-flex items-center justify-center gap-2 underline"
+    class="inline-flex min-h-6 items-center justify-center gap-2 py-1 underline"
     href={sourceOfferUrl()}
     rel="noopener noreferrer"
     target="_blank"

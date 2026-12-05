@@ -15,7 +15,7 @@
 
   const stepLabel = (name: string) => $t(`analytics.funnel.step.${name}`);
 
-  const topCount = $derived(data?.steps[0]?.count ?? 0);
+  const topCount = $derived(Math.max(0, ...(data?.steps ?? []).map((step) => step.count)));
 </script>
 
 <AnalyticsPanelCard title={$t('analytics.funnel.heading')} description={$t('analytics.funnel.description')}>

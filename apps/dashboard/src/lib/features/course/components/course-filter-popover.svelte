@@ -172,11 +172,6 @@
                             checked={isTagSelected(tag.slug)}
                             onCheckedChange={(checked) => onToggleTag(tag.slug, Boolean(checked))}
                           />
-                          <span
-                            class="inline-block h-2.5 w-2.5 rounded-full border"
-                            style={`background-color: ${tag.color}`}
-                            aria-hidden="true"
-                          ></span>
                           <span class="text-sm">{tag.name}</span>
                         </div>
                         {#if tag.courseCount}

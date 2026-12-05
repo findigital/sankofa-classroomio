@@ -6,10 +6,11 @@
     href?: string;
     tagline?: string;
     logoAlt?: string;
+    logoSrc?: string | null;
     class?: string;
   }
 
-  let { name = '', href = '/', tagline = '', logoAlt = '', class: className }: Props = $props();
+  let { name = '', href = '/', tagline = '', logoAlt = '', logoSrc, class: className }: Props = $props();
 
   const alt = $derived(logoAlt || name || 'Logo');
 </script>
@@ -21,7 +22,9 @@
   )}
 >
   <a {href} class="ui:flex ui:items-center ui:justify-center ui:gap-2">
-    <img src="/logo-512.png" class="ui:h-7 ui:w-7" {alt} />
+    {#if logoSrc !== null}
+      <img src={logoSrc || '/logo-512.png'} class="ui:h-7 ui:w-7" {alt} />
+    {/if}
     {#if name}
       <span class="ui:text-foreground ui:text-md">{name}</span>
     {/if}

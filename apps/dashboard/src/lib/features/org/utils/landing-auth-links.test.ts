@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { applySignedInAuthLinks } from './landing-page';
-import { createDefaultLandingPageSettings } from './landing-page';
+import {
+  applyMembersOnlyCatalogLinks,
+  applySignedInAuthLinks,
+  createDefaultLandingPageSettings,
+  omitDuplicateSignedOutLoginLinks
+} from './landing-page';
 
 describe('applySignedInAuthLinks', () => {
   it('replaces login links with the signed-in destination', () => {
@@ -33,5 +37,46 @@ describe('applySignedInAuthLinks', () => {
     const loggedOut = applySignedInAuthLinks(landing, { signedIn: false, replacement: null });
 
     expect(loggedOut.hero.primaryAction).toEqual({ label: 'Log in', href: '/login' });
+  });
+});
+
+describe('members-only catalog links', () => {
+  it('sends catalog buttons to the about section and drops catalog nav links', () => {
+    const landing = createDefaultLandingPageSettings();
+    landing.hero.primaryAction = { label: 'View the fellowship', href: '/courses' };
+    landing.hero.secondaryAction = { label: 'Log in', href: '/login' };
+    landing.callout = {
+      enabled: true,
+      heading: 'About',
+      description: 'About the fellowship',
+      action: { label: 'See the course', href: 'https://example.com/courses' }
+    };
+    landing.navItems = [
+      { label: 'The fellowship', href: '/courses' },
+      { label: 'Log in', href: '/login' }
+    ];
+
+    const locked = applyMembersOnlyCatalogLinks(landing);
+
+    expect(locked.hero.primaryAction.href).toBe('#about');
+    expect(locked.hero.secondaryAction).toEqual({ label: 'Log in', href: '/login' });
+    expect(locked.callout?.action.href).toBe('#about');
+    expect(locked.navItems.map((item) => item.href)).toEqual(['/login']);
+  });
+
+  it('drops extra login links when the nav already has a login button', () => {
+    const landing = createDefaultLandingPageSettings();
+    landing.hero.secondaryAction = { label: 'Log in', href: '/login' };
+    landing.navItems = [{ label: 'Log in', href: '/login' }];
+    landing.footer.bottom = {
+      text: '',
+      links: [{ id: 'login', label: 'Log in', href: '/login' }]
+    };
+
+    const trimmed = omitDuplicateSignedOutLoginLinks(landing);
+
+    expect(trimmed.hero.secondaryAction).toEqual({ label: 'Log in', href: '/login' });
+    expect(trimmed.navItems).toEqual([]);
+    expect(trimmed.footer.bottom?.links).toEqual([]);
   });
 });

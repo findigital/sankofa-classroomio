@@ -3421,7 +3421,7 @@
     "compliance_met": "{completed} af {total} opfyldt",
     "required_courses_completed": "{completed} af {total} obligatoriske kurser gennemført",
     "streak": "Streak",
-    "days_active": "dage aktive",
+    "days_active": "{count, plural, one {day active} other {days active}}",
     "items_done": "{completed} af {total} udført",
     "login_activity_title": "Student login aktivitet",
     "login_activity_description": "Ugens mest aktive dage (sidste 90 dage)",
@@ -3430,7 +3430,16 @@
     "open_academy": "Din akademi",
     "explore_more_courses": "Udforsk flere kurser",
     "view_more": "Se mere",
-    "upcoming_sessions_heading": "Live sessioner"
+    "upcoming_sessions_heading": "Live sessioner",
+    "heading": "Dashboard",
+    "top_courses_empty": "No enrolled courses yet",
+    "top_courses_empty_description": "Publish a course and enroll a student to see it ranked here.",
+    "pace_overdue": "Overdue",
+    "pace_overdue_description": "Fellows with work past its due date",
+    "pace_quiet": "Gone quiet",
+    "pace_quiet_description": "Fellows with no recent activity",
+    "pace_minors": "Under 18",
+    "pace_minors_description": "Fellows who are under 18"
   },
   "schedule": {
     "title": "Dit skema",
@@ -3705,7 +3714,7 @@
     "widgets": "Widgets",
     "stats": "Statistik",
     "analytics": "Analyse",
-    "compliance": "Overholdelse",
+    "compliance": "Fellowship requirements",
     "cohorts": "Kohorter",
     "exit_course": "Forlad dette kursus",
     "exit_cohort": "Forlad denne kohorte",
@@ -3724,7 +3733,7 @@
   "media_manager": {
     "page_title": "Medieadministrator",
     "heading": "Mediemanager",
-    "empty": "Ingen aktiver fundet",
+    "empty": "No files yet",
     "usage": {
       "title": "Hvor brugt",
       "description": "Aktuelle brugsreferencer for",
@@ -3877,7 +3886,7 @@
     "common": {
       "not_available": "N/A"
     },
-    "empty_description": "Aktivet findes ikke eller er ikke tilgængeligt i denne organisation.",
+    "empty_description": "Upload your first file.",
     "page_subtitle": "Hold filer, videoer og links til dine kurser samlet i ét bibliotek.",
     "thumbnails": {
       "manage_title": "Administrer thumbnails",
@@ -3941,7 +3950,7 @@
     "integrations": {
       "heading": "Telegram",
       "sub_heading": "Tilslut din konto til telegram for at få besked om enhver ændring i applikationen.",
-      "step_authenticate": "Trin 1: Godkend din konto via ClassroomIO-bot.",
+      "step_authenticate": "Step 1: Authenticate your account via the Telegram bot.",
       "open_bot_button": "Åbn Bot",
       "step_chatId": "Trin 2: Indtast det chat-id, du har fået af botten.",
       "connect_button": "Forbind",
@@ -4281,7 +4290,7 @@
       "gallery": {
         "heading": "Populære temaer",
         "description": "Lavet med kernefunktioner, du nemt kan tilpasse - ingen kodning nødvendig.",
-        "by_classroomio": "af ClassroomIO",
+        "by_classroomio": "Example",
         "add": "Tilføj",
         "upgrade": "Opgrader",
         "apply_theme": "Anvend tema",
@@ -4589,7 +4598,8 @@
       "toggles": {
         "courseCompletion": {
           "label": "Kursusafslutning og certifikater",
-          "description": "Send e-mail til studerende, når de gennemfører et kursus og opnår et certifikat."
+          "description": "Send e-mail til studerende, når de gennemfører et kursus og opnår et certifikat.",
+          "description_learner": "Email you when you complete a course and earn a certificate."
         },
         "enrollmentWelcome": {
           "label": "Velkomst-e-mails ved tilmelding",
@@ -4597,23 +4607,28 @@
         },
         "session": {
           "label": "Påmindelser og opdateringer om livesessioner",
-          "description": "Send e-mail til studerende før livesessioner og når sessionsdetaljer ændres."
+          "description": "Send e-mail til studerende før livesessioner og når sessionsdetaljer ændres.",
+          "description_learner": "Email you before live sessions and when session details change."
         },
         "cohortReminder": {
           "label": "Påmindelser om kohortemål",
-          "description": "Send e-mail til studerende om kommende eller overskredne kohortlæringsmål."
+          "description": "Send e-mail til studerende om kommende eller overskredne kohortlæringsmål.",
+          "description_learner": "Email you about upcoming or overdue cohort goals."
         },
         "quizAssigned": {
           "label": "Øvelse tildelt",
-          "description": "Send e-mail til studerende, når en øvelse tildeles eller påmindes."
+          "description": "Send e-mail til studerende, når en øvelse tildeles eller påmindes.",
+          "description_learner": "Email you when an exercise is assigned."
         },
         "newsfeed": {
           "label": "Kursusmeddelelser og kommentarer",
-          "description": "Send e-mail til kursusmedlemmer om nye opslag og kommentarer på nyhedsfeedet."
+          "description": "Send e-mail til kursusmedlemmer om nye opslag og kommentarer på nyhedsfeedet.",
+          "description_learner": "Email you about new posts and comments."
         },
         "gradingResult": {
           "label": "Review results",
-          "description": "Email students when their submission is reviewed or updated."
+          "description": "Email students when their submission is reviewed or updated.",
+          "description_learner": "Email you when a submission is reviewed or updated."
         },
         "newSubmission": {
           "label": "New submissions to review",
@@ -4651,7 +4666,7 @@
           "description": "Tilmeldinger, afleveringer, lektioner, meddelelser og gennemførelser i dine kurser."
         }
       },
-      "personal_page_subtitle": "Vælg hvilke e-mailnotifikationer du modtager fra ClassroomIO."
+      "personal_page_subtitle": "Choose which emails you receive."
     },
     "account": {
       "language": "Sprog",
@@ -5070,7 +5085,8 @@
       "title": "This catalog is for members",
       "description": "Only members of this academy can browse courses here. Sign in with a member account, or ask an administrator for access.",
       "sign_in": "Sign in"
-    }
+    },
+    "member_sign_in": "Sign in"
   },
   "tags_admin": {
     "page_title": "Mærker",
@@ -5119,7 +5135,8 @@
       "save": "Gem",
       "cancel": "Annuller",
       "actions_menu": "Tag handlinger",
-      "delete_tag": "Delete tag"
+      "delete_tag": "Delete tag",
+      "actions_for": "Actions for {name}"
     },
     "common": {
       "not_available": "N/A"
@@ -5887,8 +5904,8 @@
     }
   },
   "compliance": {
-    "title": "Overholdelse",
-    "subtitle": "Spor certificeringsstatus på tværs af alle overholdelseskurser i din organisation.",
+    "title": "Fellowship requirements",
+    "subtitle": "Track each fellow's required courses.",
     "learners": {
       "heading": "studerende",
       "subtitle": "{count, number} matcher",
@@ -5902,7 +5919,7 @@
     "courses": {
       "heading": "Kurser",
       "description": "Overholdelseskurser med elevstatus tæller",
-      "empty": "Ingen compliance-kurser endnu",
+      "empty": "No fellowship requirements yet",
       "course": "Kursus",
       "learners": "studerende",
       "completion": "Fuldførelse"
@@ -5934,7 +5951,8 @@
     },
     "summary": {
       "heading": "Studerendes status",
-      "description": "Tæller på tværs af elever i alle compliance-kurser."
+      "description": "Tæller på tværs af elever i alle compliance-kurser.",
+      "none": "No fellowship requirement records yet."
     }
   },
   "public_course": {
@@ -6783,7 +6801,7 @@
     "ratio": "{completed}/{required}",
     "last_activity_never": "No activity yet",
     "last_activity_today": "Today",
-    "last_activity_days": "{days} days ago",
+    "last_activity_days": "{days, plural, one {# day ago} other {# days ago}}",
     "minor_yes": "Under 18",
     "minor_no": "18 or over",
     "filters": {

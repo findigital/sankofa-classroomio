@@ -8,8 +8,11 @@
   import { Empty } from '@cio/ui/custom/empty';
   import { SimpleLogoNav } from '@cio/ui/custom/simple-logo-nav';
   import {
+    applyMembersOnlyCatalogLinks,
     buildOrgLandingPageProps,
+    isAuthEntryHref,
     normalizeLandingPageSettings,
+    omitDuplicateSignedOutLoginLinks,
     withCatalogLockedLabels
   } from '$features/org/utils/landing-page';
   import { user, profile } from '$lib/utils/store/user';
@@ -50,14 +53,20 @@
   const landingPageProps = $derived.by(() => {
     if (!data.isOrgSite || !data.org) return null;
 
-    const props = buildOrgLandingPageProps(
-      data.org,
-      normalizeLandingPageSettings(data.org.landingpage),
-      data.courses,
-      data.hasMoreCourses,
-      authAction,
-      { learnerAccount }
-    );
+    const signedIn = Boolean(learnerAccount) || Boolean(authAction && !isAuthEntryHref(authAction.href));
+    let landing = normalizeLandingPageSettings(data.org.landingpage);
+
+    if (!signedIn && data.catalogLocked) {
+      landing = applyMembersOnlyCatalogLinks(landing);
+    }
+
+    if (!signedIn && authAction && isAuthEntryHref(authAction.href)) {
+      landing = omitDuplicateSignedOutLoginLinks(landing);
+    }
+
+    const props = buildOrgLandingPageProps(data.org, landing, data.courses, data.hasMoreCourses, authAction, {
+      learnerAccount
+    });
 
     return {
       ...withCatalogLockedLabels(props, data.catalogLocked),

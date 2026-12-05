@@ -803,9 +803,6 @@ export function buildOrgLandingPageLabels(options?: { hidePrice?: boolean }): Or
     lessonsLabel: (count) => t.get('courses.course_card.lessons_count', { count }),
     exercisesLabel: (count) => t.get('courses.course_card.exercises_count', { count }),
     enrolledLabel: (count) => t.get('audience.learner_count', { count }),
-    resourcesEyebrow: t.get('settings.landing_page.editor.sections.links'),
-    embedEyebrow: t.get('settings.landing_page.editor.sections.embed'),
-    calloutEyebrow: t.get('settings.landing_page.editor.sections.callout'),
     learnMoreLabel: t.get('courses.course_card.learn_more'),
     catalogEmptyTitle: t.get('public_courses.catalog_empty.title'),
     catalogEmptyDescription: t.get('public_courses.catalog_empty.description'),
@@ -826,12 +823,97 @@ export function buildOrgLandingPageLabels(options?: { hidePrice?: boolean }): Or
   };
 }
 
+function hrefPath(href: string): string {
+  const withoutQuery = href.split(/[?#]/)[0];
+
+  try {
+    const path = withoutQuery.includes('://') ? new URL(withoutQuery).pathname : withoutQuery;
+
+    return path.replace(/\/+$/, '') || '/';
+  } catch {
+    return withoutQuery.replace(/\/+$/, '') || '/';
+  }
+}
+
 export function isAuthEntryHref(href: string | undefined): boolean {
   if (!href) return false;
 
-  const path = href.split(/[?#]/)[0];
+  const path = hrefPath(href);
 
   return path === '/login' || path === '/signup';
+}
+
+function isCoursesCatalogHref(href: string | undefined): boolean {
+  if (!href) return false;
+
+  return hrefPath(href) === '/courses';
+}
+
+function retargetMembersOnlyAction<T extends { label: string; href: string }>(action: T, hasAbout: boolean): T {
+  if (!isCoursesCatalogHref(action.href)) return action;
+
+  if (hasAbout) return { ...action, href: '#about' };
+
+  return { ...action, href: '/login', label: t.get('public_courses.member_sign_in') };
+}
+
+export function applyMembersOnlyCatalogLinks(landing: OrgLandingPageJson): OrgLandingPageJson {
+  const hasAbout = Boolean(landing.callout && landing.callout.enabled !== false);
+  const secondaryAction = landing.hero.secondaryAction
+    ? retargetMembersOnlyAction(landing.hero.secondaryAction, hasAbout)
+    : undefined;
+
+  return {
+    ...landing,
+    navItems: landing.navItems.filter((item) => !isCoursesCatalogHref(item.href)),
+    hero: {
+      ...landing.hero,
+      primaryAction: retargetMembersOnlyAction(landing.hero.primaryAction, hasAbout),
+      secondaryAction
+    },
+    footer: {
+      ...landing.footer,
+      columns: landing.footer.columns.map((column) => ({
+        ...column,
+        links: column.links.filter((link) => !isCoursesCatalogHref(link.href)),
+        cta: column.cta && isCoursesCatalogHref(column.cta.href) ? undefined : column.cta
+      })),
+      bottom: landing.footer.bottom
+        ? {
+            ...landing.footer.bottom,
+            links: landing.footer.bottom.links.filter((link) => !isCoursesCatalogHref(link.href))
+          }
+        : undefined
+    },
+    callout: landing.callout
+      ? { ...landing.callout, action: retargetMembersOnlyAction(landing.callout.action, hasAbout) }
+      : undefined
+  };
+}
+
+function withoutAuthEntryLinks<T extends { href: string }>(links: T[]): T[] {
+  return links.filter((link) => !isAuthEntryHref(link.href));
+}
+
+export function omitDuplicateSignedOutLoginLinks(landing: OrgLandingPageJson): OrgLandingPageJson {
+  return {
+    ...landing,
+    navItems: withoutAuthEntryLinks(landing.navItems),
+    footer: {
+      ...landing.footer,
+      columns: landing.footer.columns.map((column) => ({
+        ...column,
+        links: withoutAuthEntryLinks(column.links),
+        cta: column.cta && isAuthEntryHref(column.cta.href) ? undefined : column.cta
+      })),
+      bottom: landing.footer.bottom
+        ? {
+            ...landing.footer.bottom,
+            links: withoutAuthEntryLinks(landing.footer.bottom.links)
+          }
+        : undefined
+    }
+  };
 }
 
 function replaceAuthEntry<T extends { label: string; href: string }>(

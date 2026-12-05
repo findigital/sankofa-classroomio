@@ -136,6 +136,14 @@ export const app = new Hono()
     })
   )
   .use('/api/auth/sign-up/*', signupGuard)
+  .get('/api/auth/providers', (c) =>
+    c.json({
+      success: true,
+      data: {
+        google: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET)
+      }
+    })
+  )
   .on(['POST', 'GET'], '/api/auth/*', async (c) => {
     if (c.req.method === 'GET' && isAuthServerDiscoveryPath(c.req.path)) {
       return c.json(buildAuthorizationServerMetadata());
