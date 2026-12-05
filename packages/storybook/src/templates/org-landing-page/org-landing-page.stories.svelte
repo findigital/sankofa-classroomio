@@ -10,6 +10,7 @@
     CorporateLandingPage,
     TerminalLandingPage,
     EditorialLandingPage,
+    SankofaLandingPage,
     VibrantLandingPage,
     QuartzLandingPage,
     mockOrgLandingPageProps as mockProps
@@ -85,6 +86,86 @@
 
 <Story name="Editorial">
   <EditorialLandingPage {...mockProps} />
+</Story>
+
+<Story name="Sankofa">
+  <SankofaLandingPage
+    {...mockProps}
+    showCourses={false}
+    orgName="Sankofa Futures"
+    logoUrl=""
+    navItems={[
+      { label: 'The fellowship', href: '#about' },
+      { label: 'The path', href: '#path' },
+      { label: 'Partners', href: '#partners' }
+    ]}
+    authAction={{ label: 'Log in', href: '/login' }}
+    hero={{
+      eyebrow: 'Ward 7, DC · The Manifest Station',
+      heading: 'Sankofa Futures',
+      subheading: 'A fellowship for what comes next.\n\nAn 18-month Afrofuturist AI and business incubator fellowship.',
+      primaryAction: { label: 'Learn about the fellowship', href: '#about' },
+      image: '',
+      stats: [
+        { label: 'Investment portfolio', value: '$10,000' },
+        { label: 'Quarters', value: '6' },
+        { label: 'Modules', value: '18' },
+        { label: 'Saturday sessions', value: 'Monthly' },
+        { label: 'The Manifest Station', value: 'Jul 2026 – Dec 2027' }
+      ]
+    }}
+    links={{
+      enabled: true,
+      heading: 'What fellows leave with',
+      description: 'Certifications, money skills, a venture, and a portfolio.',
+      cards: [
+        {
+          icon: 'book-open',
+          title: 'AI certifications',
+          description: 'Core AI courses and digital credentials.',
+          href: '#partners'
+        },
+        {
+          icon: 'life-buoy',
+          title: 'Financial literacy',
+          description: 'Money, banking, and credit.',
+          href: '#partners'
+        }
+      ]
+    }}
+    highlights={{
+      enabled: true,
+      heading: 'Six quarters. Eighteen modules.',
+      description: 'Monthly Saturday sessions from July 2026 through December 2027.',
+      items: [
+        { title: 'Q1 · Jul–Sep 2026', description: 'Gathering at The Station.' },
+        { title: 'Q2 · Oct–Dec 2026', description: 'Credit, ethics, and a first pitch.' }
+      ]
+    }}
+    callout={{
+      enabled: true,
+      heading: 'It is not wrong to go back and fetch what you forgot.',
+      description: 'Operated by the East River Family Strengthening Collaborative.',
+      action: { label: 'See the course', href: '#about' }
+    }}
+    footer={{
+      brand: {
+        tagline: 'Go back and fetch it. Then build what comes next.',
+        copyright: 'Sankofa Futures, operated by the East River Family Strengthening Collaborative.',
+        socials: []
+      },
+      columns: [
+        {
+          id: 'partners',
+          heading: 'Partners',
+          links: [
+            { id: 'ibm', label: 'IBM SkillsBuild', href: 'https://skillsbuild.org' },
+            { id: 'everfi', label: 'EVERFI', href: 'https://everfi.com' }
+          ]
+        }
+      ]
+    }}
+  />
 </Story>
 
 <Story name="Vibrant">

@@ -4176,15 +4176,17 @@
           "navigation": "Navigation",
           "navigation_desc": "Links vist i landingssidehovedet.",
           "callout": "Billedforklaring",
-          "callout_desc": "Valgfrit reklamebanner vises efter kurser.",
+          "callout_desc": "Optional promotional banner. Most themes place it after courses. Sankofa places it before the catalog.",
           "embed": "Integrer",
-          "embed_desc": "Valgfri iframe-sektion vist efter kurser.",
+          "embed_desc": "Optional iframe section. Most themes place it after courses. Sankofa places it before the catalog.",
           "footer": "Sidefod",
           "footer_desc": "Brandlinje, sociale medier, linkkolonner og juridisk bundrække.",
           "links": "Links",
-          "links_desc": "Valgfri blok af eksterne links (hjælpecenter, fællesskab, webinarer) vist efter kurser.",
+          "links_desc": "Optional block of external links (help center, community, webinars). Most themes place it after courses. Sankofa places it near the top of the page.",
           "courses": "Kurser",
-          "courses_desc": "Træk for at indstille rækkefølgen af ​​offentliggjorte kurser på landingssiden."
+          "courses_desc": "Træk for at indstille rækkefølgen af ​​offentliggjorte kurser på landingssiden.",
+          "highlights": "Path",
+          "highlights_desc": "Optional steps for the Sankofa theme, such as a program timeline."
         },
         "links": {
           "toggle": "Vis linksafsnittet",
@@ -4209,7 +4211,7 @@
           "card_icon": "Ikon",
           "add_card": "Tilføj linkkort",
           "remove_card": "Fjern kortet",
-          "max_reached": "Op til 3 kort",
+          "max_reached": "Op til 4 kort",
           "icons": {
             "help_circle": "Hjælp og support",
             "life_buoy": "Support",
@@ -4232,6 +4234,19 @@
           "popover_empty": "Ingen offentliggjorte kurser tilgængelige.",
           "search_no_results": "Ingen kurser matcher din søgning.",
           "search_placeholder": "Søg efter kurser..."
+        },
+        "highlights": {
+          "toggle": "Show path section",
+          "heading": "Heading",
+          "heading_default": "Six quarters",
+          "heading_placeholder": "Six quarters. Eighteen modules.",
+          "description": "Description",
+          "description_placeholder": "Optional description",
+          "item_title": "Step title",
+          "item_description": "Step description",
+          "add": "Add step",
+          "remove": "Remove step",
+          "max_reached": "Up to 6 steps"
         }
       },
       "content": {
@@ -4286,6 +4301,10 @@
           "quartz": {
             "title": "Kvarts",
             "description": "Monokromt fint gitter, linjerede rækker, fastlåst indskrivningsskinne"
+          },
+          "sankofa": {
+            "title": "Sankofa",
+            "description": "Warm paper, serif headlines, and a dark fellowship panel"
           }
         }
       },

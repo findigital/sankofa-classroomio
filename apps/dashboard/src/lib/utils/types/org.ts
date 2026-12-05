@@ -9,7 +9,8 @@ export type OrgLandingPageTheme =
   | 'terminal'
   | 'editorial'
   | 'vibrant'
-  | 'quartz';
+  | 'quartz'
+  | 'sankofa';
 
 export interface OrgLandingPageNavItem {
   label: string;
@@ -90,6 +91,18 @@ export interface OrgLandingPageLinkCard {
   href: string;
 }
 
+export interface OrgLandingPageHighlight {
+  title: string;
+  description: string;
+}
+
+export interface OrgLandingPageHighlights {
+  enabled?: boolean;
+  heading: string;
+  description?: string;
+  items: OrgLandingPageHighlight[];
+}
+
 export interface OrgLandingPageLinks {
   enabled: boolean;
   heading: string;
@@ -130,6 +143,7 @@ export interface OrgLandingPageJson {
   embed?: OrgLandingPageEmbed;
   callout?: OrgLandingPageCallout;
   links?: OrgLandingPageLinks;
+  highlights?: OrgLandingPageHighlights;
 }
 
 export interface OrgTeamMember {

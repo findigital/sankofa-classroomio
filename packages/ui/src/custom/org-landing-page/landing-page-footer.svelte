@@ -19,7 +19,8 @@
 
   const bottom = $derived(footer.bottom);
   const bottomLinks = $derived(bottom?.links ?? []);
-  const bottomText = $derived((bottom?.text ?? '').trim());
+  const storedBottomText = $derived((bottom?.text ?? '').trim());
+  const bottomText = $derived(/test instance/i.test(storedBottomText) ? '' : storedBottomText);
 
   function isGridMode(config: OrgLandingPageFooterConfig): boolean {
     const tagline = (config.brand.tagline ?? '').trim();

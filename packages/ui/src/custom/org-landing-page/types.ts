@@ -25,7 +25,8 @@ export type OrgLandingPageTheme =
   | 'terminal'
   | 'editorial'
   | 'vibrant'
-  | 'quartz';
+  | 'quartz'
+  | 'sankofa';
 
 export type CourseItem = {
   id: string;
@@ -155,6 +156,18 @@ export type LandingPageLinkCard = {
   title: string;
   description: string;
   href: string;
+};
+
+export type LandingPageHighlight = {
+  title: string;
+  description: string;
+};
+
+export type LandingPageHighlights = {
+  enabled?: boolean;
+  heading: string;
+  description?: string;
+  items: LandingPageHighlight[];
 };
 
 export type LandingPageLinks = {
@@ -474,6 +487,7 @@ export interface OrgLandingPageProps {
   embed?: LandingPageEmbed;
   callout?: LandingPageCallout;
   links?: LandingPageLinks;
+  highlights?: LandingPageHighlights;
   footer: OrgLandingPageFooterConfig;
   /** Optional UI-chrome string overrides (eyebrows, CTA labels, plural-aware meta). */
   labels?: OrgLandingPageLabels;

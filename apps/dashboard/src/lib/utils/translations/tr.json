@@ -966,6 +966,10 @@
           "quartz": {
             "title": "Quartz",
             "description": "Tek renkli ince çizgili ızgara, çizgili kurs satırları, yapışkan kayıt rayı"
+          },
+          "sankofa": {
+            "title": "Sankofa",
+            "description": "Warm paper, serif headlines, and a dark fellowship panel"
           }
         }
       },
@@ -1010,15 +1014,17 @@
           "navigation": "Navigation",
           "navigation_desc": "Açılış sayfası başlığında gösterilen bağlantılar.",
           "callout": "Callout",
-          "callout_desc": "Kurslardan sonra gösterilen isteğe bağlı tanıtım banner'ı.",
+          "callout_desc": "Optional promotional banner. Most themes place it after courses. Sankofa places it before the catalog.",
           "embed": "Embed",
-          "embed_desc": "Kurslardan sonra gösterilen isteğe bağlı iframe bölümü.",
+          "embed_desc": "Optional iframe section. Most themes place it after courses. Sankofa places it before the catalog.",
           "links": "Bağlantılar",
-          "links_desc": "Kurslardan sonra gösterilen isteğe bağlı harici bağlantı bloğu (yardım merkezi, topluluk, web seminerleri).",
+          "links_desc": "Optional block of external links (help center, community, webinars). Most themes place it after courses. Sankofa places it near the top of the page.",
           "footer": "Altbilgi",
           "footer_desc": "Marka çizgisi, sosyal medya, çok sütunlu bağlantılar ve alt yasal satır.",
           "courses": "Kurslar",
-          "courses_desc": "Açılış sayfasında yayınlanan kursların sırasını ayarlamak için sürükleyin."
+          "courses_desc": "Açılış sayfasında yayınlanan kursların sırasını ayarlamak için sürükleyin.",
+          "highlights": "Path",
+          "highlights_desc": "Optional steps for the Sankofa theme, such as a program timeline."
         },
         "hero": {
           "eyebrow": "Eyebrow",
@@ -1100,7 +1106,7 @@
           "card_icon": "Icon",
           "add_card": "Bağlantı kartı ekle",
           "remove_card": "Kartı kaldır",
-          "max_reached": "3 karta kadar",
+          "max_reached": "4 karta kadar",
           "icons": {
             "help_circle": "Yardım ve destek",
             "life_buoy": "Destek",
@@ -1176,6 +1182,19 @@
           "popover_empty": "Yayınlanmış kurs yok.",
           "search_no_results": "Aramanızla eşleşen kurs yok.",
           "search_placeholder": "Kursları arayın..."
+        },
+        "highlights": {
+          "toggle": "Show path section",
+          "heading": "Heading",
+          "heading_default": "Six quarters",
+          "heading_placeholder": "Six quarters. Eighteen modules.",
+          "description": "Description",
+          "description_placeholder": "Optional description",
+          "item_title": "Step title",
+          "item_description": "Step description",
+          "add": "Add step",
+          "remove": "Remove step",
+          "max_reached": "Up to 6 steps"
         }
       },
       "title": "Başlık",

@@ -69,6 +69,13 @@ export {
   courseCard as QuartzLandingCourseCard
 } from './quartz';
 export {
+  org as SankofaLandingPage,
+  course as SankofaCourseLanding,
+  nav as SankofaLandingNav,
+  hero as SankofaLandingHero,
+  courseCard as SankofaLandingCourseCard
+} from './sankofa';
+export {
   org as VibrantLandingPage,
   course as VibrantCourseLanding,
   nav as VibrantLandingNav,

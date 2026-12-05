@@ -28,6 +28,7 @@
     corporate: { variant: 'primary', className: 'ui:rounded-none ui:px-4 ui:font-medium', trailing: 'icon' },
     terminal: { variant: 'secondary', className: 'ui:rounded-full ui:px-4 ui:font-medium', trailing: 'icon' },
     editorial: { variant: 'primary', className: 'ui:rounded-full ui:px-4 ui:font-medium', trailing: 'icon' },
+    sankofa: { variant: 'primary', className: 'ui:rounded-full ui:px-4 ui:font-medium', trailing: 'icon' },
     vibrant: { variant: 'primary', className: 'ui:rounded-md ui:px-4 ui:font-medium', trailing: 'icon' },
     quartz: { variant: 'primary', className: '', trailing: 'icon' }
   };

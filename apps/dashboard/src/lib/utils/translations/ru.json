@@ -4176,15 +4176,17 @@
           "navigation": "Навигация",
           "navigation_desc": "Ссылки показаны в заголовке целевой страницы.",
           "callout": "Выноска",
-          "callout_desc": "Дополнительный рекламный баннер, демонстрируемый после курсов.",
+          "callout_desc": "Optional promotional banner. Most themes place it after courses. Sankofa places it before the catalog.",
           "embed": "Встроить",
-          "embed_desc": "Дополнительный раздел iframe, отображаемый после курсов.",
+          "embed_desc": "Optional iframe section. Most themes place it after courses. Sankofa places it before the catalog.",
           "footer": "Нижний колонтитул",
           "footer_desc": "Строка бренда, соцсети, много колоночные ссылки и нижняя юридическая строка.",
           "links": "Ссылки",
-          "links_desc": "Дополнительный блок внешних ссылок (справочный центр, сообщество, вебинары), отображаемых после курсов.",
+          "links_desc": "Optional block of external links (help center, community, webinars). Most themes place it after courses. Sankofa places it near the top of the page.",
           "courses": "Курсы",
-          "courses_desc": "Перетащите, чтобы установить порядок опубликованных курсов на целевой странице."
+          "courses_desc": "Перетащите, чтобы установить порядок опубликованных курсов на целевой странице.",
+          "highlights": "Path",
+          "highlights_desc": "Optional steps for the Sankofa theme, such as a program timeline."
         },
         "links": {
           "toggle": "Показать раздел ссылок",
@@ -4209,7 +4211,7 @@
           "card_icon": "Значок",
           "add_card": "Добавить карточку со ссылкой",
           "remove_card": "Удалить карту",
-          "max_reached": "До 3 карт",
+          "max_reached": "До 4 карт",
           "icons": {
             "help_circle": "Помощь и поддержка",
             "life_buoy": "Поддержка",
@@ -4232,6 +4234,19 @@
           "popover_empty": "Нет опубликованных курсов.",
           "search_no_results": "Нет курсов, соответствующих вашему запросу.",
           "search_placeholder": "Поиск курсов..."
+        },
+        "highlights": {
+          "toggle": "Show path section",
+          "heading": "Heading",
+          "heading_default": "Six quarters",
+          "heading_placeholder": "Six quarters. Eighteen modules.",
+          "description": "Description",
+          "description_placeholder": "Optional description",
+          "item_title": "Step title",
+          "item_description": "Step description",
+          "add": "Add step",
+          "remove": "Remove step",
+          "max_reached": "Up to 6 steps"
         }
       },
       "content": {
@@ -4286,6 +4301,10 @@
           "quartz": {
             "title": "Кварц",
             "description": "Монохромная тонкая сетка, разлинованные ряды, клейкая рейка для регистрации"
+          },
+          "sankofa": {
+            "title": "Sankofa",
+            "description": "Warm paper, serif headlines, and a dark fellowship panel"
           }
         }
       },

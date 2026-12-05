@@ -45,7 +45,7 @@ The reference experience is the account popover on developer-tool marketing site
 5. **Logged in but not a member of this academy:** the avatar still renders — hiding it when the person is demonstrably signed in is the confusing case. The CTA becomes `Join Academy` (in the nav and in the popover), and the learner-scoped items (`My Courses`, `My Certificates`) are dropped. `Account Settings`, `Theme` and `Log Out` remain. When the academy is invite-only, has `disableSignup`, or the learner has a pending invite, **no CTA renders at all** — the avatar and popover still do, minus the CTA button. This preserves the existing `getOrgLandingAuthAction()` gating exactly.
 6. **Staff see exactly what learners see.** An admin or tutor of the academy viewing its public landing page gets `Continue Learning` → `/lms`, the same as a learner. No "Dashboard" CTA and no "Edit landing page" shortcut in v1. The one exception already in the code — self-hosted admins/tutors getting `Dashboard` → `/org/<siteName>` — is preserved unchanged.
 7. **The theme toggle sets the app/LMS theme, not the landing page.** Landing themes are fixed single palettes (`packages/ui/src/custom/org-landing-page/*/vars.ts` — there is no dark variant and no `prefers-color-scheme` handling anywhere in that folder). The existing `ThemeToggle` (light / dark / system via `mode-watcher`) is reused as-is; it sets the preference the LMS and dashboard will render with. The landing page's own appearance does not change when it is used. See Risks for the disclosure requirement.
-8. **One shared component across all 11 themes.** A single `learner-menu.svelte` lives in `packages/ui/src/custom/org-landing-page/`, styled entirely from `--landing-*` variables, and is dropped into every theme's `nav.svelte` (bold, classic, corporate, editorial, minimal, quartz, saas, studio, tech, terminal, vibrant). No per-theme forks in v1.
+8. **One shared component across all 12 themes.** A single `learner-menu.svelte` lives in `packages/ui/src/custom/org-landing-page/`, styled entirely from `--landing-*` variables, and is dropped into every theme's `nav.svelte` (bold, classic, corporate, editorial, minimal, quartz, saas, studio, tech, terminal, vibrant, sankofa). No per-theme forks in v1.
 
 ## Current-State Audit
 
@@ -257,7 +257,7 @@ packages/ui/src/custom/org-landing-page/learner-menu.svelte
 - `Popover.Content` carries `style={themeStyle(theme)}` so the portalled card inherits the landing palette.
 - The theme segmented control is a small local sub-component reading `userPrefersMode` and calling `setMode` from `@cio/ui/base/dark-mode` — the same API `ThemeToggle` uses. `markColorModeExplicit()` lives in the dashboard, so it is passed in as an `onThemeChange` callback rather than imported into the UI package.
 - All classes carry the `ui:` prefix.
-- Ships with a Storybook story at `packages/storybook/src/molecules/landing-learner-menu/` covering: member, non-member, non-member with no CTA, loading, missing avatar, missing fullname, inert, and each of the 11 themes.
+- Ships with a Storybook story at `packages/storybook/src/molecules/landing-learner-menu/` covering: member, non-member, non-member with no CTA, loading, missing avatar, missing fullname, inert, and each of the 12 themes.
 
 ### Wiring
 
@@ -289,14 +289,14 @@ New keys under `landing.learner_menu` in `apps/dashboard/src/lib/utils/translati
 
 ## Acceptance Criteria
 
-1. Logged out, the landing nav renders exactly as it does today in all 11 themes — no avatar, no skeleton, no layout shift.
+1. Logged out, the landing nav renders exactly as it does today in all 12 themes — no avatar, no skeleton, no layout shift.
 2. Signed in as a member, the nav shows the CTA button and an avatar; the popover opens with identity, three learner items, theme row, log out, and a `Continue Learning` CTA (`landing.learner_menu.continue_learning`) to `/lms`.
 3. Signed in as a non-member of an open academy, the popover omits `My Courses` and `My Certificates` and the CTA reads `Join Academy` → `/join-academy`.
 4. Signed in as a non-member of an invite-only academy, or with `disableSignup`, or with a pending invite: no CTA renders in the nav or the popover; the popover still offers Account Settings, Theme and Log Out.
 5. Self-hosted admin/tutor behaviour from `getOrgLandingAuthAction()` is unchanged; the helper's only change is the member branch's label key.
 6. `Log Out` navigates to `/logout` and the subsequent landing render shows the logged-out nav.
 7. Changing the theme in the popover persists and is in effect on arrival in `/lms`; the landing page's own appearance does not change.
-8. The popover's colours, radii and typography match the surrounding theme in all 11 themes, with no app-token or hex colour in the component.
+8. The popover's colours, radii and typography match the surrounding theme in all 12 themes, with no app-token or hex colour in the component.
 9. Between page load and `appInitApi` initialisation, the nav does not reflow — the skeleton occupies the avatar's final size.
 10. In the settings landing-page preview the avatar renders and the popover does not open.
 11. Keyboard, per the FR-2 focus model: the trigger is reachable by `Tab` and opens on `Enter` or `Space`; inside the card `Tab` moves between the three zones (link rows → theme control → CTA) and never steps row by row; arrow keys move within the focused zone and wrap; `Home`/`End` jump to the ends of the link group; focus stays trapped in the card; `Escape` closes from anywhere and restores focus to the trigger.
@@ -318,7 +318,7 @@ New keys under `landing.learner_menu` in `apps/dashboard/src/lib/utils/translati
 
 | Risk | Mitigation |
 | --- | --- |
-| Portalled popover loses `--landing-*` variables and renders unstyled or with app colours | `Popover.Content` re-applies `themeStyle(theme)`; each `nav.svelte` passes its theme key. Covered by the Storybook story across all 11 themes |
+| Portalled popover loses `--landing-*` variables and renders unstyled or with app colours | `Popover.Content` re-applies `themeStyle(theme)`; each `nav.svelte` passes its theme key. Covered by the Storybook story across all 12 themes |
 | The theme toggle changes nothing visible on the page the learner is looking at, reading as broken | Keep the label plainly "Theme" (it is a preference, not a page switch); no dark-mode promise is made on the landing page. If support signal shows confusion, the fallback is dropping the row (Decision 7's rejected option), not adding landing dark mode |
 | 11 near-identical `nav.svelte` edits drift over time | One shared component, one prop, two lines per nav. Any styling change lands in `learner-menu.svelte` only |
 | Popover overflows on small screens or under a sticky nav | Right-aligned with an `8px` viewport inset and `z-index` above the sticky nav; mobile state is in `menu-states.html` |

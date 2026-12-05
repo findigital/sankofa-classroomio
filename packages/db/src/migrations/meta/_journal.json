@@ -372,6 +372,13 @@
       "when": 1794361800000,
       "tag": "0053_fellow_messaging",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1796500000000,
+      "tag": "0054_sankofa_landing",
+      "breakpoints": true
     }
   ]
 }

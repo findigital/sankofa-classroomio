@@ -1048,6 +1048,10 @@
             "title": "Editorial",
             "description": "Warm cream palette, painterly hero, refined magazine feel"
           },
+          "sankofa": {
+            "title": "Sankofa",
+            "description": "Warm paper, serif headlines, and a dark fellowship panel"
+          },
           "vibrant": {
             "title": "Vibrant",
             "description": "Bold primary panels, sunset gradient hero, energetic poster look"
@@ -1099,11 +1103,13 @@
           "navigation": "Navigation",
           "navigation_desc": "Links shown in the landing page header.",
           "callout": "Callout",
-          "callout_desc": "Optional promotional banner shown after courses.",
+          "callout_desc": "Optional promotional banner. Most themes place it after courses. Sankofa places it before the catalog.",
           "embed": "Embed",
-          "embed_desc": "Optional iframe section shown after courses.",
+          "embed_desc": "Optional iframe section. Most themes place it after courses. Sankofa places it before the catalog.",
           "links": "Links",
-          "links_desc": "Optional block of external links (help center, community, webinars) shown after courses.",
+          "links_desc": "Optional block of external links (help center, community, webinars). Most themes place it after courses. Sankofa places it near the top of the page.",
+          "highlights": "Path",
+          "highlights_desc": "Optional steps for the Sankofa theme, such as a program timeline.",
           "footer": "Footer",
           "footer_desc": "Brand line, socials, multi-column links, and bottom legal row.",
           "courses": "Courses",
@@ -1189,7 +1195,7 @@
           "card_icon": "Icon",
           "add_card": "Add link card",
           "remove_card": "Remove card",
-          "max_reached": "Up to 3 cards",
+          "max_reached": "Up to 4 cards",
           "icons": {
             "help_circle": "Help & support",
             "life_buoy": "Support",
@@ -1202,6 +1208,19 @@
             "calendar": "Events",
             "mail": "Email"
           }
+        },
+        "highlights": {
+          "toggle": "Show path section",
+          "heading": "Heading",
+          "heading_default": "Six quarters",
+          "heading_placeholder": "Six quarters. Eighteen modules.",
+          "description": "Description",
+          "description_placeholder": "Optional description",
+          "item_title": "Step title",
+          "item_description": "Step description",
+          "add": "Add step",
+          "remove": "Remove step",
+          "max_reached": "Up to 6 steps"
         },
         "footer": {
           "text": "Footer text",

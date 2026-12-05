@@ -37,7 +37,8 @@ export const landingPageThemes = [
   'terminal',
   'editorial',
   'vibrant',
-  'quartz'
+  'quartz',
+  'sankofa'
 ] as const satisfies OrgLandingPageTheme[];
 
 export const defaultLandingPageHero: OrgLandingPageHero = {
@@ -469,7 +470,7 @@ function normalizeLinks(raw: unknown): OrgLandingPageLinks | undefined {
   }
 
   const cards: OrgLandingPageLinks['cards'] = cardsRaw
-    .slice(0, 3)
+    .slice(0, 4)
     .map((item) => {
       if (!isRecord(item)) {
         return null;
@@ -508,7 +509,34 @@ function normalizeLinks(raw: unknown): OrgLandingPageLinks | undefined {
   };
 }
 
-const MAX_HERO_STATS = 4;
+function normalizeHighlights(raw: unknown): OrgLandingPageJson['highlights'] {
+  if (!isRecord(raw)) return undefined;
+
+  const heading = normalizeText(raw.heading, '');
+  if (!heading) return undefined;
+
+  if (!Array.isArray(raw.items)) return undefined;
+
+  const items = raw.items.slice(0, 6).flatMap((item) => {
+    if (!isRecord(item)) return [];
+
+    const title = normalizeText(item.title, '');
+    if (!title) return [];
+
+    return [{ title, description: normalizeText(item.description, '') }];
+  });
+
+  if (items.length === 0) return undefined;
+
+  return {
+    enabled: raw.enabled !== false,
+    heading,
+    description: normalizeText(raw.description, '') || undefined,
+    items
+  };
+}
+
+const MAX_HERO_STATS = 5;
 
 function normalizeHeroStats(raw: unknown): OrgLandingPageHero['stats'] {
   if (!Array.isArray(raw)) {
@@ -595,7 +623,8 @@ export function normalizeLandingPageSettings(value: unknown): OrgLandingPageJson
           }
         : undefined,
       callout: landingPage.callout ? normalizeCallout(landingPage.callout) : undefined,
-      links: normalizeLinks(landingPage.links)
+      links: normalizeLinks(landingPage.links),
+      highlights: normalizeHighlights(landingPage.highlights)
     };
   }
 
@@ -636,7 +665,8 @@ export function normalizeLandingPageSettings(value: unknown): OrgLandingPageJson
           }
         : undefined,
       callout: landingPage.callout ? normalizeCallout(landingPage.callout) : undefined,
-      links: normalizeLinks(landingPage.links)
+      links: normalizeLinks(landingPage.links),
+      highlights: normalizeHighlights(landingPage.highlights)
     };
   }
 
@@ -679,7 +709,8 @@ export function normalizeLandingPageSettings(value: unknown): OrgLandingPageJson
             : undefined
         }
       : undefined,
-    links: normalizeLinks(landingPage.links)
+    links: normalizeLinks(landingPage.links),
+    highlights: normalizeHighlights(landingPage.highlights)
   };
 }
 
@@ -1032,7 +1063,8 @@ const THEME_BUNDLE_LOADERS: Record<LandingPageThemeKey, () => Promise<LandingPag
   terminal: () => import('@cio/ui/custom/org-landing-page/terminal'),
   editorial: () => import('@cio/ui/custom/org-landing-page/editorial'),
   vibrant: () => import('@cio/ui/custom/org-landing-page/vibrant'),
-  quartz: () => import('@cio/ui/custom/org-landing-page/quartz')
+  quartz: () => import('@cio/ui/custom/org-landing-page/quartz'),
+  sankofa: () => import('@cio/ui/custom/org-landing-page/sankofa')
 };
 
 export function importThemeBundle(theme: LandingPageThemeKey): Promise<LandingPageThemeBundle> {

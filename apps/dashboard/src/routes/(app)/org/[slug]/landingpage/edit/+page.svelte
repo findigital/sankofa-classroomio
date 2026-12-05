@@ -34,6 +34,7 @@
     hero: HeaderIcon,
     courses: CourseIcon,
     links: ExploreIcon,
+    highlights: GoalIcon,
     embed: ExternalLinkIcon,
     callout: GoalIcon,
     footer: SettingsIcon

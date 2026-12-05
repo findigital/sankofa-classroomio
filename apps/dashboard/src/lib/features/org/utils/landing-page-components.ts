@@ -42,7 +42,11 @@ import {
   VibrantCourseLanding,
   VibrantLandingHero,
   VibrantLandingNav,
-  VibrantLandingPage
+  VibrantLandingPage,
+  SankofaLandingPage,
+  SankofaCourseLanding,
+  SankofaLandingNav,
+  SankofaLandingHero
 } from '@cio/ui/custom/org-landing-page';
 
 export const landingPageThemeComponents = {
@@ -56,7 +60,8 @@ export const landingPageThemeComponents = {
   terminal: TerminalLandingPage,
   editorial: EditorialLandingPage,
   vibrant: VibrantLandingPage,
-  quartz: QuartzLandingPage
+  quartz: QuartzLandingPage,
+  sankofa: SankofaLandingPage
 } as const;
 
 export const courseLandingPageThemeComponents = {
@@ -70,7 +75,8 @@ export const courseLandingPageThemeComponents = {
   terminal: TerminalCourseLanding,
   editorial: EditorialCourseLanding,
   vibrant: VibrantCourseLanding,
-  quartz: QuartzCourseLanding
+  quartz: QuartzCourseLanding,
+  sankofa: SankofaCourseLanding
 } as const;
 
 export const landingPageNavComponents = {
@@ -84,7 +90,8 @@ export const landingPageNavComponents = {
   terminal: TerminalLandingNav,
   editorial: EditorialLandingNav,
   vibrant: VibrantLandingNav,
-  quartz: QuartzLandingNav
+  quartz: QuartzLandingNav,
+  sankofa: SankofaLandingNav
 } as const;
 
 export const landingPageHeroComponents = {
@@ -98,5 +105,6 @@ export const landingPageHeroComponents = {
   terminal: TerminalLandingHero,
   editorial: EditorialLandingHero,
   vibrant: VibrantLandingHero,
-  quartz: QuartzLandingHero
+  quartz: QuartzLandingHero,
+  sankofa: SankofaLandingHero
 } as const;

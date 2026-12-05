@@ -17,7 +17,7 @@ Today's onboarding is a sterile 2-step form:
 
 Then the user is dropped onto `/org/{slug}/courses?create=true` — a page with zero courses, zero branding decisions made, and no visible evidence that ClassroomIO is anything more than a CRUD form for a course list. Two problems compound:
 
-1. **The landing page feature is invisible.** We ship 8 production-quality landing page themes (`minimal`, `bold`, `classic`, `saas`, `tech`, `studio`, `corporate`, `terminal`) with full preview PNGs, but new users never see them — they have to discover Settings → Landing Page on their own.
+1. **The landing page feature is invisible.** We ship 12 production-quality landing page themes (`minimal`, `bold`, `classic`, `saas`, `tech`, `studio`, `corporate`, `terminal`, `editorial`, `vibrant`, `quartz`, `sankofa`) with full preview PNGs, but new users never see them — they have to discover Settings → Landing Page on their own.
 2. **The workspace looks empty.** New users have no reference for what a "real" ClassroomIO course looks like (sections, lessons, video embeds, certificates). They have to imagine the product from a blank canvas.
 
 Result: low activation, high time-to-first-meaningful-action, and the impression that the platform is thinner than it actually is.

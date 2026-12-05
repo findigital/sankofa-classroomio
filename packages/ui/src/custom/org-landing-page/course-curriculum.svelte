@@ -29,6 +29,7 @@
     corporate: 'chapters',
     terminal: 'chapters',
     editorial: 'chapters',
+    sankofa: 'chapters',
     quartz: 'accordion',
     vibrant: 'chapters'
   };

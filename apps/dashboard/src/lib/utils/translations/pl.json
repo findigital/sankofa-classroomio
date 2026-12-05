@@ -4176,15 +4176,17 @@
           "navigation": "Nawigacja",
           "navigation_desc": "Linki wyświetlane w nagłówku strony docelowej.",
           "callout": "Objaśnienie",
-          "callout_desc": "Opcjonalny baner promocyjny wyświetlany po kursach.",
+          "callout_desc": "Optional promotional banner. Most themes place it after courses. Sankofa places it before the catalog.",
           "embed": "Osadź",
-          "embed_desc": "Opcjonalna sekcja iframe pokazywana po kursach.",
+          "embed_desc": "Optional iframe section. Most themes place it after courses. Sankofa places it before the catalog.",
           "footer": "Stopka",
           "footer_desc": "Linia marki, media społecznościowe, wielokolumnowe linki i dolny wiersz prawny.",
           "links": "Linki",
-          "links_desc": "Opcjonalny blok linków zewnętrznych (centrum pomocy, społeczność, webinaria) wyświetlanych po kursach.",
+          "links_desc": "Optional block of external links (help center, community, webinars). Most themes place it after courses. Sankofa places it near the top of the page.",
           "courses": "Kursy",
-          "courses_desc": "Przeciągnij, aby ustawić kolejność opublikowanych kursów na stronie docelowej."
+          "courses_desc": "Przeciągnij, aby ustawić kolejność opublikowanych kursów na stronie docelowej.",
+          "highlights": "Path",
+          "highlights_desc": "Optional steps for the Sankofa theme, such as a program timeline."
         },
         "links": {
           "toggle": "Pokaż sekcję linków",
@@ -4209,7 +4211,7 @@
           "card_icon": "Ikona",
           "add_card": "Dodaj kartę łącza",
           "remove_card": "Usuń kartę",
-          "max_reached": "Do 3 kart",
+          "max_reached": "Do 4 kart",
           "icons": {
             "help_circle": "Pomoc i wsparcie",
             "life_buoy": "Wsparcie",
@@ -4232,6 +4234,19 @@
           "popover_empty": "Brak opublikowanych kursów.",
           "search_no_results": "Brak kursów pasujących do wyszukiwania.",
           "search_placeholder": "Szukaj kursów..."
+        },
+        "highlights": {
+          "toggle": "Show path section",
+          "heading": "Heading",
+          "heading_default": "Six quarters",
+          "heading_placeholder": "Six quarters. Eighteen modules.",
+          "description": "Description",
+          "description_placeholder": "Optional description",
+          "item_title": "Step title",
+          "item_description": "Step description",
+          "add": "Add step",
+          "remove": "Remove step",
+          "max_reached": "Up to 6 steps"
         }
       },
       "content": {
@@ -4286,6 +4301,10 @@
           "quartz": {
             "title": "Kwarc",
             "description": "Monochromatyczna siatka z włoskami, liniowane rzędy kursów, samoprzylepna listwa rejestracyjna"
+          },
+          "sankofa": {
+            "title": "Sankofa",
+            "description": "Warm paper, serif headlines, and a dark fellowship panel"
           }
         }
       },

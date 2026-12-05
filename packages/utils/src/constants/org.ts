@@ -42,7 +42,7 @@ export const blockedSubdomain = [
  * rejects any theme outside this set for `PLAN.BASIC`, and a mismatch would 403 free
  * organisations when they save landing-page settings.
  */
-export const FREE_LANDING_PAGE_THEMES: readonly string[] = ['quartz'];
+export const FREE_LANDING_PAGE_THEMES: readonly string[] = ['quartz', 'sankofa'];
 
 export function isFreeLandingPageTheme(theme: string): boolean {
   return FREE_LANDING_PAGE_THEMES.includes(theme);

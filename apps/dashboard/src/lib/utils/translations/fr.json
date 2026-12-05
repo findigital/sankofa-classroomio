@@ -4176,15 +4176,17 @@
           "navigation": "Navigation",
           "navigation_desc": "Liens affichés dans l’en-tête de la page de destination.",
           "callout": "Légende",
-          "callout_desc": "Bannière promotionnelle facultative affichée après les cours.",
+          "callout_desc": "Optional promotional banner. Most themes place it after courses. Sankofa places it before the catalog.",
           "embed": "Intégrer",
-          "embed_desc": "Section iframe facultative affichée après les cours.",
+          "embed_desc": "Optional iframe section. Most themes place it after courses. Sankofa places it before the catalog.",
           "footer": "Pied de page",
           "footer_desc": "Ligne de marque, réseaux sociaux, liens multi-colonnes et ligne légale en bas.",
           "links": "Liens",
-          "links_desc": "Bloc optionnel de liens externes (centre d'aide, communauté, webinaires) affichés après les cours.",
+          "links_desc": "Optional block of external links (help center, community, webinars). Most themes place it after courses. Sankofa places it near the top of the page.",
           "courses": "Cours",
-          "courses_desc": "Faites glisser pour définir l'ordre des cours publiés sur la page d'accueil."
+          "courses_desc": "Faites glisser pour définir l'ordre des cours publiés sur la page d'accueil.",
+          "highlights": "Path",
+          "highlights_desc": "Optional steps for the Sankofa theme, such as a program timeline."
         },
         "links": {
           "toggle": "Afficher la section des liens",
@@ -4209,7 +4211,7 @@
           "card_icon": "Icône",
           "add_card": "Ajouter une carte de lien",
           "remove_card": "Supprimer la carte",
-          "max_reached": "Jusqu'à 3 cartes",
+          "max_reached": "Jusqu'à 4 cartes",
           "icons": {
             "help_circle": "Aide et assistance",
             "life_buoy": "Assistance",
@@ -4232,6 +4234,19 @@
           "popover_empty": "Aucun cours publié disponible.",
           "search_no_results": "Aucun cours ne correspond à votre recherche.",
           "search_placeholder": "Rechercher des cours..."
+        },
+        "highlights": {
+          "toggle": "Show path section",
+          "heading": "Heading",
+          "heading_default": "Six quarters",
+          "heading_placeholder": "Six quarters. Eighteen modules.",
+          "description": "Description",
+          "description_placeholder": "Optional description",
+          "item_title": "Step title",
+          "item_description": "Step description",
+          "add": "Add step",
+          "remove": "Remove step",
+          "max_reached": "Up to 6 steps"
         }
       },
       "content": {
@@ -4286,6 +4301,10 @@
           "quartz": {
             "title": "Quartz",
             "description": "Grille monochrome à traits fins, rangées de cours lignées, rail d'inscription adhésif"
+          },
+          "sankofa": {
+            "title": "Sankofa",
+            "description": "Warm paper, serif headlines, and a dark fellowship panel"
           }
         }
       },

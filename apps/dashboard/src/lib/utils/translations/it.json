@@ -1051,6 +1051,10 @@
           "quartz": {
             "title": "Quarzo",
             "description": "Griglia monocromatica, righe del percorso regolate, binario di registrazione adesivo"
+          },
+          "sankofa": {
+            "title": "Sankofa",
+            "description": "Warm paper, serif headlines, and a dark fellowship panel"
           }
         }
       },
@@ -1095,15 +1099,17 @@
           "navigation": "Navigazione",
           "navigation_desc": "Collegamenti mostrati nell'intestazione della pagina di destinazione.",
           "callout": "Richiamo",
-          "callout_desc": "Banner promozionale opzionale mostrato dopo i corsi.",
+          "callout_desc": "Optional promotional banner. Most themes place it after courses. Sankofa places it before the catalog.",
           "embed": "Incorpora",
-          "embed_desc": "Sezione iframe opzionale mostrata dopo i corsi.",
+          "embed_desc": "Optional iframe section. Most themes place it after courses. Sankofa places it before the catalog.",
           "links": "Collegamenti",
-          "links_desc": "Blocco facoltativo dei link esterni (centro assistenza, community, webinar) mostrati dopo i corsi.",
+          "links_desc": "Optional block of external links (help center, community, webinars). Most themes place it after courses. Sankofa places it near the top of the page.",
           "footer": "Piè di pagina",
           "footer_desc": "Linea del marchio, social, collegamenti a più colonne e riga legale inferiore.",
           "courses": "Corsi",
-          "courses_desc": "Trascina per impostare l'ordine dei corsi pubblicati nella pagina di destinazione."
+          "courses_desc": "Trascina per impostare l'ordine dei corsi pubblicati nella pagina di destinazione.",
+          "highlights": "Path",
+          "highlights_desc": "Optional steps for the Sankofa theme, such as a program timeline."
         },
         "hero": {
           "eyebrow": "Sopracciglio",
@@ -1185,7 +1191,7 @@
           "card_icon": "Icona",
           "add_card": "Aggiungi scheda di collegamento",
           "remove_card": "Rimuovere la carta",
-          "max_reached": "Fino a 3 carte",
+          "max_reached": "Fino a 4 carte",
           "icons": {
             "help_circle": "Aiuto e supporto",
             "life_buoy": "Supporto",
@@ -1261,6 +1267,19 @@
           "popover_empty": "Nessun corso pubblicato disponibile.",
           "search_no_results": "Nessun corso corrisponde alla tua ricerca.",
           "search_placeholder": "Cerca corsi..."
+        },
+        "highlights": {
+          "toggle": "Show path section",
+          "heading": "Heading",
+          "heading_default": "Six quarters",
+          "heading_placeholder": "Six quarters. Eighteen modules.",
+          "description": "Description",
+          "description_placeholder": "Optional description",
+          "item_title": "Step title",
+          "item_description": "Step description",
+          "add": "Add step",
+          "remove": "Remove step",
+          "max_reached": "Up to 6 steps"
         }
       },
       "title": "Titolo",

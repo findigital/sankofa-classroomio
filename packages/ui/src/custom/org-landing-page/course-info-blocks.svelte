@@ -28,6 +28,7 @@
     corporate: 'prose-grid',
     terminal: 'mono-blocks',
     editorial: 'editorial',
+    sankofa: 'editorial',
     quartz: 'prose-grid',
     vibrant: 'oversized'
   };

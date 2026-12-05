@@ -314,7 +314,7 @@ Cohorts group learners through a set of courses with goals and communication.
 
 - [ ] Go to **Settings → Landing Page** — browse the available themes.
 - [ ] Select a theme and preview it.
-- [ ] Edit sections (hero, navigation, links, callout, footer) in the landing page editor.
+- [ ] Edit sections (hero, navigation, links, path, embed, callout, courses, footer) in the landing page editor.
 - 📸 **Screenshot:** The landing page preview after customizing the theme and sections.
 
 ### Notifications

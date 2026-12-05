@@ -4176,15 +4176,17 @@
           "navigation": "Điều hướng",
           "navigation_desc": "Các liên kết được hiển thị trong tiêu đề trang đích.",
           "callout": "Chú thích",
-          "callout_desc": "Biểu ngữ quảng cáo tùy chọn hiển thị sau các khóa học.",
+          "callout_desc": "Optional promotional banner. Most themes place it after courses. Sankofa places it before the catalog.",
           "embed": "Nhúng",
-          "embed_desc": "Phần iframe tùy chọn hiển thị sau các khóa học.",
+          "embed_desc": "Optional iframe section. Most themes place it after courses. Sankofa places it before the catalog.",
           "footer": "Chân trang",
           "footer_desc": "Dòng thương hiệu, mạng xã hội, liên kết nhiều cột và hàng pháp lý phía dưới.",
           "links": "Liên kết",
-          "links_desc": "Khối liên kết bên ngoài tùy chọn (trung tâm trợ giúp, cộng đồng, hội thảo trên web) được hiển thị sau các khóa học.",
+          "links_desc": "Optional block of external links (help center, community, webinars). Most themes place it after courses. Sankofa places it near the top of the page.",
           "courses": "Các khóa học",
-          "courses_desc": "Kéo để thiết lập thứ tự các khóa học đã xuất bản trên trang chủ."
+          "courses_desc": "Kéo để thiết lập thứ tự các khóa học đã xuất bản trên trang chủ.",
+          "highlights": "Path",
+          "highlights_desc": "Optional steps for the Sankofa theme, such as a program timeline."
         },
         "links": {
           "toggle": "Hiển thị phần liên kết",
@@ -4209,7 +4211,7 @@
           "card_icon": "Biểu tượng",
           "add_card": "Thêm thẻ liên kết",
           "remove_card": "Xóa thẻ",
-          "max_reached": "Tối đa 3 thẻ",
+          "max_reached": "Tối đa 4 thẻ",
           "icons": {
             "help_circle": "Trợ giúp & hỗ trợ",
             "life_buoy": "Hỗ trợ",
@@ -4232,6 +4234,19 @@
           "popover_empty": "Hiện không có khóa học nào được đăng tải.",
           "search_no_results": "Không có khóa học nào khớp với tìm kiếm của bạn.",
           "search_placeholder": "Tìm khóa học..."
+        },
+        "highlights": {
+          "toggle": "Show path section",
+          "heading": "Heading",
+          "heading_default": "Six quarters",
+          "heading_placeholder": "Six quarters. Eighteen modules.",
+          "description": "Description",
+          "description_placeholder": "Optional description",
+          "item_title": "Step title",
+          "item_description": "Step description",
+          "add": "Add step",
+          "remove": "Remove step",
+          "max_reached": "Up to 6 steps"
         }
       },
       "content": {
@@ -4286,6 +4301,10 @@
           "quartz": {
             "title": "Thạch anh",
             "description": "Lưới kẻ ô đơn sắc, hàng kẻ ô, thanh ghi danh dính"
+          },
+          "sankofa": {
+            "title": "Sankofa",
+            "description": "Warm paper, serif headlines, and a dark fellowship panel"
           }
         }
       },

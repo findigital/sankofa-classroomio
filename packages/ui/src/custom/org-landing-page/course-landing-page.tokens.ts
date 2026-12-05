@@ -25,7 +25,8 @@ const TOKENS: Record<OrgLandingPageTheme, CourseLandingTokens> = {
   terminal: terminalTokens,
   editorial: editorialTokens,
   vibrant: vibrantTokens,
-  quartz: quartzTokens
+  quartz: quartzTokens,
+  sankofa: editorialTokens
 };
 
 export function courseLandingTokens(theme: OrgLandingPageTheme): CourseLandingTokens {

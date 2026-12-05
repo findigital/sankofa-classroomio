@@ -65,4 +65,4 @@
 {:else}
   {@render children?.()}
 {/if}
-<SourceOffer />
+<SourceOffer class="py-2 text-[11px] opacity-70" />
