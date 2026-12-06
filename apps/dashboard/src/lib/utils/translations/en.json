@@ -1110,6 +1110,8 @@
           "links_desc": "Optional block of external links (help center, community, webinars). Most themes place it after courses. Sankofa places it near the top of the page.",
           "highlights": "Path",
           "highlights_desc": "Optional steps for the Sankofa theme, such as a program timeline.",
+          "audiences": "Join",
+          "audiences_desc": "Shown on the Sankofa theme. The label is the header link. With a URL, the card uses the open heading, blurb, and button, and the link goes to that URL. With no URL, the header link scrolls to the card, and the card uses the closed heading and blurb with no button. Turn an entry off to hide it. Use /apply and /mentor when those pages exist.",
           "footer": "Footer",
           "footer_desc": "Brand line, socials, multi-column links, and bottom legal row.",
           "courses": "Courses",
@@ -1154,6 +1156,8 @@
           "heading_placeholder": "Enter a heading",
           "description": "Description",
           "description_placeholder": "Add a short description or leave empty",
+          "quote": "Pull quote",
+          "quote_attribution": "Quote attribution",
           "action_label": "Button label",
           "action_label_default": "Get Started",
           "action_label_placeholder": "Button text",
@@ -1222,6 +1226,21 @@
           "remove": "Remove step",
           "max_reached": "Up to 6 steps"
         },
+        "audiences": {
+          "apply_legend": "Next cohort",
+          "mentor_legend": "Mentors",
+          "toggle": "Show this entry",
+          "label": "Label",
+          "href": "URL",
+          "href_hint": "Leave blank until the form or page is ready. A blank URL keeps the header link and shows the closed heading and blurb, with no button.",
+          "heading": "Open heading",
+          "blurb": "Open blurb",
+          "cta": "Open button",
+          "pending_heading": "Closed heading",
+          "pending_blurb": "Closed blurb",
+          "apply_label_default": "Apply",
+          "mentor_label_default": "Mentor"
+        },
         "footer": {
           "text": "Footer text",
           "add": "Add Footer Link",
@@ -1261,9 +1280,13 @@
             "remove": "Remove column",
             "heading_label": "Column heading",
             "heading_placeholder": "e.g. Company",
+            "intro": "Column intro",
+            "intro_placeholder": "Optional intro under the heading",
             "add_link": "Add link",
             "remove_link": "Remove link",
             "links_max_reached": "Up to 10 links per column",
+            "logo": "Logo URL",
+            "logo_placeholder": "Logo URL",
             "cta_toggle": "Add CTA link",
             "cta_label": "CTA label",
             "cta_href": "CTA URL",
@@ -1706,6 +1729,15 @@
       "title": "Delete tag",
       "description": "Delete {name}? It will be removed from courses and catalog filters."
     }
+  },
+  "org_landing": {
+    "fellow_log_in": "Fellow log in",
+    "menu": "Menu",
+    "audiences_heading": "Get involved",
+    "future_fellows": "Future fellows",
+    "mentors": "Mentors",
+    "apply_pending": "Applications aren't open yet.",
+    "mentor_pending": "We're not matching mentors yet."
   },
   "public_courses": {
     "page_title": "Courses",

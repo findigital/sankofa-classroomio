@@ -25,6 +25,7 @@
   import NavigationSection from './landingpage-editor/navigation-section.svelte';
   import LinksSection from './landingpage-editor/links-section.svelte';
   import HighlightsSection from './landingpage-editor/highlights-section.svelte';
+  import AudiencesSection from './landingpage-editor/audiences-section.svelte';
   import CalloutSection from './landingpage-editor/callout-section.svelte';
   import EmbedSection from './landingpage-editor/embed-section.svelte';
   import FooterSection from './landingpage-editor/footer-section.svelte';
@@ -86,6 +87,12 @@
       title: t.get('settings.landing_page.editor.sections.highlights'),
       icon: GoalIcon,
       component: HighlightsSection
+    },
+    {
+      key: 'audiences',
+      title: t.get('settings.landing_page.editor.sections.audiences'),
+      icon: ExploreIcon,
+      component: AudiencesSection
     },
     {
       key: 'embed',

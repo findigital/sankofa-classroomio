@@ -138,20 +138,46 @@
       heading: 'Six quarters. Eighteen modules.',
       description: 'Monthly Saturday sessions from July 2026 through December 2027.',
       items: [
-        { title: 'Q1 · Jul–Sep 2026', description: 'Gathering at The Station.' },
-        { title: 'Q2 · Oct–Dec 2026', description: 'Credit, ethics, and a first pitch.' }
+        {
+          title: 'Q1, Jul to Sep 2026. Gathering at The Station',
+          description: 'Identity, foundations, and the Sankofa principle.'
+        },
+        { title: 'Q2, Oct to Dec 2026. Seeds and systems', description: 'Credit, ethics, and the first pitch.' }
       ]
     }}
     callout={{
       enabled: true,
-      heading: 'It is not wrong to go back and fetch what you forgot.',
-      description: 'Operated by the East River Family Strengthening Collaborative.',
-      action: { label: 'See the course', href: '#about' }
+      heading: 'Why Sankofa',
+      description:
+        'Sankofa is an Akan word that means "go back and get it." The idea is that you build the future best when you know where you come from.',
+      quote: 'It is not wrong to go back for what you forgot.',
+      quoteAttribution: 'Akan proverb',
+      action: { label: 'Meet the partners', href: '#partners' }
+    }}
+    audiences={{
+      apply: {
+        enabled: true,
+        label: 'Apply',
+        heading: 'Apply for the next cohort',
+        blurb: 'For ages 16 to 24. Eighteen months, one Saturday a month at The Manifest Station.',
+        cta: 'Start your application',
+        pendingHeading: 'The next cohort opens soon',
+        pendingBlurb: "Applications aren't open yet."
+      },
+      mentor: {
+        enabled: true,
+        label: 'Mentor',
+        heading: 'Become a mentor',
+        blurb: 'Help a fellow build their first venture. Share what you know, one Saturday at a time.',
+        cta: 'Mentor with us',
+        pendingHeading: 'Mentoring opens soon',
+        pendingBlurb: "We're not matching mentors yet."
+      }
     }}
     footer={{
       brand: {
-        tagline: 'Go back and fetch it. Then build what comes next.',
-        copyright: 'Sankofa Futures, operated by the East River Family Strengthening Collaborative.',
+        tagline: "Rooted in Ward 7. Building what's next.",
+        copyright: 'Sankofa Futures is operated by the East River Family Strengthening Collaborative.',
         socials: []
       },
       columns: [
@@ -159,8 +185,13 @@
           id: 'partners',
           heading: 'Partners',
           links: [
-            { id: 'ibm', label: 'IBM SkillsBuild', href: 'https://skillsbuild.org' },
-            { id: 'everfi', label: 'EVERFI', href: 'https://everfi.com' }
+            {
+              id: 'ibm',
+              label: 'IBM SkillsBuild',
+              href: 'https://skillsbuild.org',
+              image: '/landing/partners/ibm-skillsbuild.svg'
+            },
+            { id: 'everfi', label: 'EVERFI', href: 'https://everfi.com', image: '/landing/partners/everfi.svg' }
           ]
         }
       ]

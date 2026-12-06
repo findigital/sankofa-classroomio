@@ -64,19 +64,19 @@ describe('members-only catalog links', () => {
     expect(locked.navItems.map((item) => item.href)).toEqual(['/login']);
   });
 
-  it('drops extra login links when the nav already has a login button', () => {
+  it('drops a login item from the nav and keeps footer login links', () => {
     const landing = createDefaultLandingPageSettings();
     landing.hero.secondaryAction = { label: 'Log in', href: '/login' };
     landing.navItems = [{ label: 'Log in', href: '/login' }];
     landing.footer.bottom = {
       text: '',
-      links: [{ id: 'login', label: 'Log in', href: '/login' }]
+      links: [{ id: 'login', label: 'Fellow log in', href: '/login' }]
     };
 
     const trimmed = omitDuplicateSignedOutLoginLinks(landing);
 
     expect(trimmed.hero.secondaryAction).toEqual({ label: 'Log in', href: '/login' });
     expect(trimmed.navItems).toEqual([]);
-    expect(trimmed.footer.bottom?.links).toEqual([]);
+    expect(trimmed.footer.bottom?.links).toEqual([{ id: 'login', label: 'Fellow log in', href: '/login' }]);
   });
 });

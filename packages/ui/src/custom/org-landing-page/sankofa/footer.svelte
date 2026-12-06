@@ -41,7 +41,7 @@
           </a>
           {#if tagline}
             <p
-              class="ui:mt-5 ui:max-w-[16ch] ui:text-4xl ui:leading-[1.05] ui:font-medium ui:md:text-5xl"
+              class="ui:mt-5 ui:max-w-[12em] ui:text-4xl ui:leading-[1.05] ui:font-medium ui:md:text-5xl"
               style={displayFont}
             >
               {tagline}

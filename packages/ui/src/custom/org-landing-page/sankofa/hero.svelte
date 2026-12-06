@@ -2,7 +2,6 @@
   import type { LandingPageHero } from '../types';
   import LandingButton from '../landing-button.svelte';
   import Motif from './motif.svelte';
-  import { isAuthEntryHref } from './auth-href';
 
   interface Props {
     hero: LandingPageHero;
@@ -26,9 +25,7 @@
   const featured = $derived(image ? undefined : stats[0]);
   const rowStats = $derived(image ? stats : stats.slice(1));
 
-  const showSecondary = $derived(
-    Boolean(hero.secondaryAction?.label && hero.secondaryAction.href && !isAuthEntryHref(hero.secondaryAction.href))
-  );
+  const showSecondary = $derived(Boolean(hero.secondaryAction?.label && hero.secondaryAction.href));
 </script>
 
 <section
@@ -49,7 +46,7 @@
       {/if}
 
       <h1
-        class="ui:m-0 ui:max-w-[14ch] ui:text-[clamp(2.7rem,6.4vw,5.4rem)] ui:leading-[0.92] ui:font-semibold ui:text-[var(--landing-fg)]"
+        class="ui:m-0 ui:max-w-[11em] ui:text-[clamp(2.7rem,6.4vw,5.4rem)] ui:leading-[0.92] ui:font-semibold ui:text-[var(--landing-fg)]"
         style={displayFont}
       >
         {headingLead}{#if accentWord}<span

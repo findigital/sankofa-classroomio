@@ -27,7 +27,7 @@
 
   const eyebrowValue = $derived(settings.hero.eyebrow ?? (settings.theme === 'tech' ? DEFAULT_TECH_HERO_EYEBROW : ''));
 
-  const MAX_STATS = 5;
+  const MAX_STATS = 6;
 
   function updateStats(next: OrgLandingPageHeroStat[]) {
     settings = {

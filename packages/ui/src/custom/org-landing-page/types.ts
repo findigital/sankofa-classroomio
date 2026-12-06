@@ -97,11 +97,12 @@ export type FooterSocialPlatform =
 
 export type FooterSocial = { platform: FooterSocialPlatform; href: string };
 
-export type FooterColumnLink = { id: string; label: string; href: string };
+export type FooterColumnLink = { id: string; label: string; href: string; image?: string };
 
 export type FooterColumn = {
   id: string;
   heading: string;
+  description?: string;
   links: FooterColumnLink[];
   cta?: { label: string; href: string };
 };
@@ -133,6 +134,8 @@ export type LandingPageCallout = {
   enabled?: boolean;
   heading: string;
   description: string;
+  quote?: string;
+  quoteAttribution?: string;
   action: {
     label: string;
     href: string;
@@ -168,6 +171,22 @@ export type LandingPageHighlights = {
   heading: string;
   description?: string;
   items: LandingPageHighlight[];
+};
+
+export type LandingPageAudienceEntry = {
+  enabled?: boolean;
+  label: string;
+  href?: string;
+  heading?: string;
+  blurb?: string;
+  cta?: string;
+  pendingHeading?: string;
+  pendingBlurb?: string;
+};
+
+export type LandingPageAudiences = {
+  apply?: LandingPageAudienceEntry;
+  mentor?: LandingPageAudienceEntry;
 };
 
 export type LandingPageLinks = {
@@ -249,6 +268,20 @@ export interface OrgLandingPageLabels {
   learnersLabel?: (count: number) => string;
   tracksLabel?: (count: number) => string;
   terminalEnrollLabel?: string;
+  /** Sankofa header label for a signed-out login link. Default: "Fellow log in". */
+  fellowLogInLabel?: string;
+  /** Accessible name for the Sankofa mobile menu button. Default: "Menu". */
+  menuLabel?: string;
+  /** Heading for the Sankofa apply and mentor cards. Default: "Get involved". */
+  audiencesHeading?: string;
+  /** Eyebrow on the apply card. Default: "Future fellows". */
+  futureFellowsLabel?: string;
+  /** Eyebrow on the mentor card. Default: "Mentors". */
+  mentorsLabel?: string;
+  /** Apply card body when that entry is enabled, has no URL, and has no blurb. */
+  applyPendingLabel?: string;
+  /** Mentor card body when that entry is enabled, has no URL, and has no blurb. */
+  mentorPendingLabel?: string;
 }
 
 export type CourseCurriculumItemKind = 'lesson' | 'exercise';
@@ -488,6 +521,7 @@ export interface OrgLandingPageProps {
   callout?: LandingPageCallout;
   links?: LandingPageLinks;
   highlights?: LandingPageHighlights;
+  audiences?: LandingPageAudiences;
   footer: OrgLandingPageFooterConfig;
   /** Optional UI-chrome string overrides (eyebrows, CTA labels, plural-aware meta). */
   labels?: OrgLandingPageLabels;

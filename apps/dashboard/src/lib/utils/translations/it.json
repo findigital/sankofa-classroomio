@@ -1109,7 +1109,9 @@
           "courses": "Corsi",
           "courses_desc": "Trascina per impostare l'ordine dei corsi pubblicati nella pagina di destinazione.",
           "highlights": "Path",
-          "highlights_desc": "Optional steps for the Sankofa theme, such as a program timeline."
+          "highlights_desc": "Optional steps for the Sankofa theme, such as a program timeline.",
+          "audiences": "Join",
+          "audiences_desc": "Shown on the Sankofa theme. The label is the header link. With a URL, the card uses the open heading, blurb, and button, and the link goes to that URL. With no URL, the header link scrolls to the card, and the card uses the closed heading and blurb with no button. Turn an entry off to hide it. Use /apply and /mentor when those pages exist."
         },
         "hero": {
           "eyebrow": "Sopracciglio",
@@ -1154,7 +1156,9 @@
           "action_label_default": "Inizia",
           "action_label_placeholder": "Testo del pulsante",
           "action_href": "Collegamento pulsante",
-          "action_href_placeholder": "https://..."
+          "action_href_placeholder": "https://...",
+          "quote": "Pull quote",
+          "quote_attribution": "Quote attribution"
         },
         "embed": {
           "toggle": "Mostra la sezione di incorporamento",
@@ -1251,7 +1255,11 @@
             "cta_label": "Etichetta CTA",
             "cta_href": "URL dell'invito all'azione",
             "cta_default_label": "Esplora di più",
-            "max_reached": "Fino a 6 colonne"
+            "max_reached": "Fino a 6 colonne",
+            "logo": "Logo URL",
+            "logo_placeholder": "Logo URL",
+            "intro": "Column intro",
+            "intro_placeholder": "Optional intro under the heading"
           },
           "bottom": {
             "legend": "Riga inferiore",
@@ -1280,6 +1288,21 @@
           "add": "Add step",
           "remove": "Remove step",
           "max_reached": "Up to 6 steps"
+        },
+        "audiences": {
+          "apply_legend": "Next cohort",
+          "mentor_legend": "Mentors",
+          "toggle": "Show this entry",
+          "label": "Label",
+          "href": "URL",
+          "href_hint": "Leave blank until the form or page is ready. A blank URL keeps the header link and shows the closed heading and blurb, with no button.",
+          "heading": "Open heading",
+          "blurb": "Open blurb",
+          "cta": "Open button",
+          "pending_heading": "Closed heading",
+          "pending_blurb": "Closed blurb",
+          "apply_label_default": "Apply",
+          "mentor_label_default": "Mentor"
         }
       },
       "title": "Titolo",
@@ -6905,5 +6928,14 @@
   "app_init": {
     "account_rate_limited": "Troppe richieste. Sei ancora connesso e riproveremo.",
     "account_unavailable": "Non siamo riusciti a caricare il tuo account. Sei ancora connesso e riproveremo."
+  },
+  "org_landing": {
+    "fellow_log_in": "Fellow log in",
+    "menu": "Menu",
+    "audiences_heading": "Get involved",
+    "future_fellows": "Future fellows",
+    "mentors": "Mentors",
+    "apply_pending": "Applications aren't open yet.",
+    "mentor_pending": "We're not matching mentors yet."
   }
 }

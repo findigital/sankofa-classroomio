@@ -1,5 +1,6 @@
 <script lang="ts">
-  import type { CourseItem, OrgLandingPageProps } from '../types';
+  import { SvelteSet } from 'svelte/reactivity';
+  import type { CourseItem, LandingPageAudienceEntry, OrgLandingPageProps } from '../types';
   import { safeHref } from '../safe-href';
   import EditableLandingSection from '../editable-section.svelte';
   import LandingThemeScope from '../landing-theme-scope.svelte';
@@ -30,12 +31,97 @@
     footer,
     labels,
     learnerAccount,
-    highlights
+    highlights,
+    audiences
   }: OrgLandingPageProps = $props();
 
   const displayFont = 'font-family: var(--landing-mono-family); letter-spacing: -0.035em;';
   const focus =
     'ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-[var(--landing-fg)]';
+
+  const brokenLogos = new SvelteSet<string>();
+
+  function logoSrc(value: string | undefined): string {
+    if (!value) return '';
+
+    const trimmed = value.trim();
+    if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
+    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+
+    return '';
+  }
+
+  function audienceCard(
+    entry: LandingPageAudienceEntry | undefined,
+    id: 'apply' | 'mentor',
+    eyebrow: string,
+    pendingBody: string
+  ) {
+    if (!entry || entry.enabled === false || !entry.label.trim()) return null;
+
+    const href = entry.href?.trim() || '';
+    const open = href.length > 0;
+    const title = (open ? entry.heading : entry.pendingHeading)?.trim() || entry.heading?.trim() || entry.label.trim();
+    const body = (open ? entry.blurb?.trim() : entry.pendingBlurb?.trim()) || (open ? '' : pendingBody);
+
+    return {
+      id,
+      eyebrow,
+      title,
+      body,
+      href: open ? href : undefined,
+      cta: open ? entry.cta?.trim() || entry.label.trim() : undefined
+    };
+  }
+
+  function audienceLink(entry: LandingPageAudienceEntry | undefined, anchor: string) {
+    if (!entry || entry.enabled === false || !entry.label.trim()) return null;
+
+    return {
+      label: entry.label.trim(),
+      href: entry.href?.trim() || anchor
+    };
+  }
+
+  const headerNav = $derived.by(() => {
+    const items = [...navItems];
+    const apply = audienceLink(audiences?.apply, '#apply');
+    const mentor = audienceLink(audiences?.mentor, '#mentor');
+    if (apply) items.push(apply);
+    if (mentor) items.push(mentor);
+
+    return items;
+  });
+
+  const audienceCards = $derived.by(() => {
+    const apply = audiences?.apply;
+    const mentor = audiences?.mentor;
+    const cards: {
+      id: 'apply' | 'mentor';
+      eyebrow: string;
+      title: string;
+      body: string;
+      href?: string;
+      cta?: string;
+    }[] = [];
+
+    const applyCard = audienceCard(
+      apply,
+      'apply',
+      labels?.futureFellowsLabel || 'Future fellows',
+      labels?.applyPendingLabel || "Applications aren't open yet."
+    );
+    const mentorCard = audienceCard(
+      mentor,
+      'mentor',
+      labels?.mentorsLabel || 'Mentors',
+      labels?.mentorPendingLabel || "We're not matching mentors yet."
+    );
+    if (applyCard) cards.push(applyCard);
+    if (mentorCard) cards.push(mentorCard);
+
+    return cards;
+  });
 
   const partnerColumn = $derived(footer.columns.find((column) => /^partners?$/i.test(column.heading.trim())));
   const footerForRender = $derived(
@@ -71,7 +157,7 @@
 
 <LandingThemeScope theme="sankofa" class="ui:font-sans">
   <div style="font-family: Inter, ui-sans-serif, system-ui, sans-serif;">
-    <Nav {orgName} {logoUrl} {navItems} {authAction} {learnerAccount} />
+    <Nav {orgName} {logoUrl} navItems={headerNav} {authAction} {learnerAccount} {labels} />
     <main>
       <Hero {hero} markPath={!showPath} />
 
@@ -135,15 +221,33 @@
               >
                 {partnerColumn.heading}
               </h2>
-              <ul class="ui:mt-8 ui:grid ui:list-none ui:gap-3 ui:p-0 ui:sm:grid-cols-2 ui:lg:grid-cols-4">
+              {#if partnerColumn.description?.trim()}
+                <p
+                  class="ui:mt-4 ui:max-w-2xl ui:text-base ui:leading-relaxed ui:text-[var(--landing-fg-muted)] ui:md:text-lg"
+                >
+                  {partnerColumn.description}
+                </p>
+              {/if}
+              <ul class="ui:mt-8 ui:grid ui:list-none ui:gap-3 ui:p-0 ui:sm:grid-cols-2 ui:lg:grid-cols-5">
                 {#each partnerColumn.links as link (link.id)}
+                  {@const src = logoSrc(link.image)}
                   <li>
                     <a
                       href={safeHref(link.href)}
-                      class="ui:flex ui:h-full ui:items-end ui:rounded-2xl ui:bg-[var(--landing-bg-section)] ui:px-5 ui:py-6 ui:text-lg ui:leading-snug ui:font-medium ui:text-[var(--landing-fg)] ui:no-underline ui:hover:bg-[var(--landing-card)] {focus}"
-                      style={displayFont}
+                      class="ui:flex ui:h-28 ui:items-center ui:justify-center ui:rounded-2xl ui:bg-[var(--landing-card)] ui:px-4 ui:py-4 ui:text-[var(--landing-fg)] ui:no-underline {focus}"
                     >
-                      {link.label}
+                      {#if src && !brokenLogos.has(link.id)}
+                        <img
+                          {src}
+                          alt={link.label}
+                          class="ui:h-10 ui:w-auto ui:max-w-full ui:object-contain"
+                          onerror={() => brokenLogos.add(link.id)}
+                        />
+                      {:else}
+                        <span class="ui:text-center ui:text-lg ui:leading-snug ui:font-medium" style={displayFont}
+                          >{link.label}</span
+                        >
+                      {/if}
                     </a>
                   </li>
                 {/each}
@@ -225,6 +329,18 @@
                   {callout.description}
                 </p>
               {/if}
+              {#if callout.quote?.trim()}
+                <figure class="ui:mt-8 ui:border-l-2 ui:border-[var(--landing-accent)] ui:pl-5">
+                  <blockquote class="ui:m-0 ui:text-xl ui:leading-snug ui:font-medium" style={displayFont}>
+                    {callout.quote}
+                  </blockquote>
+                  {#if callout.quoteAttribution?.trim()}
+                    <figcaption class="ui:mt-3 ui:text-sm ui:text-[var(--landing-fg-muted)]">
+                      {callout.quoteAttribution}
+                    </figcaption>
+                  {/if}
+                </figure>
+              {/if}
               {#if showCalloutAction}
                 <div class="ui:mt-8">
                   <LandingButton
@@ -235,6 +351,56 @@
                   </LandingButton>
                 </div>
               {/if}
+            </div>
+          </section>
+        </EditableLandingSection>
+      {/if}
+
+      {#if audienceCards.length > 0}
+        <EditableLandingSection sectionKey="audiences">
+          <section
+            id="join"
+            class="ui:scroll-mt-28 ui:px-5 ui:py-16 ui:md:scroll-mt-24 ui:md:px-8 ui:md:py-24"
+            aria-labelledby="sankofa-join-heading"
+          >
+            <div class="ui:mx-auto ui:max-w-[1180px]">
+              <h2
+                id="sankofa-join-heading"
+                class="ui:m-0 ui:text-4xl ui:leading-[1.05] ui:font-medium ui:md:text-5xl"
+                style={displayFont}
+              >
+                {labels?.audiencesHeading || 'Get involved'}
+              </h2>
+              <ul class="ui:mt-8 ui:grid ui:list-none ui:gap-4 ui:p-0 ui:md:grid-cols-2">
+                {#each audienceCards as card (card.id)}
+                  <li
+                    id={card.id}
+                    class="ui:scroll-mt-28 ui:flex ui:flex-col ui:rounded-2xl ui:border ui:border-[var(--landing-border)] ui:bg-[var(--landing-card)] ui:p-6 ui:md:scroll-mt-24 ui:md:p-8"
+                  >
+                    <p
+                      class="ui:m-0 ui:text-[11px] ui:font-semibold ui:tracking-[0.16em] ui:text-[var(--landing-accent)] ui:uppercase"
+                    >
+                      {card.eyebrow}
+                    </p>
+                    <h3 class="ui:mt-3 ui:mb-0 ui:text-3xl ui:leading-tight ui:font-medium" style={displayFont}>
+                      {card.title}
+                    </h3>
+                    <p class="ui:mt-3 ui:mb-0 ui:text-base ui:leading-relaxed ui:text-[var(--landing-fg-muted)]">
+                      {card.body}
+                    </p>
+                    {#if card.href}
+                      <div class="ui:mt-6">
+                        <LandingButton
+                          href={card.href}
+                          class="ui:h-11 ui:rounded-full ui:px-5 ui:focus-visible:ring-[var(--landing-fg)] ui:focus-visible:ring-offset-2"
+                        >
+                          {card.cta || card.title}
+                        </LandingButton>
+                      </div>
+                    {/if}
+                  </li>
+                {/each}
+              </ul>
             </div>
           </section>
         </EditableLandingSection>

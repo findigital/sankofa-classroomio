@@ -35,6 +35,7 @@
     courses: CourseIcon,
     links: ExploreIcon,
     highlights: GoalIcon,
+    audiences: ExploreIcon,
     embed: ExternalLinkIcon,
     callout: GoalIcon,
     footer: SettingsIcon

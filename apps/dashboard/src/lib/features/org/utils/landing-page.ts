@@ -3,6 +3,7 @@ import type {
   FooterColumn,
   FooterColumnLink,
   FooterSocial,
+  OrgLandingPageAudienceEntry,
   OrgLandingPageCallout,
   OrgLandingPageFooterConfig,
   OrgLandingPageHero,
@@ -266,8 +267,11 @@ function normalizeFooterShape(raw: Record<string, unknown>): OrgLandingPageFoote
 
       const linkId =
         typeof linkRaw.id === 'string' && linkRaw.id.trim().length > 0 ? linkRaw.id.trim() : newFooterLinkId();
-      return [{ id: linkId, label, href }];
+      const image = normalizeAssetSrc(linkRaw.image);
+      return [{ id: linkId, label, href, ...(image ? { image } : {}) }];
     });
+
+    const description = normalizeText(columnRaw.description, '');
 
     let cta: FooterColumn['cta'];
     const ctaRaw = columnRaw.cta;
@@ -283,7 +287,7 @@ function normalizeFooterShape(raw: Record<string, unknown>): OrgLandingPageFoote
       return [];
     }
 
-    return [{ id, heading, links, cta }];
+    return [{ id, heading, ...(description ? { description } : {}), links, cta }];
   });
 
   let bottom: OrgLandingPageFooterConfig['bottom'];
@@ -304,7 +308,8 @@ function normalizeFooterShape(raw: Record<string, unknown>): OrgLandingPageFoote
 
       const linkId =
         typeof linkRaw.id === 'string' && linkRaw.id.trim().length > 0 ? linkRaw.id.trim() : newFooterLinkId();
-      return [{ id: linkId, label, href }];
+      const image = normalizeAssetSrc(linkRaw.image);
+      return [{ id: linkId, label, href, ...(image ? { image } : {}) }];
     });
 
     if (text || bottomLinks.length > 0) {
@@ -443,10 +448,15 @@ function normalizeCallout(callout: NonNullable<LegacyLandingPageJson['callout']>
     return undefined;
   }
 
+  const quote = normalizeText((callout as { quote?: unknown }).quote, '');
+  const quoteAttribution = normalizeText((callout as { quoteAttribution?: unknown }).quoteAttribution, '');
+
   return {
     enabled: callout.enabled !== false,
     heading,
     description: normalizeText(callout.description, ''),
+    ...(quote ? { quote } : {}),
+    ...(quoteAttribution ? { quoteAttribution } : {}),
     action: {
       label: normalizeText(callout.action?.label, 'Get Started'),
       href: normalizeHref(callout.action?.href, '#')
@@ -536,7 +546,7 @@ function normalizeHighlights(raw: unknown): OrgLandingPageJson['highlights'] {
   };
 }
 
-const MAX_HERO_STATS = 5;
+const MAX_HERO_STATS = 6;
 
 function normalizeHeroStats(raw: unknown): OrgLandingPageHero['stats'] {
   if (!Array.isArray(raw)) {
@@ -577,6 +587,78 @@ function normalizeHero(hero: NonNullable<LegacyLandingPageJson['hero']>): OrgLan
     image: normalizeText(hero.image, ''),
     stats: normalizeHeroStats((hero as { stats?: unknown }).stats),
     eyebrow: normalizeHeroEyebrow(hero.eyebrow)
+  };
+}
+
+function normalizeAssetSrc(value: unknown): string | undefined {
+  if (typeof value !== 'string') {
+    return undefined;
+  }
+
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.startsWith('//') || trimmed.includes('\\')) {
+    return undefined;
+  }
+
+  if (trimmed.startsWith('/')) {
+    return trimmed;
+  }
+
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol === 'http:' || url.protocol === 'https:') {
+      return trimmed;
+    }
+  } catch {
+    return undefined;
+  }
+
+  return undefined;
+}
+
+function normalizeAudienceEntry(value: unknown): OrgLandingPageAudienceEntry | undefined {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+
+  const label = normalizeText(value.label, '');
+  if (!label) {
+    return undefined;
+  }
+
+  const href = normalizeHref(value.href, '');
+  const heading = normalizeText(value.heading, '');
+  const blurb = normalizeText(value.blurb, '');
+  const cta = normalizeText(value.cta, '');
+  const pendingHeading = normalizeText(value.pendingHeading, '');
+  const pendingBlurb = normalizeText(value.pendingBlurb, '');
+
+  return {
+    enabled: value.enabled !== false,
+    label,
+    ...(href && href !== '#' ? { href } : {}),
+    ...(heading ? { heading } : {}),
+    ...(blurb ? { blurb } : {}),
+    ...(cta ? { cta } : {}),
+    ...(pendingHeading ? { pendingHeading } : {}),
+    ...(pendingBlurb ? { pendingBlurb } : {})
+  };
+}
+
+function normalizeAudiences(value: unknown): OrgLandingPageJson['audiences'] {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+
+  const apply = normalizeAudienceEntry(value.apply);
+  const mentor = normalizeAudienceEntry(value.mentor);
+  if (!apply && !mentor) {
+    return undefined;
+  }
+
+  return {
+    ...(apply ? { apply } : {}),
+    ...(mentor ? { mentor } : {})
   };
 }
 
@@ -624,7 +706,8 @@ export function normalizeLandingPageSettings(value: unknown): OrgLandingPageJson
         : undefined,
       callout: landingPage.callout ? normalizeCallout(landingPage.callout) : undefined,
       links: normalizeLinks(landingPage.links),
-      highlights: normalizeHighlights(landingPage.highlights)
+      highlights: normalizeHighlights(landingPage.highlights),
+      audiences: normalizeAudiences(landingPage.audiences)
     };
   }
 
@@ -666,7 +749,8 @@ export function normalizeLandingPageSettings(value: unknown): OrgLandingPageJson
         : undefined,
       callout: landingPage.callout ? normalizeCallout(landingPage.callout) : undefined,
       links: normalizeLinks(landingPage.links),
-      highlights: normalizeHighlights(landingPage.highlights)
+      highlights: normalizeHighlights(landingPage.highlights),
+      audiences: normalizeAudiences(landingPage.audiences)
     };
   }
 
@@ -710,7 +794,8 @@ export function normalizeLandingPageSettings(value: unknown): OrgLandingPageJson
         }
       : undefined,
     links: normalizeLinks(landingPage.links),
-    highlights: normalizeHighlights(landingPage.highlights)
+    highlights: normalizeHighlights(landingPage.highlights),
+    audiences: normalizeAudiences(landingPage.audiences)
   };
 }
 
@@ -850,7 +935,14 @@ export function buildOrgLandingPageLabels(options?: { hidePrice?: boolean }): Or
     courseCountLabel: (count) => t.get('analytics.popularTypes.course_count', { count }),
     learnersLabel: (count) => t.get('audience.learner_count', { count }),
     tracksLabel: (count) => t.get('common.restricted_page.tracks_label', { count }),
-    terminalEnrollLabel: t.get('course.navItem.landing_page.pricing_section.enroll')
+    terminalEnrollLabel: t.get('course.navItem.landing_page.pricing_section.enroll'),
+    fellowLogInLabel: t.get('org_landing.fellow_log_in'),
+    menuLabel: t.get('org_landing.menu'),
+    audiencesHeading: t.get('org_landing.audiences_heading'),
+    futureFellowsLabel: t.get('org_landing.future_fellows'),
+    mentorsLabel: t.get('org_landing.mentors'),
+    applyPendingLabel: t.get('org_landing.apply_pending'),
+    mentorPendingLabel: t.get('org_landing.mentor_pending')
   };
 }
 
@@ -929,21 +1021,7 @@ function withoutAuthEntryLinks<T extends { href: string }>(links: T[]): T[] {
 export function omitDuplicateSignedOutLoginLinks(landing: OrgLandingPageJson): OrgLandingPageJson {
   return {
     ...landing,
-    navItems: withoutAuthEntryLinks(landing.navItems),
-    footer: {
-      ...landing.footer,
-      columns: landing.footer.columns.map((column) => ({
-        ...column,
-        links: withoutAuthEntryLinks(column.links),
-        cta: column.cta && isAuthEntryHref(column.cta.href) ? undefined : column.cta
-      })),
-      bottom: landing.footer.bottom
-        ? {
-            ...landing.footer.bottom,
-            links: withoutAuthEntryLinks(landing.footer.bottom.links)
-          }
-        : undefined
-    }
+    navItems: withoutAuthEntryLinks(landing.navItems)
   };
 }
 

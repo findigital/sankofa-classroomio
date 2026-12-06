@@ -295,6 +295,13 @@
                 <TrashIcon size={14} />
               </Button>
             </div>
+            <Textarea
+              value={column.description ?? ''}
+              placeholder={$t('settings.landing_page.editor.footer.columns.intro_placeholder')}
+              aria-label={$t('settings.landing_page.editor.footer.columns.intro')}
+              class="mb-3 min-h-16 text-xs"
+              oninput={(event) => setter(event.currentTarget.value, `footer.columns.${columnIndex}.description`)}
+            />
 
             <div class="space-y-2">
               {#each column.links as columnLink, linkIndex (linkIndex)}
@@ -312,6 +319,14 @@
                     class="h-7 flex-1 text-xs"
                     oninput={(event) =>
                       setter(event.currentTarget.value, `footer.columns.${columnIndex}.links.${linkIndex}.href`)}
+                  />
+                  <Input
+                    value={columnLink.image ?? ''}
+                    placeholder={$t('settings.landing_page.editor.footer.columns.logo_placeholder')}
+                    aria-label={$t('settings.landing_page.editor.footer.columns.logo')}
+                    class="h-7 w-28 text-xs"
+                    oninput={(event) =>
+                      setter(event.currentTarget.value, `footer.columns.${columnIndex}.links.${linkIndex}.image`)}
                   />
                   {#if column.links.length > 1}
                     <IconButton
