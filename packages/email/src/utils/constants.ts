@@ -20,6 +20,7 @@ export const EMAIL_IDS = [
   'contentReportAlert',
   'webhookFailing',
   'webhookDisabled',
+  'applicationReceived',
   'studentCourseInvite',
   'studentCourseCompletion',
   'studentCourseWelcome',

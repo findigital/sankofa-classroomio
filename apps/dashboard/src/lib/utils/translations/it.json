@@ -1053,7 +1053,7 @@
             "description": "Griglia monocromatica, righe del percorso regolate, binario di registrazione adesivo"
           },
           "sankofa": {
-            "title": "Sankofa",
+            "title": "East River",
             "description": "Warm paper, serif headlines, and a dark fellowship panel"
           }
         }
@@ -1099,19 +1099,19 @@
           "navigation": "Navigazione",
           "navigation_desc": "Collegamenti mostrati nell'intestazione della pagina di destinazione.",
           "callout": "Richiamo",
-          "callout_desc": "Optional promotional banner. Most themes place it after courses. Sankofa places it before the catalog.",
+          "callout_desc": "Optional promotional banner. Most themes place it after courses. East River places it before the catalog.",
           "embed": "Incorpora",
-          "embed_desc": "Optional iframe section. Most themes place it after courses. Sankofa places it before the catalog.",
+          "embed_desc": "Optional iframe section. Most themes place it after courses. East River places it before the catalog.",
           "links": "Collegamenti",
-          "links_desc": "Optional block of external links (help center, community, webinars). Most themes place it after courses. Sankofa places it near the top of the page.",
+          "links_desc": "Optional block of external links (help center, community, webinars). Most themes place it after courses. East River places it near the top of the page.",
           "footer": "Piè di pagina",
           "footer_desc": "Linea del marchio, social, collegamenti a più colonne e riga legale inferiore.",
           "courses": "Corsi",
           "courses_desc": "Trascina per impostare l'ordine dei corsi pubblicati nella pagina di destinazione.",
           "highlights": "Path",
-          "highlights_desc": "Optional steps for the Sankofa theme, such as a program timeline.",
+          "highlights_desc": "Optional steps for the East River theme, such as a program timeline.",
           "audiences": "Join",
-          "audiences_desc": "Shown on the Sankofa theme. The label is the header link. With a URL, the card uses the open heading, blurb, and button, and the link goes to that URL. With no URL, the header link scrolls to the card, and the card uses the closed heading and blurb with no button. Turn an entry off to hide it. Use /apply and /mentor when those pages exist."
+          "audiences_desc": "Shown on the East River theme. The label is the header link. With a URL, the card uses the open heading, blurb, and button, and the link goes to that URL. With no URL, the header link scrolls to the card, and the card uses the closed heading and blurb with no button. Turn an entry off to hide it. Use /apply and /mentor when those pages exist."
         },
         "hero": {
           "eyebrow": "Sopracciglio",
@@ -1279,8 +1279,8 @@
         "highlights": {
           "toggle": "Show path section",
           "heading": "Heading",
-          "heading_default": "Six quarters",
-          "heading_placeholder": "Six quarters. Eighteen modules.",
+          "heading_default": "The path",
+          "heading_placeholder": "The path",
           "description": "Description",
           "description_placeholder": "Optional description",
           "item_title": "Step title",
@@ -1795,7 +1795,8 @@
     "exit_course": "Esci da questo corso",
     "exit_cohort": "Esci da questa coorte",
     "pace": "Fellow pace",
-    "messages": "Messages"
+    "messages": "Messages",
+    "applications": "Applications"
   },
   "pricing": {
     "plan_names": {
@@ -6935,7 +6936,119 @@
     "audiences_heading": "Get involved",
     "future_fellows": "Future fellows",
     "mentors": "Mentors",
-    "apply_pending": "Applications aren't open yet.",
+    "apply_pending": "Applications aren't open yet. Check back soon.",
     "mentor_pending": "We're not matching mentors yet."
+  },
+  "applications": {
+    "public": {
+      "open": "Applications open {date}",
+      "closed": "Applications are closed for this cohort.",
+      "unpublished": "Applications aren't open yet. Check back soon.",
+      "missing": "Applications are not available.",
+      "received": "We received your application",
+      "reference": "Your reference number is",
+      "email_sent": "We also sent a confirmation to your email.",
+      "consent_heading": "Parent or guardian consent",
+      "consent_intro": "Because this applicant is 16 or 17, a parent or guardian must consent before the application can be submitted.",
+      "guardian_name": "Parent or guardian full name",
+      "guardian_relationship": "Relationship to the applicant",
+      "guardian_email": "Parent or guardian email",
+      "guardian_phone": "Parent or guardian phone",
+      "signature": "Type your full name to sign",
+      "signature_help": "The date is added when you submit.",
+      "consent_required": "Complete the parent or guardian consent to submit.",
+      "back": "Back",
+      "submit": "Submit application",
+      "continue": "Continue",
+      "progress": "Your answers are saved on this device while the application is open.",
+      "optional": "optional",
+      "yes": "Yes",
+      "no": "No",
+      "file_ready": "File uploaded",
+      "upload_failed": "That file could not be uploaded. Try again.",
+      "check_form": "Check the highlighted questions and try again.",
+      "submit_failed": "The application could not be submitted. Try again."
+    },
+    "admin": {
+      "heading": "Applications",
+      "description": "Create forms, review submissions, and keep uploaded documents private.",
+      "empty": "No application forms yet.",
+      "new_fellow": "New fellow form",
+      "new_mentor": "New mentor form",
+      "default_fellow_title": "East River Entrepreneur Fellowship Application",
+      "default_mentor_title": "East River Entrepreneur Fellowship Mentor Application",
+      "view_submissions": "View submissions",
+      "builder": "Edit application",
+      "back": "All applications",
+      "back_to_form": "Edit form",
+      "back_to_list": "All submissions",
+      "details": "Form details",
+      "title": "Title",
+      "form_description": "Description",
+      "opens": "Opens",
+      "closes": "Closes",
+      "timezone": "Time zone",
+      "publication": "Publication",
+      "consent_statement": "Guardian consent statement",
+      "questions": "Questions",
+      "question_type": "Question type",
+      "question_label": "Question",
+      "question_help": "Help text",
+      "options": "Options, one per line",
+      "admin_note": "Admin note",
+      "required": "Required",
+      "add_question": "Add question",
+      "move_up": "Move up",
+      "move_down": "Move down",
+      "remove": "Remove",
+      "submissions": "Submissions",
+      "export": "Export",
+      "no_submissions": "No submissions match this filter.",
+      "applicant": "Applicant",
+      "email": "Email",
+      "age": "Age",
+      "consent": "Consent",
+      "submission_state": "Status",
+      "unnamed": "Unnamed applicant",
+      "consent_required": "Consent required",
+      "consent_not_required": "Not required",
+      "consent_on_file": "Consent on file",
+      "consent_missing": "Missing",
+      "unknown": "Unknown",
+      "review": "Review",
+      "notes": "Internal notes",
+      "save_review": "Save review",
+      "answers": "Answers",
+      "download": "Download {name}",
+      "signed": "Signed by {name} on {date}",
+      "audience": {
+        "fellow": "Fellow",
+        "mentor": "Mentor"
+      },
+      "status": {
+        "draft": "Draft",
+        "published": "Published"
+      },
+      "submission_status": {
+        "all": "All statuses",
+        "new": "New",
+        "reviewing": "Reviewing",
+        "accepted": "Accepted",
+        "waitlisted": "Waitlisted",
+        "declined": "Declined"
+      },
+      "types": {
+        "short_text": "Short text",
+        "long_text": "Long text",
+        "single_choice": "Single choice",
+        "multi_choice": "Multi choice",
+        "date": "Date",
+        "email": "Email",
+        "phone": "Phone",
+        "file": "File upload",
+        "yes_no": "Yes or no",
+        "certification": "Certification checkbox"
+      }
+    }
   }
 }

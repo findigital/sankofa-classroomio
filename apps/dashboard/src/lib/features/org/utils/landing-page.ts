@@ -20,6 +20,7 @@ import {
   resolveFooterSocialPlatform
 } from '@cio/ui/custom/org-landing-page/footer-social-platform';
 import { isAllowedHref } from '@cio/utils/validation/shared';
+import { landingAccentFromOrgTheme } from '@cio/utils/functions/application-eligibility';
 import {
   resolveCatalogPresentation,
   resolveCourseBannerImage,
@@ -535,13 +536,14 @@ function normalizeHighlights(raw: unknown): OrgLandingPageJson['highlights'] {
 
     return [{ title, description: normalizeText(item.description, '') }];
   });
+  const description = normalizeText(raw.description, '') || undefined;
 
-  if (items.length === 0) return undefined;
+  if (items.length === 0 && !description) return undefined;
 
   return {
     enabled: raw.enabled !== false,
     heading,
-    description: normalizeText(raw.description, '') || undefined,
+    description,
     items
   };
 }
@@ -1115,7 +1117,8 @@ export function buildOrgLandingPageProps(
 
   return {
     orgName: org.name,
-    logoUrl: org.avatarUrl || undefined,
+    logoUrl: landing.theme === 'sankofa' ? undefined : org.avatarUrl || undefined,
+    accent: landingAccentFromOrgTheme(org.theme),
     authAction,
     learnerAccount: options?.learnerAccount,
     ...landing,

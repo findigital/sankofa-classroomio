@@ -1,0 +1,165 @@
+<script lang="ts">
+  import { page } from '$app/state';
+
+  import { Button } from '@cio/ui/base/button';
+  import { Textarea } from '@cio/ui/base/textarea';
+  import * as Field from '@cio/ui/base/field';
+  import * as Page from '@cio/ui/base/page';
+  import * as Select from '@cio/ui/base/select';
+  import { Skeleton } from '@cio/ui/base/skeleton';
+  import { ScrollToTop } from '@cio/ui/custom/scroll-to-top';
+  import { APPLICATION_SUBMISSION_STATUSES } from '@cio/utils/constants/application';
+  import { t } from '$lib/utils/functions/translations';
+  import { currentOrg } from '$lib/utils/store/org';
+
+  import { applicationApi } from '../api/application.svelte';
+
+  let loadedKey = '';
+  let status = $state('new');
+  let notes = $state('');
+  let saving = $state(false);
+
+  const formId = $derived(page.params.formId ?? '');
+  const submissionId = $derived(page.params.submissionId ?? '');
+  const orgPath = $derived(`/org/${page.params.slug}`);
+  const detail = $derived(applicationApi.submission);
+
+  $effect(() => {
+    const organizationId = $currentOrg.id;
+    if (!organizationId || !formId || !submissionId) return;
+
+    const key = `${organizationId}:${submissionId}`;
+    if (key === loadedKey) return;
+
+    loadedKey = key;
+    applicationApi.submission = null;
+    void applicationApi.loadSubmission(formId, submissionId).then(() => {
+      const submission = applicationApi.submission?.submission;
+      if (!submission) return;
+
+      status = submission.status;
+      notes = submission.internalNotes;
+    });
+  });
+
+  async function save() {
+    saving = true;
+    await applicationApi.saveSubmission(formId, submissionId, {
+      status: status as 'new' | 'reviewing' | 'accepted' | 'waitlisted' | 'declined',
+      internalNotes: notes
+    });
+    saving = false;
+  }
+
+  function answerText(value: Record<string, unknown> | null | undefined) {
+    if (!value) return '';
+    if (typeof value.text === 'string' && value.text) return value.text;
+    if (Array.isArray(value.choices)) return value.choices.join(', ');
+    if (value.checked === true) return $t('applications.public.yes');
+    if (typeof value.date === 'string') return value.date;
+
+    return '';
+  }
+</script>
+
+<Page.Root>
+  <Page.Header>
+    <Page.HeaderContent>
+      <Page.Title>{detail?.submission.applicantName || $t('applications.admin.unnamed')}</Page.Title>
+      <Page.Subtitle>
+        <a class="underline" href="{orgPath}/applications/{formId}/submissions"
+          >{$t('applications.admin.back_to_list')}</a
+        >
+      </Page.Subtitle>
+    </Page.HeaderContent>
+  </Page.Header>
+  <Page.Body>
+    {#snippet child()}
+      {#if !detail}
+        <Skeleton class="h-80 w-full" />
+      {:else}
+        <Field.Group>
+          <Field.Set>
+            <Field.Legend>{$t('applications.admin.review')}</Field.Legend>
+            <p>
+              {detail.submission.applicantEmail}{detail.submission.applicantPhone
+                ? `, ${detail.submission.applicantPhone}`
+                : ''}
+            </p>
+            <p>
+              {$t('applications.admin.age')}: {detail.submission.applicantAgeYears ?? $t('applications.admin.unknown')}
+            </p>
+            <p>
+              {$t('applications.admin.consent')}:
+              {#if !detail.submission.consentRequired}
+                {$t('applications.admin.consent_not_required')}
+              {:else if detail.consent}
+                {$t('applications.admin.consent_on_file')}
+              {:else}
+                {$t('applications.admin.consent_missing')}
+              {/if}
+            </p>
+            {#if detail.consent}
+              <div class="rounded-lg border p-4 text-sm">
+                <p>{detail.consent.guardianName}, {detail.consent.relationship}</p>
+                <p>{detail.consent.email}, {detail.consent.phone}</p>
+                <p>{detail.consent.statementText}</p>
+                <p>
+                  {$t('applications.admin.signed', {
+                    name: detail.consent.signatureName,
+                    date: detail.consent.signedOn
+                  })}
+                </p>
+              </div>
+            {/if}
+            <Field.Field>
+              <Field.Label>{$t('applications.admin.submission_state')}</Field.Label>
+              <Select.Root type="single" bind:value={status}>
+                <Select.Trigger class="w-full">{$t(`applications.admin.submission_status.${status}`)}</Select.Trigger>
+                <Select.Content>
+                  {#each APPLICATION_SUBMISSION_STATUSES as item (item)}
+                    <Select.Item value={item}>{$t(`applications.admin.submission_status.${item}`)}</Select.Item>
+                  {/each}
+                </Select.Content>
+              </Select.Root>
+            </Field.Field>
+            <Field.Field>
+              <Field.Label for="application-notes">{$t('applications.admin.notes')}</Field.Label>
+              <Textarea id="application-notes" bind:value={notes} />
+            </Field.Field>
+            <Button type="button" disabled={saving} onclick={() => void save()}
+              >{$t('applications.admin.save_review')}</Button
+            >
+          </Field.Set>
+          <Field.Separator />
+          <Field.Set>
+            <Field.Legend>{$t('applications.admin.answers')}</Field.Legend>
+            {#each detail.answers as answer (answer.id)}
+              <div>
+                <p class="font-medium">{answer.questionLabel}</p>
+                <p class="text-sm whitespace-pre-wrap">
+                  {answerText(answer.value as Record<string, unknown>) ||
+                    detail.documents
+                      .filter((document) => document.questionId === answer.questionId)
+                      .map((document) => document.fileName)
+                      .join(', ')}
+                </p>
+              </div>
+            {/each}
+            {#each detail.documents as document (document.id)}
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onclick={() => void applicationApi.downloadDocument(document.id, document.fileName)}
+              >
+                {$t('applications.admin.download', { name: document.fileName })}
+              </Button>
+            {/each}
+          </Field.Set>
+        </Field.Group>
+      {/if}
+    {/snippet}
+  </Page.Body>
+</Page.Root>
+<ScrollToTop label={$t('common.scroll_to_top')} />

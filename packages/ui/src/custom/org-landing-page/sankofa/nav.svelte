@@ -5,6 +5,7 @@
   import EditableLandingSection from '../editable-section.svelte';
   import LearnerMenu from '../learner-menu.svelte';
   import LandingButton from '../landing-button.svelte';
+  import { Wordmark } from '../../wordmark';
   import { isLoginHref } from './auth-href';
   import * as Sheet from '../../../base/sheet';
   import { buttonVariants } from '../../../base/button/button.svelte';
@@ -62,10 +63,7 @@
         href="/"
         class="ui:flex ui:min-w-0 ui:items-center ui:gap-2.5 ui:text-[var(--landing-fg)] ui:no-underline {focus}"
       >
-        {#if logoUrl}
-          <img src={logoUrl} alt="" class="ui:h-8 ui:w-8 ui:shrink-0 ui:rounded-full ui:object-cover" />
-        {/if}
-        <span class="ui:truncate ui:text-[15px] ui:font-semibold ui:tracking-tight">{orgName}</span>
+        <Wordmark name={orgName} {logoUrl} />
       </a>
 
       {#if navItems.length > 0}

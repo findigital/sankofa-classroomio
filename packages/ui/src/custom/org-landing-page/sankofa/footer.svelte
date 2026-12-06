@@ -3,6 +3,7 @@
   import { safeHref } from '../safe-href';
   import EditableLandingSection from '../editable-section.svelte';
   import FooterSocialIcon from '../footer-social-icon.svelte';
+  import { Wordmark } from '../../wordmark';
 
   interface Props {
     orgName: string;
@@ -34,10 +35,7 @@
             href="/"
             class="ui:inline-flex ui:items-center ui:gap-3 ui:no-underline ui:text-[var(--landing-bg)] {focus}"
           >
-            {#if logoUrl}
-              <img src={logoUrl} alt="" class="ui:h-8 ui:w-8 ui:rounded-full ui:object-cover" />
-            {/if}
-            <span class="ui:text-xs ui:font-semibold ui:tracking-[0.16em] ui:uppercase">{orgName}</span>
+            <Wordmark name={orgName} {logoUrl} class="ui:text-xs ui:uppercase ui:tracking-[0.16em]" />
           </a>
           {#if tagline}
             <p
