@@ -88,70 +88,73 @@
   <EditorialLandingPage {...mockProps} />
 </Story>
 
-<Story name="Sankofa">
+<Story name="East River">
   <SankofaLandingPage
     {...mockProps}
     showCourses={false}
-    orgName="Sankofa Futures"
+    orgName="East River"
     logoUrl=""
     navItems={[
       { label: 'The fellowship', href: '#about' },
       { label: 'The path', href: '#path' },
       { label: 'Partners', href: '#partners' }
     ]}
-    authAction={{ label: 'Log in', href: '/login' }}
+    authAction={{ label: 'Fellow log in', href: '/login' }}
     hero={{
-      eyebrow: 'Ward 7, DC · The Manifest Station',
-      heading: 'Sankofa Futures',
-      subheading: 'A fellowship for what comes next.\n\nAn 18-month Afrofuturist AI and business incubator fellowship.',
-      primaryAction: { label: 'Learn about the fellowship', href: '#about' },
+      eyebrow: 'Ward 7, Washington DC. Ages 16 to 24.',
+      heading: 'Build a business that lifts Ward 7.',
+      subheading:
+        'An 18 month fellowship for young people in Ward 7. Fellows build a venture that serves their community, learn the money skills that give it staying power, and work toward a $10,000 investment portfolio. Certifications are part of the path.',
+      primaryAction: { label: 'See the path', href: '#path' },
       image: '',
       stats: [
-        { label: 'Investment portfolio', value: '$10,000' },
+        { label: 'Portfolio goal', value: '$10,000' },
         { label: 'Quarters', value: '6' },
         { label: 'Modules', value: '18' },
-        { label: 'Saturday sessions', value: 'Monthly' },
-        { label: 'The Manifest Station', value: 'Jul 2026 – Dec 2027' }
+        { label: 'Sessions', value: 'One Saturday a month' },
+        { label: 'Where', value: 'The Manifest Station' },
+        { label: 'When', value: 'Jul 2026 to Dec 2027' }
       ]
     }}
     links={{
       enabled: true,
       heading: 'What fellows leave with',
-      description: 'Certifications, money skills, a venture, and a portfolio.',
+      description: 'A venture, money skills, a portfolio, and certifications.',
       cards: [
         {
           icon: 'book-open',
-          title: 'AI certifications',
-          description: 'Core AI courses and digital credentials.',
+          title: 'Certifications',
+          description:
+            'Industry credentials from partners like IBM SkillsBuild that you can put to work in your business.',
           href: '#partners'
         },
         {
           icon: 'life-buoy',
           title: 'Financial literacy',
-          description: 'Money, banking, and credit.',
+          description: 'Money skills that give a venture staying power.',
           href: '#partners'
         }
       ]
     }}
     highlights={{
       enabled: true,
-      heading: 'Six quarters. Eighteen modules.',
-      description: 'Monthly Saturday sessions from July 2026 through December 2027.',
+      heading: 'The path',
+      description: 'Six quarters and 18 modules. We meet one Saturday a month at The Manifest Station.',
       items: [
         {
           title: 'Q1, Jul to Sep 2026. Gathering at The Station',
-          description: 'Identity, foundations, and the Sankofa principle.'
+          description: 'Identity, foundations, and roots in Ward 7.'
         },
         { title: 'Q2, Oct to Dec 2026. Seeds and systems', description: 'Credit, ethics, and the first pitch.' }
       ]
     }}
     callout={{
       enabled: true,
-      heading: 'Why Sankofa',
+      heading: 'Why East River',
       description:
-        'Sankofa is an Akan word that means "go back and get it." The idea is that you build the future best when you know where you come from.',
-      quote: 'It is not wrong to go back for what you forgot.',
-      quoteAttribution: 'Akan proverb',
+        'East River is a fellowship for young people in Ward 7. Fellows build community impact businesses, learn financial literacy with staying power, and grow through youth empowerment. Certifications are part of the path.',
+      quote: 'Build a business that stays in Ward 7.',
+      quoteAttribution: 'East River Entrepreneur Fellowship',
       action: { label: 'Meet the partners', href: '#partners' }
     }}
     audiences={{
@@ -177,7 +180,7 @@
     footer={{
       brand: {
         tagline: "Rooted in Ward 7. Building what's next.",
-        copyright: 'Sankofa Futures is operated by the East River Family Strengthening Collaborative.',
+        copyright: 'Operated by the East River Family Strengthening Collaborative.',
         socials: []
       },
       columns: [

@@ -20,6 +20,7 @@ import {
   resolveFooterSocialPlatform
 } from '@cio/ui/custom/org-landing-page/footer-social-platform';
 import { isAllowedHref } from '@cio/utils/validation/shared';
+import { landingAccentFromOrgTheme } from '@cio/utils/functions/application-eligibility';
 import {
   resolveCatalogPresentation,
   resolveCourseBannerImage,
@@ -1115,7 +1116,8 @@ export function buildOrgLandingPageProps(
 
   return {
     orgName: org.name,
-    logoUrl: org.avatarUrl || undefined,
+    logoUrl: landing.theme === 'sankofa' ? undefined : org.avatarUrl || undefined,
+    accent: landingAccentFromOrgTheme(org.theme),
     authAction,
     learnerAccount: options?.learnerAccount,
     ...landing,

@@ -32,7 +32,8 @@
     labels,
     learnerAccount,
     highlights,
-    audiences
+    audiences,
+    accent
   }: OrgLandingPageProps = $props();
 
   const displayFont = 'font-family: var(--landing-mono-family); letter-spacing: -0.035em;';
@@ -155,7 +156,7 @@
 
 <Fonts />
 
-<LandingThemeScope theme="sankofa" class="ui:font-sans">
+<LandingThemeScope theme="sankofa" {accent} class="ui:font-sans">
   <div style="font-family: Inter, ui-sans-serif, system-ui, sans-serif;">
     <Nav {orgName} {logoUrl} navItems={headerNav} {authAction} {learnerAccount} {labels} />
     <main>

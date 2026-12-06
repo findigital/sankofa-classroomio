@@ -1,0 +1,445 @@
+import { randomUUID } from 'node:crypto';
+
+import { db } from '@cio/db/drizzle';
+import {
+  attachDraftDocuments,
+  deleteApplicationDraft,
+  getApplicationDraft,
+  getAudienceApplicationForm,
+  getOrganizationForApplications,
+  insertApplicationAnswers,
+  insertApplicationConsent,
+  insertApplicationDocument,
+  insertApplicationDraft,
+  insertApplicationSubmission,
+  listApplicationQuestions,
+  listDraftDocuments,
+  saveApplicationDraft
+} from '@cio/db/queries/application';
+import type { ApplicationQuestionRow } from '@cio/db/queries/application';
+import { buildEmailBranding, buildOrgEmailFromName } from '@cio/email';
+import {
+  APPLICATION_FILE_MAX_BYTES,
+  APPLICATION_FILE_MIME_TYPES,
+  type ApplicationAudience
+} from '@cio/utils/constants/application';
+import { ErrorCodes } from '@cio/utils/constants';
+import {
+  ageAt,
+  applicationsOpenLabel,
+  calendarDateInTimeZone,
+  formatCalendarDate,
+  isApplicationDocumentKey,
+  publicApplicationPhase,
+  publicDocumentView,
+  requiresGuardianConsent,
+  type PublicApplicationPhase
+} from '@cio/utils/functions/application-eligibility';
+import {
+  answerText,
+  validateApplicationAnswers,
+  type ApplicationAnswerValue,
+  type ApplicationQuestionShape
+} from '@cio/utils/functions/application-answers';
+import type { TApplicationConsentInput } from '@cio/utils/validation/application';
+
+import { AppError as ApiAppError } from '@api/utils/errors';
+import { enqueueTransactionalEmail } from '@api/services/jobs/email-jobs';
+
+import { headDocumentObject, isObjectStorageConfigured, presignApplicationUpload } from './storage';
+
+const DRAFT_DAYS = 30;
+
+function notFound(message: string): ApiAppError {
+  return new ApiAppError(message, ErrorCodes.NOT_FOUND, 404);
+}
+
+function notOpen(): ApiAppError {
+  return new ApiAppError('Applications are not open.', ErrorCodes.APPLICATION_NOT_OPEN, 403);
+}
+
+function questionShape(question: ApplicationQuestionRow): ApplicationQuestionShape {
+  return {
+    id: question.id,
+    type: question.type,
+    label: question.label,
+    required: question.required,
+    options: question.options ?? [],
+    config: question.config ?? {}
+  };
+}
+
+export function toPublicQuestion(question: ApplicationQuestionRow) {
+  const config = { ...(question.config ?? {}) };
+  delete config.adminNote;
+
+  return {
+    id: question.id,
+    type: question.type,
+    label: question.label,
+    description: question.description,
+    required: question.required,
+    options: question.options ?? [],
+    config
+  };
+}
+
+function phaseFor(
+  form: { status: string; opensAt: string; closesAt: string } | null,
+  now: Date
+): PublicApplicationPhase {
+  if (!form) {
+    return publicApplicationPhase({
+      hasForm: false,
+      published: false,
+      now,
+      opensAt: now,
+      closesAt: now
+    });
+  }
+
+  return publicApplicationPhase({
+    hasForm: true,
+    published: form.status === 'published',
+    now,
+    opensAt: new Date(form.opensAt),
+    closesAt: new Date(form.closesAt)
+  });
+}
+
+async function loadAudience(siteName: string, audience: ApplicationAudience) {
+  const organization = await getOrganizationForApplications(siteName);
+  if (!organization) throw notFound('Organization not found');
+
+  const form = await getAudienceApplicationForm(organization.id, audience);
+
+  return { organization, form };
+}
+
+export async function getPublicApplication(siteName: string, audience: ApplicationAudience, now = new Date()) {
+  const { form } = await loadAudience(siteName, audience);
+  const phase = phaseFor(form, now);
+  const opensAt = form ? new Date(form.opensAt) : null;
+  const questions = form && phase === 'open' ? await listApplicationQuestions(form.id) : [];
+
+  return {
+    phase,
+    openLabel: opensAt ? applicationsOpenLabel(opensAt, form?.timezone) : '',
+    closedLabel: 'Applications closed',
+    unpublishedLabel: 'Applications are not open yet.',
+    missingLabel: 'Applications are not available.',
+    form: form
+      ? {
+          id: form.id,
+          audience: form.audience,
+          title: form.title,
+          description: form.description,
+          opensAt: form.opensAt,
+          closesAt: form.closesAt,
+          timezone: form.timezone,
+          consentStatement: phase === 'open' ? form.consentStatement : '',
+          questions: questions.map(toPublicQuestion)
+        }
+      : null
+  };
+}
+
+async function openForm(siteName: string, audience: ApplicationAudience, now = new Date()) {
+  const loaded = await loadAudience(siteName, audience);
+  if (phaseFor(loaded.form, now) !== 'open' || !loaded.form) throw notOpen();
+
+  return { organization: loaded.organization, form: loaded.form };
+}
+
+async function ownedDraft(siteName: string, audience: ApplicationAudience, draftId: string) {
+  const { organization, form } = await openForm(siteName, audience);
+  const draft = await getApplicationDraft(draftId);
+  if (!draft || draft.formId !== form.id) throw notFound('Application draft not found');
+  if (new Date(draft.expiresAt).getTime() < Date.now()) throw notFound('Application draft not found');
+
+  return { organization, form, draft };
+}
+
+export async function createApplicationDraft(siteName: string, audience: ApplicationAudience) {
+  const { form } = await openForm(siteName, audience);
+  const expiresAt = new Date(Date.now() + DRAFT_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  const draft = await insertApplicationDraft({ formId: form.id, expiresAt });
+  if (!draft) throw new ApiAppError('Failed to save application progress', ErrorCodes.INTERNAL_ERROR, 500);
+
+  return { draftId: draft.id, answers: {}, consent: null, documents: [] };
+}
+
+export async function readApplicationDraft(siteName: string, audience: ApplicationAudience, draftId: string) {
+  const { draft } = await ownedDraft(siteName, audience, draftId);
+  const documents = await listDraftDocuments(draft.id);
+
+  return {
+    draftId: draft.id,
+    answers: draft.answers,
+    consent: draft.consent,
+    documents: documents.map((document) => publicDocumentView(document))
+  };
+}
+
+export async function updateApplicationDraft(
+  siteName: string,
+  audience: ApplicationAudience,
+  draftId: string,
+  body: { answers: Record<string, ApplicationAnswerValue>; consent?: Record<string, unknown> }
+) {
+  await ownedDraft(siteName, audience, draftId);
+  const saved = await saveApplicationDraft(draftId, {
+    answers: body.answers as Record<string, unknown>,
+    consent: body.consent ?? null,
+    updatedAt: new Date().toISOString()
+  });
+  if (!saved) throw notFound('Application draft not found');
+
+  return { draftId: saved.id, savedAt: saved.updatedAt };
+}
+
+function safeFileName(fileName: string): string {
+  const cleaned = fileName
+    .replace(/[^a-zA-Z0-9.]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^\.+/, '')
+    .toLowerCase()
+    .slice(0, 80);
+  if (!cleaned.includes('.')) {
+    throw new ApiAppError('Add a file extension.', ErrorCodes.FILE_TYPE_NOT_ALLOWED, 400);
+  }
+
+  return cleaned;
+}
+
+export async function createApplicationUpload(
+  siteName: string,
+  audience: ApplicationAudience,
+  draftId: string,
+  body: { questionId: string; fileName: string; contentType: string; byteSize: number }
+) {
+  if (!isObjectStorageConfigured()) {
+    throw new ApiAppError('File storage is not configured.', ErrorCodes.APPLICATION_STORAGE_UNAVAILABLE, 503);
+  }
+
+  const { organization, form } = await ownedDraft(siteName, audience, draftId);
+  const questions = await listApplicationQuestions(form.id);
+  const question = questions.find((item) => item.id === body.questionId);
+  if (!question || question.type !== 'file') throw notFound('Question not found');
+  if (!(APPLICATION_FILE_MIME_TYPES as readonly string[]).includes(body.contentType)) {
+    throw new ApiAppError('Upload a PDF or image.', ErrorCodes.FILE_TYPE_NOT_ALLOWED, 400);
+  }
+
+  const maxBytes = question.config?.maxBytes ?? APPLICATION_FILE_MAX_BYTES;
+  if (body.byteSize > maxBytes) {
+    throw new ApiAppError('That file is too large.', ErrorCodes.VALIDATION_ERROR, 400);
+  }
+
+  const storageKey = `${organization.id}/applications/${randomUUID()}-${safeFileName(body.fileName)}`;
+  const document = await insertApplicationDocument({
+    organizationId: organization.id,
+    formId: form.id,
+    questionId: question.id,
+    draftId,
+    storageKey,
+    fileName: body.fileName.slice(0, 180),
+    contentType: body.contentType,
+    byteSize: body.byteSize
+  });
+  if (!document) throw new ApiAppError('Failed to store application document', ErrorCodes.INTERNAL_ERROR, 500);
+
+  const uploadUrl = await presignApplicationUpload(storageKey, body.contentType, body.byteSize);
+
+  return {
+    documentId: document.id,
+    uploadUrl,
+    document: publicDocumentView(document)
+  };
+}
+
+function profileValue(
+  questions: ApplicationQuestionRow[],
+  answers: Record<string, ApplicationAnswerValue>,
+  role: string
+) {
+  const question = questions.find((item) => item.config?.role === role);
+  if (!question) return '';
+
+  return answerText(answers[question.id]);
+}
+
+function signedOn(at: Date, timeZone: string): string {
+  const date = calendarDateInTimeZone(at, timeZone);
+  const month = String(date.month).padStart(2, '0');
+  const day = String(date.day).padStart(2, '0');
+
+  return `${date.year}-${month}-${day}`;
+}
+
+function isSmtpConfigured(): boolean {
+  return Boolean(process.env.SMTP_HOST?.trim() && process.env.SMTP_USER?.trim() && process.env.SMTP_PASSWORD?.trim());
+}
+
+async function sendConfirmation(input: {
+  organization: { id: string; name: string; avatarUrl: string | null; theme: string | null };
+  email: string;
+  name: string;
+  formTitle: string;
+  submissionId: string;
+}): Promise<boolean> {
+  if (!input.email || !isSmtpConfigured()) return false;
+
+  try {
+    const queued = await enqueueTransactionalEmail('applicationReceived', {
+      to: input.email,
+      organizationId: input.organization.id,
+      from: buildOrgEmailFromName(input.organization.name),
+      fields: {
+        applicantName: input.name || 'there',
+        formTitle: input.formTitle,
+        submissionId: input.submissionId,
+        branding: buildEmailBranding(input.organization)
+      }
+    });
+
+    return queued.jobIds.length > 0;
+  } catch (error) {
+    console.error('application confirmation email failed:', error instanceof Error ? error.name : 'unknown');
+
+    return false;
+  }
+}
+
+export async function submitApplication(
+  siteName: string,
+  audience: ApplicationAudience,
+  draftId: string,
+  body: { answers: Record<string, ApplicationAnswerValue>; consent?: TApplicationConsentInput },
+  now = new Date()
+) {
+  const { organization, form, draft } = await ownedDraft(siteName, audience, draftId);
+  const questions = await listApplicationQuestions(form.id);
+  const documents = await listDraftDocuments(draft.id);
+  const documentsByQuestion: Record<string, string[]> = {};
+  for (const document of documents) {
+    if (!document.questionId) continue;
+
+    const ids = documentsByQuestion[document.questionId] ?? [];
+    ids.push(document.id);
+    documentsByQuestion[document.questionId] = ids;
+  }
+
+  const validation = validateApplicationAnswers({
+    questions: questions.map(questionShape),
+    answers: body.answers,
+    documentsByQuestion
+  });
+  if (validation.errors.length > 0) {
+    const first = validation.errors[0];
+    if (!first) throw new ApiAppError('Check the form and try again.', ErrorCodes.VALIDATION_ERROR, 400);
+
+    throw new ApiAppError(first.message, ErrorCodes.VALIDATION_ERROR, 400, first.questionId);
+  }
+
+  const age = validation.dateOfBirth ? ageAt(validation.dateOfBirth, now, form.timezone) : null;
+  const consentRequired = requiresGuardianConsent(age);
+  if (consentRequired && !body.consent) {
+    throw new ApiAppError(
+      'A parent or guardian must consent before this application can be submitted.',
+      ErrorCodes.APPLICATION_CONSENT_REQUIRED,
+      400
+    );
+  }
+
+  const referenced = documents.filter((document) =>
+    Object.values(body.answers).some((answer) => answer?.documentIds?.includes(document.id))
+  );
+  if (referenced.length > 0 && !isObjectStorageConfigured()) {
+    throw new ApiAppError('File storage is not configured.', ErrorCodes.APPLICATION_STORAGE_UNAVAILABLE, 503);
+  }
+
+  for (const document of referenced) {
+    if (!isApplicationDocumentKey(organization.id, document.storageKey)) throw notFound('Document not found');
+
+    const head = await headDocumentObject(document.storageKey);
+    const maxBytes =
+      questions.find((question) => question.id === document.questionId)?.config?.maxBytes ?? APPLICATION_FILE_MAX_BYTES;
+    if (!head.exists || head.byteSize < 1 || head.byteSize > maxBytes) {
+      throw new ApiAppError(
+        'Upload the file again.',
+        ErrorCodes.VALIDATION_ERROR,
+        400,
+        document.questionId ?? undefined
+      );
+    }
+  }
+
+  const applicantName = profileValue(questions, body.answers, 'applicant_name');
+  const applicantEmail = profileValue(questions, body.answers, 'applicant_email');
+  const applicantPhone = profileValue(questions, body.answers, 'applicant_phone');
+  const submittedAt = now.toISOString();
+  const consent = body.consent;
+
+  const submission = await db.transaction(async (tx) => {
+    const created = await insertApplicationSubmission(
+      {
+        formId: form.id,
+        organizationId: organization.id,
+        applicantName,
+        applicantEmail,
+        applicantPhone,
+        applicantDateOfBirth: validation.dateOfBirth,
+        applicantAgeYears: age,
+        consentRequired,
+        submittedAt
+      },
+      tx
+    );
+    if (!created) throw new ApiAppError('Failed to save application', ErrorCodes.INTERNAL_ERROR, 500);
+
+    const answerRows = questions.map((question) => ({
+      submissionId: created.id,
+      questionId: question.id,
+      questionLabel: question.label,
+      questionType: question.type,
+      position: question.position,
+      value: (body.answers[question.id] ?? {}) as Record<string, unknown>
+    }));
+    await insertApplicationAnswers(answerRows, tx);
+
+    if (consentRequired && consent) {
+      await insertApplicationConsent(
+        {
+          submissionId: created.id,
+          guardianName: consent.guardianName,
+          relationship: consent.relationship,
+          email: consent.email,
+          phone: consent.phone,
+          statementText: form.consentStatement,
+          signatureName: consent.signatureName,
+          signedOn: signedOn(now, form.timezone)
+        },
+        tx
+      );
+    }
+
+    await attachDraftDocuments(draft.id, created.id, tx);
+    await deleteApplicationDraft(draft.id, tx);
+
+    return created;
+  });
+
+  const emailSent = await sendConfirmation({
+    organization,
+    email: applicantEmail,
+    name: applicantName,
+    formTitle: form.title,
+    submissionId: submission.id
+  });
+
+  return {
+    submissionId: submission.id,
+    emailSent,
+    submittedOn: formatCalendarDate(now, form.timezone)
+  };
+}

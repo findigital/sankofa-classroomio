@@ -6,18 +6,24 @@
 
   let {
     theme,
+    accent,
     class: className = '',
     children
   }: {
     theme: OrgLandingPageTheme;
+    accent?: string;
     class?: string;
     children: Snippet;
   } = $props();
+
+  const style = $derived.by(() => {
+    const base = themeStyle(theme);
+    if (!accent || !/^#[0-9a-fA-F]{3,6}$/.test(accent)) return base;
+
+    return `${base}; --landing-accent: ${accent}; --landing-button-tertiary-fg: ${accent}; --landing-panel-bg-accent: ${accent}`;
+  });
 </script>
 
-<div
-  class={cn('ui:min-h-screen ui:bg-[var(--landing-bg)] ui:text-[var(--landing-fg)]', className)}
-  style={themeStyle(theme)}
->
+<div class={cn('ui:min-h-screen ui:bg-[var(--landing-bg)] ui:text-[var(--landing-fg)]', className)} {style}>
   {@render children()}
 </div>

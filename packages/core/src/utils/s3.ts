@@ -172,6 +172,46 @@ export async function headVideoObject(key: string): Promise<{ exists: boolean; b
   }
 }
 
+export async function headDocumentObject(key: string): Promise<{ exists: boolean; byteSize: number }> {
+  const config = getStorageConfig();
+  const client = getS3Client();
+
+  try {
+    const head = await client.send(new HeadObjectCommand({ Bucket: config.bucketDocuments, Key: key }));
+
+    return { exists: true, byteSize: head.ContentLength ?? 0 };
+  } catch (error) {
+    if (isObjectNotFoundError(error)) {
+      return { exists: false, byteSize: 0 };
+    }
+
+    console.error('headDocumentObject error:', error);
+    throw error;
+  }
+}
+
+/**
+ * Reads a private documents-bucket object. Callers must authorize first.
+ * Returns null when the object is missing.
+ */
+export async function readDocumentObject(key: string): Promise<{ bytes: Uint8Array; contentType: string } | null> {
+  const config = getStorageConfig();
+  const client = getS3Client();
+
+  try {
+    const object = await client.send(new GetObjectCommand({ Bucket: config.bucketDocuments, Key: key }));
+    const bytes = await object.Body?.transformToByteArray();
+    if (!bytes) return null;
+
+    return { bytes, contentType: object.ContentType || 'application/octet-stream' };
+  } catch (error) {
+    if (isObjectNotFoundError(error)) return null;
+
+    console.error('readDocumentObject error:', error);
+    throw error;
+  }
+}
+
 export async function generateUploadPresignedUrl(
   fileKey: string,
   bucketName: string,

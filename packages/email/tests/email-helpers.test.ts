@@ -81,8 +81,8 @@ describe('buildOrgEmailFromName', () => {
   });
 
   it('appends the configured via suffix', () => {
-    process.env.EMAIL_VIA_SUFFIX = 'Sankofa Futures';
+    process.env.EMAIL_VIA_SUFFIX = 'East River';
 
-    expect(buildOrgEmailFromName('Academy')).toBe('"Academy (via Sankofa Futures)" <notify@mail.classroomio.com>');
+    expect(buildOrgEmailFromName('Academy')).toBe('"Academy (via East River)" <notify@mail.classroomio.com>');
   });
 });

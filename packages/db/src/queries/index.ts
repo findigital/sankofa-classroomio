@@ -26,3 +26,4 @@ export * from './report';
 export * from './instance';
 export * from './webhook';
 export * from './messaging';
+export * from './application';

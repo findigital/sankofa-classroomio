@@ -2,7 +2,7 @@
 
 ## Status
 
-- Draft (spec only; not implemented)
+- Implemented (`@cio/ui/custom/scroll-to-top`). Mount it on long-read surfaces. The public application pages and the application editor and submission detail use it. Course lesson and exercise shells are not mounted yet.
 
 ## Purpose
 
