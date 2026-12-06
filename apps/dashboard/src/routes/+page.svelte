@@ -19,6 +19,7 @@
   import { t } from '$lib/utils/functions/translations';
   import { resolveOrgLandingAuthAction } from '$features/org/utils/org-landing-auth-action';
   import { resolveOrgLandingLearnerAccount } from '$features/org/utils/org-landing-learner-account';
+  import { EAST_RIVER_PROGRAM, eastRiverHeroSubheading } from '@cio/utils/constants/east-river-program';
   import { appBrandName, defaultDocumentTitle, supportEmail } from '$lib/utils/functions/brand';
   import SourceOffer from '$features/ui/source-offer.svelte';
 
@@ -26,7 +27,16 @@
 
   const hasSetupError = $derived(!appInitApi.loading && !!appInitApi.error);
 
-  const pageTitle = $derived(data.isOrgSite && data.org ? data.org.name : defaultDocumentTitle());
+  const pageTitle = $derived(
+    data.isOrgSite && data.org
+      ? data.org.siteName === 'sankofa-futures'
+        ? EAST_RIVER_PROGRAM.name
+        : data.org.name
+      : defaultDocumentTitle()
+  );
+  const pageDescription = $derived(
+    data.isOrgSite && data.org?.siteName === 'sankofa-futures' ? eastRiverHeroSubheading() : ''
+  );
   const helpAddress = $derived(supportEmail());
 
   const authAction = $derived(
@@ -88,6 +98,9 @@
 
 <svelte:head>
   <title>{pageTitle}</title>
+  {#if pageDescription}
+    <meta name="description" content={pageDescription} />
+  {/if}
 </svelte:head>
 
 {#if data.isOrgSite && data.org}

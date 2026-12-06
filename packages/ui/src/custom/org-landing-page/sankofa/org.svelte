@@ -132,7 +132,13 @@
   const pathItems = $derived(
     highlights && highlights.enabled !== false ? highlights.items.filter((item) => item.title.trim()) : []
   );
-  const showPath = $derived(pathItems.length > 0);
+  const showPath = $derived(
+    Boolean(
+      highlights &&
+        highlights.enabled !== false &&
+        (highlights.heading.trim() || highlights.description?.trim() || pathItems.length > 0)
+    )
+  );
   const showLinks = $derived(Boolean(links && links.enabled !== false && links.cards.length > 0));
   const showCallout = $derived(
     Boolean(callout && callout.enabled !== false && (callout.heading || callout.description))
@@ -280,27 +286,29 @@
                   </p>
                 {/if}
               </div>
-              <ol class="ui:mt-10 ui:grid ui:list-none ui:gap-4 ui:p-0 ui:md:grid-cols-2 ui:xl:grid-cols-3">
-                {#each pathItems as item, index (item.title)}
-                  <li
-                    class="ui:rounded-2xl ui:border ui:border-[var(--landing-border)] ui:bg-[var(--landing-card)] ui:p-6"
-                  >
-                    <p
-                      class="ui:m-0 ui:text-[11px] ui:font-semibold ui:tracking-[0.16em] ui:text-[var(--landing-accent)] ui:uppercase"
+              {#if pathItems.length > 0}
+                <ol class="ui:mt-10 ui:grid ui:list-none ui:gap-4 ui:p-0 ui:md:grid-cols-2 ui:xl:grid-cols-3">
+                  {#each pathItems as item, index (item.title)}
+                    <li
+                      class="ui:rounded-2xl ui:border ui:border-[var(--landing-border)] ui:bg-[var(--landing-card)] ui:p-6"
                     >
-                      {String(index + 1).padStart(2, '0')}
-                    </p>
-                    <h3 class="ui:mt-3 ui:mb-0 ui:text-2xl ui:leading-tight ui:font-medium" style={displayFont}>
-                      {item.title}
-                    </h3>
-                    {#if item.description?.trim()}
-                      <p class="ui:mt-3 ui:mb-0 ui:text-sm ui:leading-relaxed ui:text-[var(--landing-fg-muted)]">
-                        {item.description}
+                      <p
+                        class="ui:m-0 ui:text-[11px] ui:font-semibold ui:tracking-[0.16em] ui:text-[var(--landing-accent)] ui:uppercase"
+                      >
+                        {String(index + 1).padStart(2, '0')}
                       </p>
-                    {/if}
-                  </li>
-                {/each}
-              </ol>
+                      <h3 class="ui:mt-3 ui:mb-0 ui:text-2xl ui:leading-tight ui:font-medium" style={displayFont}>
+                        {item.title}
+                      </h3>
+                      {#if item.description?.trim()}
+                        <p class="ui:mt-3 ui:mb-0 ui:text-sm ui:leading-relaxed ui:text-[var(--landing-fg-muted)]">
+                          {item.description}
+                        </p>
+                      {/if}
+                    </li>
+                  {/each}
+                </ol>
+              {/if}
             </div>
           </section>
         </EditableLandingSection>

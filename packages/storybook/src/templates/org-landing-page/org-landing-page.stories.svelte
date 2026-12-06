@@ -1,6 +1,15 @@
 <script module>
   import { defineMeta } from '@storybook/addon-svelte-csf';
-  import { eastRiverHeroSubheading } from '@cio/utils/constants/east-river-program';
+  import {
+    eastRiverApplyBlurb,
+    eastRiverCalloutBody,
+    eastRiverCalloutHeading,
+    eastRiverDossierStats,
+    eastRiverHeroSubheading,
+    eastRiverLeaveWith,
+    eastRiverPathDescription,
+    eastRiverPortfolioCard
+  } from '@cio/utils/constants/east-river-program';
   import {
     MinimalLandingPage,
     BoldLandingPage,
@@ -107,19 +116,12 @@
       subheading: eastRiverHeroSubheading(),
       primaryAction: { label: 'See the path', href: '#path' },
       image: '',
-      stats: [
-        { label: 'Portfolio goal', value: '$10,000' },
-        { label: 'Quarters', value: '6' },
-        { label: 'Modules', value: '18' },
-        { label: 'Sessions', value: 'One Saturday a month' },
-        { label: 'Where', value: 'The Manifest Station' },
-        { label: 'When', value: 'Jul 2026 to Dec 2027' }
-      ]
+      stats: eastRiverDossierStats()
     }}
     links={{
       enabled: true,
       heading: 'What fellows leave with',
-      description: 'A venture, money skills, a portfolio, and certifications.',
+      description: eastRiverLeaveWith(),
       cards: [
         {
           icon: 'book-open',
@@ -139,20 +141,13 @@
     highlights={{
       enabled: true,
       heading: 'The path',
-      description: 'Six quarters and 18 modules. We meet one Saturday a month at The Manifest Station.',
-      items: [
-        {
-          title: 'Q1, Jul to Sep 2026. Gathering at The Station',
-          description: 'Identity, foundations, and roots in Ward 7.'
-        },
-        { title: 'Q2, Oct to Dec 2026. Seeds and systems', description: 'Credit, ethics, and the first pitch.' }
-      ]
+      description: eastRiverPathDescription(),
+      items: []
     }}
     callout={{
       enabled: true,
-      heading: 'Why East River',
-      description:
-        'East River is a fellowship for young people in Ward 7. Fellows build businesses that serve their community and learn the money skills that make them last. They earn industry certifications along the way.',
+      heading: eastRiverCalloutHeading(),
+      description: eastRiverCalloutBody(),
       quote: 'Built in Ward 7. Built to last.',
       action: { label: 'Meet the partners', href: '#partners' }
     }}
@@ -161,7 +156,7 @@
         enabled: true,
         label: 'Apply',
         heading: 'Apply for the next cohort',
-        blurb: 'For ages 16 to 24. Eighteen months, one Saturday a month at The Manifest Station.',
+        blurb: eastRiverApplyBlurb(),
         cta: 'Start your application',
         pendingHeading: 'The next cohort opens soon',
         pendingBlurb: "Applications aren't open yet. Check back soon."

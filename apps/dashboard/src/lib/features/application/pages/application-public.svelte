@@ -10,6 +10,7 @@
   import { ScrollToTop } from '@cio/ui/custom/scroll-to-top';
   import { Wordmark } from '@cio/ui/custom/wordmark';
   import { LandingThemeScope } from '@cio/ui/custom/org-landing-page';
+  import { EAST_RIVER_PROGRAM } from '@cio/utils/constants/east-river-program';
   import { ageAt, requiresGuardianConsent } from '@cio/utils/functions/application-eligibility';
   import { validateApplicationAnswers } from '@cio/utils/functions/application-answers';
   import { t } from '$lib/utils/functions/translations';
@@ -47,6 +48,12 @@
   let fileNames = $state<Record<string, string>>({});
 
   const form = $derived(application?.form ?? null);
+  const pageTitle = $derived(
+    form?.title?.trim() ||
+      (audience === 'mentor'
+        ? `${EAST_RIVER_PROGRAM.name} Mentor Application`
+        : `${EAST_RIVER_PROGRAM.name} Application`)
+  );
   const phase = $derived(application?.phase ?? 'missing');
   const openDate = $derived.by(() => {
     if (!form) return '';
@@ -255,6 +262,13 @@
   });
 </script>
 
+<svelte:head>
+  <title>{pageTitle}</title>
+  {#if form?.description}
+    <meta name="description" content={form.description} />
+  {/if}
+</svelte:head>
+
 <LandingThemeScope theme="sankofa" {accent} class="ui:font-sans">
   <header class="border-b border-[var(--landing-border-soft)] px-5 py-4">
     <a href="/" class="text-[var(--landing-fg)] no-underline">
@@ -263,13 +277,15 @@
   </header>
   <main class="mx-auto w-full max-w-2xl px-5 py-8 md:py-12">
     {#if phase === 'before_open'}
-      <h1 class="text-3xl font-semibold tracking-tight">{$t('applications.public.open', { date: openDate })}</h1>
+      {#if form?.title}<p class="text-sm font-medium text-[var(--landing-fg-muted)]">{form.title}</p>{/if}
+      <h1 class="mt-2 text-3xl font-semibold tracking-tight">{$t('applications.public.open', { date: openDate })}</h1>
       <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{form?.description}</p>
     {:else if phase === 'closed'}
       <h1 class="text-3xl font-semibold tracking-tight">{$t('applications.public.closed')}</h1>
       <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{form?.title}</p>
     {:else if phase !== 'open' || !form}
-      <h1 class="text-3xl font-semibold tracking-tight">
+      {#if form?.title}<p class="text-sm font-medium text-[var(--landing-fg-muted)]">{form.title}</p>{/if}
+      <h1 class="mt-2 text-3xl font-semibold tracking-tight">
         {phase === 'unpublished' ? $t('applications.public.unpublished') : $t('applications.public.missing')}
       </h1>
     {:else if step === 'done'}

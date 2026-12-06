@@ -3,11 +3,12 @@ import * as z from 'zod';
 import { defineEmail } from '../send';
 import { getDefaultTemplate } from '../templates';
 import { ZEmailBranding } from '../core/branding';
+import { eastRiverApplicationReceivedSubject } from '@cio/utils/constants/east-river-program';
 import { escapeHtml } from '../utils/functions/email-helpers';
 
 export const applicationReceivedEmail = defineEmail({
   id: 'applicationReceived',
-  subject: 'We received your application',
+  subject: eastRiverApplicationReceivedSubject(),
   schema: z.object({
     applicantName: z.string().min(1),
     formTitle: z.string().min(1),
