@@ -3,6 +3,7 @@ import type {
   FooterColumn,
   FooterColumnLink,
   FooterSocial,
+  OrgLandingPageAudienceEntry,
   OrgLandingPageCallout,
   OrgLandingPageFooterConfig,
   OrgLandingPageHero,
@@ -19,8 +20,12 @@ import {
   resolveFooterSocialPlatform
 } from '@cio/ui/custom/org-landing-page/footer-social-platform';
 import { isAllowedHref } from '@cio/utils/validation/shared';
+import {
+  resolveCatalogPresentation,
+  resolveCourseBannerImage,
+  type CatalogPresentationSettings
+} from '@cio/utils/functions';
 import { t } from '$lib/utils/functions/translations';
-import { resolveCourseBannerImage } from '@cio/utils/functions';
 
 export const landingPageThemes = [
   'minimal',
@@ -33,7 +38,8 @@ export const landingPageThemes = [
   'terminal',
   'editorial',
   'vibrant',
-  'quartz'
+  'quartz',
+  'sankofa'
 ] as const satisfies OrgLandingPageTheme[];
 
 export const defaultLandingPageHero: OrgLandingPageHero = {
@@ -261,8 +267,11 @@ function normalizeFooterShape(raw: Record<string, unknown>): OrgLandingPageFoote
 
       const linkId =
         typeof linkRaw.id === 'string' && linkRaw.id.trim().length > 0 ? linkRaw.id.trim() : newFooterLinkId();
-      return [{ id: linkId, label, href }];
+      const image = normalizeAssetSrc(linkRaw.image);
+      return [{ id: linkId, label, href, ...(image ? { image } : {}) }];
     });
+
+    const description = normalizeText(columnRaw.description, '');
 
     let cta: FooterColumn['cta'];
     const ctaRaw = columnRaw.cta;
@@ -278,7 +287,7 @@ function normalizeFooterShape(raw: Record<string, unknown>): OrgLandingPageFoote
       return [];
     }
 
-    return [{ id, heading, links, cta }];
+    return [{ id, heading, ...(description ? { description } : {}), links, cta }];
   });
 
   let bottom: OrgLandingPageFooterConfig['bottom'];
@@ -299,7 +308,8 @@ function normalizeFooterShape(raw: Record<string, unknown>): OrgLandingPageFoote
 
       const linkId =
         typeof linkRaw.id === 'string' && linkRaw.id.trim().length > 0 ? linkRaw.id.trim() : newFooterLinkId();
-      return [{ id: linkId, label, href }];
+      const image = normalizeAssetSrc(linkRaw.image);
+      return [{ id: linkId, label, href, ...(image ? { image } : {}) }];
     });
 
     if (text || bottomLinks.length > 0) {
@@ -438,10 +448,15 @@ function normalizeCallout(callout: NonNullable<LegacyLandingPageJson['callout']>
     return undefined;
   }
 
+  const quote = normalizeText((callout as { quote?: unknown }).quote, '');
+  const quoteAttribution = normalizeText((callout as { quoteAttribution?: unknown }).quoteAttribution, '');
+
   return {
     enabled: callout.enabled !== false,
     heading,
     description: normalizeText(callout.description, ''),
+    ...(quote ? { quote } : {}),
+    ...(quoteAttribution ? { quoteAttribution } : {}),
     action: {
       label: normalizeText(callout.action?.label, 'Get Started'),
       href: normalizeHref(callout.action?.href, '#')
@@ -465,7 +480,7 @@ function normalizeLinks(raw: unknown): OrgLandingPageLinks | undefined {
   }
 
   const cards: OrgLandingPageLinks['cards'] = cardsRaw
-    .slice(0, 3)
+    .slice(0, 4)
     .map((item) => {
       if (!isRecord(item)) {
         return null;
@@ -504,7 +519,34 @@ function normalizeLinks(raw: unknown): OrgLandingPageLinks | undefined {
   };
 }
 
-const MAX_HERO_STATS = 4;
+function normalizeHighlights(raw: unknown): OrgLandingPageJson['highlights'] {
+  if (!isRecord(raw)) return undefined;
+
+  const heading = normalizeText(raw.heading, '');
+  if (!heading) return undefined;
+
+  if (!Array.isArray(raw.items)) return undefined;
+
+  const items = raw.items.slice(0, 6).flatMap((item) => {
+    if (!isRecord(item)) return [];
+
+    const title = normalizeText(item.title, '');
+    if (!title) return [];
+
+    return [{ title, description: normalizeText(item.description, '') }];
+  });
+
+  if (items.length === 0) return undefined;
+
+  return {
+    enabled: raw.enabled !== false,
+    heading,
+    description: normalizeText(raw.description, '') || undefined,
+    items
+  };
+}
+
+const MAX_HERO_STATS = 6;
 
 function normalizeHeroStats(raw: unknown): OrgLandingPageHero['stats'] {
   if (!Array.isArray(raw)) {
@@ -545,6 +587,78 @@ function normalizeHero(hero: NonNullable<LegacyLandingPageJson['hero']>): OrgLan
     image: normalizeText(hero.image, ''),
     stats: normalizeHeroStats((hero as { stats?: unknown }).stats),
     eyebrow: normalizeHeroEyebrow(hero.eyebrow)
+  };
+}
+
+function normalizeAssetSrc(value: unknown): string | undefined {
+  if (typeof value !== 'string') {
+    return undefined;
+  }
+
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.startsWith('//') || trimmed.includes('\\')) {
+    return undefined;
+  }
+
+  if (trimmed.startsWith('/')) {
+    return trimmed;
+  }
+
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol === 'http:' || url.protocol === 'https:') {
+      return trimmed;
+    }
+  } catch {
+    return undefined;
+  }
+
+  return undefined;
+}
+
+function normalizeAudienceEntry(value: unknown): OrgLandingPageAudienceEntry | undefined {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+
+  const label = normalizeText(value.label, '');
+  if (!label) {
+    return undefined;
+  }
+
+  const href = normalizeHref(value.href, '');
+  const heading = normalizeText(value.heading, '');
+  const blurb = normalizeText(value.blurb, '');
+  const cta = normalizeText(value.cta, '');
+  const pendingHeading = normalizeText(value.pendingHeading, '');
+  const pendingBlurb = normalizeText(value.pendingBlurb, '');
+
+  return {
+    enabled: value.enabled !== false,
+    label,
+    ...(href && href !== '#' ? { href } : {}),
+    ...(heading ? { heading } : {}),
+    ...(blurb ? { blurb } : {}),
+    ...(cta ? { cta } : {}),
+    ...(pendingHeading ? { pendingHeading } : {}),
+    ...(pendingBlurb ? { pendingBlurb } : {})
+  };
+}
+
+function normalizeAudiences(value: unknown): OrgLandingPageJson['audiences'] {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+
+  const apply = normalizeAudienceEntry(value.apply);
+  const mentor = normalizeAudienceEntry(value.mentor);
+  if (!apply && !mentor) {
+    return undefined;
+  }
+
+  return {
+    ...(apply ? { apply } : {}),
+    ...(mentor ? { mentor } : {})
   };
 }
 
@@ -591,7 +705,9 @@ export function normalizeLandingPageSettings(value: unknown): OrgLandingPageJson
           }
         : undefined,
       callout: landingPage.callout ? normalizeCallout(landingPage.callout) : undefined,
-      links: normalizeLinks(landingPage.links)
+      links: normalizeLinks(landingPage.links),
+      highlights: normalizeHighlights(landingPage.highlights),
+      audiences: normalizeAudiences(landingPage.audiences)
     };
   }
 
@@ -632,7 +748,9 @@ export function normalizeLandingPageSettings(value: unknown): OrgLandingPageJson
           }
         : undefined,
       callout: landingPage.callout ? normalizeCallout(landingPage.callout) : undefined,
-      links: normalizeLinks(landingPage.links)
+      links: normalizeLinks(landingPage.links),
+      highlights: normalizeHighlights(landingPage.highlights),
+      audiences: normalizeAudiences(landingPage.audiences)
     };
   }
 
@@ -675,7 +793,9 @@ export function normalizeLandingPageSettings(value: unknown): OrgLandingPageJson
             : undefined
         }
       : undefined,
-    links: normalizeLinks(landingPage.links)
+    links: normalizeLinks(landingPage.links),
+    highlights: normalizeHighlights(landingPage.highlights),
+    audiences: normalizeAudiences(landingPage.audiences)
   };
 }
 
@@ -705,12 +825,35 @@ export function mapPublicCoursesToLandingPageCourses(courses: OrgPublicCourses):
     const duration = typeof courseRecord.duration === 'string' ? courseRecord.duration : undefined;
     const level = typeof courseRecord.level === 'string' ? courseRecord.level : undefined;
     const description = typeof courseRecord.description === 'string' ? courseRecord.description : '';
+    const outline = Array.isArray(courseRecord.outline)
+      ? courseRecord.outline.flatMap((item) => {
+          if (!isRecord(item) || typeof item.label !== 'string') return [];
+
+          const label = item.label.trim();
+          if (!label) return [];
+
+          const duration = typeof item.duration === 'string' ? item.duration.trim() : '';
+
+          return [duration ? { label, duration } : { label }];
+        })
+      : [];
     const type = typeof courseRecord.type === 'string' ? courseRecord.type : undefined;
     const typeLabel =
       type && ['SELF_PACED', 'LIVE_CLASS', 'COMPLIANCE', 'PUBLIC'].includes(type)
         ? t.get(`analytics.popularTypes.types.${type}`)
         : undefined;
     const isPublished = typeof courseRecord.isPublished === 'boolean' ? courseRecord.isPublished : true;
+    const memberCourse = isRecord(courseRecord.memberCourse) ? courseRecord.memberCourse : undefined;
+    const memberHref = memberCourse && typeof memberCourse.href === 'string' ? memberCourse.href : undefined;
+    const memberStarted = memberCourse?.started === true;
+    const memberOpen = Boolean(memberHref);
+    const actionLabel = memberOpen
+      ? t.get(
+          memberStarted
+            ? 'course.navItem.landing_page.pricing_section.continue_course'
+            : 'course.navItem.landing_page.pricing_section.go_to_course'
+        )
+      : undefined;
 
     return {
       id: course.id,
@@ -721,7 +864,7 @@ export function mapPublicCoursesToLandingPageCourses(courses: OrgPublicCourses):
       type,
       typeLabel,
       isPublished,
-      cost: courseIsPaid ? courseCost : 0,
+      cost: memberOpen || !courseIsPaid ? 0 : courseCost,
       currency: courseCurrency,
       lessonCount,
       exerciseCount,
@@ -734,15 +877,34 @@ export function mapPublicCoursesToLandingPageCourses(courses: OrgPublicCourses):
         : undefined,
       tags,
       image,
-      link: courseSlug ? `/course/${courseSlug}` : undefined,
-      price: courseIsPaid ? price : undefined,
+      link: memberHref ?? (courseSlug ? `/course/${courseSlug}` : undefined),
+      actionLabel,
+      suppressPrice: memberOpen,
+      price: memberOpen || !courseIsPaid ? undefined : price,
       duration,
-      level
+      level,
+      outline
     };
   });
 }
 
-export function buildOrgLandingPageLabels(): OrgLandingPageProps['labels'] {
+export function withCatalogLockedLabels<T extends { labels?: OrgLandingPageProps['labels'] }>(
+  props: T,
+  catalogLocked: boolean
+): T {
+  if (!catalogLocked || !props.labels) return props;
+
+  return {
+    ...props,
+    labels: {
+      ...props.labels,
+      catalogEmptyTitle: t.get('public_courses.catalog_locked.title'),
+      catalogEmptyDescription: t.get('public_courses.catalog_locked.description')
+    }
+  };
+}
+
+export function buildOrgLandingPageLabels(options?: { hidePrice?: boolean }): OrgLandingPageProps['labels'] {
   return {
     catalogEyebrow: t.get('public_courses.heading'),
     catalogHeading: t.get('public_courses.heading'),
@@ -750,15 +912,13 @@ export function buildOrgLandingPageLabels(): OrgLandingPageProps['labels'] {
     browseCoursesLabel: t.get('dashboard.view_more'),
     enrollLabel: t.get('courses.course_card.learn_more'),
     freeLabel: t.get('course.navItem.landing_page.pricing_section.free'),
+    hidePrice: options?.hidePrice,
     featuredLabel: t.get('public_courses.heading'),
     filterAllLabel: t.get('audience.import.all_courses'),
     startCourseLabel: t.get('course.navItem.landing_page.start_course'),
     lessonsLabel: (count) => t.get('courses.course_card.lessons_count', { count }),
     exercisesLabel: (count) => t.get('courses.course_card.exercises_count', { count }),
     enrolledLabel: (count) => t.get('audience.learner_count', { count }),
-    resourcesEyebrow: t.get('settings.landing_page.editor.sections.links'),
-    embedEyebrow: t.get('settings.landing_page.editor.sections.embed'),
-    calloutEyebrow: t.get('settings.landing_page.editor.sections.callout'),
     learnMoreLabel: t.get('courses.course_card.learn_more'),
     catalogEmptyTitle: t.get('public_courses.catalog_empty.title'),
     catalogEmptyDescription: t.get('public_courses.catalog_empty.description'),
@@ -775,7 +935,164 @@ export function buildOrgLandingPageLabels(): OrgLandingPageProps['labels'] {
     courseCountLabel: (count) => t.get('analytics.popularTypes.course_count', { count }),
     learnersLabel: (count) => t.get('audience.learner_count', { count }),
     tracksLabel: (count) => t.get('common.restricted_page.tracks_label', { count }),
-    terminalEnrollLabel: t.get('course.navItem.landing_page.pricing_section.enroll')
+    terminalEnrollLabel: t.get('course.navItem.landing_page.pricing_section.enroll'),
+    fellowLogInLabel: t.get('org_landing.fellow_log_in'),
+    menuLabel: t.get('org_landing.menu'),
+    audiencesHeading: t.get('org_landing.audiences_heading'),
+    futureFellowsLabel: t.get('org_landing.future_fellows'),
+    mentorsLabel: t.get('org_landing.mentors'),
+    applyPendingLabel: t.get('org_landing.apply_pending'),
+    mentorPendingLabel: t.get('org_landing.mentor_pending')
+  };
+}
+
+function hrefPath(href: string): string {
+  const withoutQuery = href.split(/[?#]/)[0];
+
+  try {
+    const path = withoutQuery.includes('://') ? new URL(withoutQuery).pathname : withoutQuery;
+
+    return path.replace(/\/+$/, '') || '/';
+  } catch {
+    return withoutQuery.replace(/\/+$/, '') || '/';
+  }
+}
+
+export function isAuthEntryHref(href: string | undefined): boolean {
+  if (!href) return false;
+
+  const path = hrefPath(href);
+
+  return path === '/login' || path === '/signup';
+}
+
+function isCoursesCatalogHref(href: string | undefined): boolean {
+  if (!href) return false;
+
+  return hrefPath(href) === '/courses';
+}
+
+function retargetMembersOnlyAction<T extends { label: string; href: string }>(action: T, hasAbout: boolean): T {
+  if (!isCoursesCatalogHref(action.href)) return action;
+
+  if (hasAbout) return { ...action, href: '#about' };
+
+  return { ...action, href: '/login', label: t.get('public_courses.member_sign_in') };
+}
+
+export function applyMembersOnlyCatalogLinks(landing: OrgLandingPageJson): OrgLandingPageJson {
+  const hasAbout = Boolean(landing.callout && landing.callout.enabled !== false);
+  const secondaryAction = landing.hero.secondaryAction
+    ? retargetMembersOnlyAction(landing.hero.secondaryAction, hasAbout)
+    : undefined;
+
+  return {
+    ...landing,
+    navItems: landing.navItems.filter((item) => !isCoursesCatalogHref(item.href)),
+    hero: {
+      ...landing.hero,
+      primaryAction: retargetMembersOnlyAction(landing.hero.primaryAction, hasAbout),
+      secondaryAction
+    },
+    footer: {
+      ...landing.footer,
+      columns: landing.footer.columns.map((column) => ({
+        ...column,
+        links: column.links.filter((link) => !isCoursesCatalogHref(link.href)),
+        cta: column.cta && isCoursesCatalogHref(column.cta.href) ? undefined : column.cta
+      })),
+      bottom: landing.footer.bottom
+        ? {
+            ...landing.footer.bottom,
+            links: landing.footer.bottom.links.filter((link) => !isCoursesCatalogHref(link.href))
+          }
+        : undefined
+    },
+    callout: landing.callout
+      ? { ...landing.callout, action: retargetMembersOnlyAction(landing.callout.action, hasAbout) }
+      : undefined
+  };
+}
+
+function withoutAuthEntryLinks<T extends { href: string }>(links: T[]): T[] {
+  return links.filter((link) => !isAuthEntryHref(link.href));
+}
+
+export function omitDuplicateSignedOutLoginLinks(landing: OrgLandingPageJson): OrgLandingPageJson {
+  return {
+    ...landing,
+    navItems: withoutAuthEntryLinks(landing.navItems)
+  };
+}
+
+function replaceAuthEntry<T extends { label: string; href: string }>(
+  link: T,
+  signedIn: boolean,
+  replacement: { label: string; href: string } | null
+): T {
+  if (!signedIn || !isAuthEntryHref(link.href)) return link;
+  if (!replacement) return { ...link, label: '', href: '#' };
+
+  return { ...link, label: replacement.label, href: replacement.href };
+}
+
+export function applySignedInAuthLinks(
+  landing: OrgLandingPageJson,
+  options: { signedIn: boolean; replacement: { label: string; href: string } | null }
+): OrgLandingPageJson {
+  if (!options.signedIn) return landing;
+
+  const { replacement } = options;
+  const secondaryAction = landing.hero.secondaryAction
+    ? replaceAuthEntry(landing.hero.secondaryAction, true, replacement)
+    : undefined;
+
+  return {
+    ...landing,
+    navItems: landing.navItems.filter((item) => !isAuthEntryHref(item.href)),
+    hero: {
+      ...landing.hero,
+      primaryAction: replaceAuthEntry(landing.hero.primaryAction, true, replacement),
+      secondaryAction: secondaryAction && secondaryAction.label ? secondaryAction : undefined
+    },
+    footer: {
+      ...landing.footer,
+      columns: landing.footer.columns.map((column) => ({
+        ...column,
+        links: column.links
+          .map((link) => replaceAuthEntry(link, true, replacement))
+          .filter((link) => link.label.length > 0),
+        cta: column.cta ? replaceAuthEntry(column.cta, true, replacement) : undefined
+      })),
+      bottom: landing.footer.bottom
+        ? {
+            ...landing.footer.bottom,
+            links: landing.footer.bottom.links
+              .map((link) => replaceAuthEntry(link, true, replacement))
+              .filter((link) => link.label.length > 0)
+          }
+        : undefined
+    },
+    callout: landing.callout
+      ? { ...landing.callout, action: replaceAuthEntry(landing.callout.action, true, replacement) }
+      : undefined,
+    embed: landing.embed?.secondaryAction
+      ? {
+          ...landing.embed,
+          secondaryAction: replaceAuthEntry(landing.embed.secondaryAction, true, replacement)
+        }
+      : landing.embed,
+    links: landing.links
+      ? {
+          ...landing.links,
+          cards: landing.links.cards.flatMap((card) => {
+            if (!isAuthEntryHref(card.href)) return [card];
+            if (!replacement) return [];
+
+            return [{ ...card, href: replacement.href, title: replacement.label }];
+          })
+        }
+      : undefined
   };
 }
 
@@ -788,26 +1105,24 @@ export function buildOrgLandingPageProps(
   options?: { coursesLoaded?: boolean; learnerAccount?: OrgLandingPageProps['learnerAccount'] }
 ): OrgLandingPageProps {
   const normalizedLandingPage = normalizeLandingPageSettings(landingpage);
-  const configuredPrimaryAction = normalizedLandingPage.hero.primaryAction;
-  const primaryAction =
-    configuredPrimaryAction.href === '/login' && authAction && !authAction.loading
-      ? { ...configuredPrimaryAction, href: authAction.href }
-      : configuredPrimaryAction;
+  const catalog = resolveCatalogPresentation(org.settings as CatalogPresentationSettings | null | undefined);
+  const signedIn = Boolean(options?.learnerAccount) || Boolean(authAction && !isAuthEntryHref(authAction.href));
+  const replacement =
+    authAction && !authAction.loading && authAction.label && !isAuthEntryHref(authAction.href)
+      ? { label: authAction.label, href: authAction.href }
+      : null;
+  const landing = applySignedInAuthLinks(normalizedLandingPage, { signedIn, replacement });
 
   return {
     orgName: org.name,
     logoUrl: org.avatarUrl || undefined,
     authAction,
     learnerAccount: options?.learnerAccount,
-    ...normalizedLandingPage,
-    hero: {
-      ...normalizedLandingPage.hero,
-      primaryAction
-    },
+    ...landing,
     courses: mapPublicCoursesToLandingPageCourses(courses),
     hasMoreCourses,
     coursesLoaded: options?.coursesLoaded ?? true,
-    labels: buildOrgLandingPageLabels()
+    labels: buildOrgLandingPageLabels({ hidePrice: catalog.hideCoursePricing })
   };
 }
 
@@ -826,7 +1141,8 @@ const THEME_BUNDLE_LOADERS: Record<LandingPageThemeKey, () => Promise<LandingPag
   terminal: () => import('@cio/ui/custom/org-landing-page/terminal'),
   editorial: () => import('@cio/ui/custom/org-landing-page/editorial'),
   vibrant: () => import('@cio/ui/custom/org-landing-page/vibrant'),
-  quartz: () => import('@cio/ui/custom/org-landing-page/quartz')
+  quartz: () => import('@cio/ui/custom/org-landing-page/quartz'),
+  sankofa: () => import('@cio/ui/custom/org-landing-page/sankofa')
 };
 
 export function importThemeBundle(theme: LandingPageThemeKey): Promise<LandingPageThemeBundle> {

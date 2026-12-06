@@ -1,4 +1,5 @@
 import {
+  selectAttributedCoursePageViews,
   selectCountryBreakdown,
   selectCourseDailyRange,
   selectOrgDailyRange,
@@ -85,16 +86,17 @@ export async function getLandingStats(orgId: string, days: number, bustCache = f
 
   const { fromDate, toDate } = computeRange(days);
   const rows = await selectOrgDailyRange(orgId, fromDate, toDate);
+  const coursePageViews = await selectAttributedCoursePageViews(orgId, fromDate, toDate);
 
   const totals = rows.reduce(
     (acc, row) => ({
       landingViews: acc.landingViews + row.landingViews,
-      coursePageViews: acc.coursePageViews + row.coursePageViews,
+      coursePageViews,
       uniqueVisitors: acc.uniqueVisitors + row.uniqueVisitors,
       enrollments: acc.enrollments + row.enrollments,
       completions: acc.completions + row.completions
     }),
-    { landingViews: 0, coursePageViews: 0, uniqueVisitors: 0, enrollments: 0, completions: 0 }
+    { landingViews: 0, coursePageViews, uniqueVisitors: 0, enrollments: 0, completions: 0 }
   );
 
   const sparkline = rows.map((row) => ({
@@ -147,13 +149,13 @@ export async function getCourseFunnel(
 
   if (courseId) {
     const rows = await selectCourseDailyRange(courseId, orgId, fromDate, toDate);
-    coursePageViews = rows.reduce((sum, r) => sum + r.views, 0);
+    coursePageViews = await selectAttributedCoursePageViews(orgId, fromDate, toDate, courseId);
     enrollments = rows.reduce((sum, r) => sum + r.enrollments, 0);
     completions = rows.reduce((sum, r) => sum + r.completions, 0);
   } else {
     const rows = await selectOrgDailyRange(orgId, fromDate, toDate);
     landingViews = rows.reduce((sum, r) => sum + r.landingViews, 0);
-    coursePageViews = rows.reduce((sum, r) => sum + r.coursePageViews, 0);
+    coursePageViews = await selectAttributedCoursePageViews(orgId, fromDate, toDate);
     enrollments = rows.reduce((sum, r) => sum + r.enrollments, 0);
     completions = rows.reduce((sum, r) => sum + r.completions, 0);
   }

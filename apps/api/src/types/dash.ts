@@ -21,4 +21,6 @@ export interface OrganisationAnalytics {
   totalStudents: number;
   topCourses: TopCourse[];
   recentCertifications: RecentCertification[];
+  submissionsToReview: number;
+  submissionsCourseId: string | null;
 }

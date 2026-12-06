@@ -37,7 +37,8 @@
         "caption": "आपके पाठ्यक्रम, छात्र और सेटिंग्स तैयार की जा रही हैं।"
       }
     },
-    "back": "वापस"
+    "back": "वापस",
+    "source_offer": "View source code"
   },
   "validations": {
     "generic": {
@@ -230,7 +231,7 @@
     },
     "submissions": {
       "success": {
-        "grading": "ग्रेडिंग सहेजी गई और छात्र को सूचित किया गया"
+        "grading": "Review saved and student notified"
       }
     },
     "marks": {
@@ -439,7 +440,9 @@
       "tag_updated": "टैग अपडेट किया गया",
       "course_tags_updated": "पाठ्यक्रम टैग अपडेट किए गए",
       "fetch_failed": "टैग लोड करने में विफल",
-      "save_failed": "टैग परिवर्तन सहेजने में विफल"
+      "save_failed": "टैग परिवर्तन सहेजने में विफल",
+      "tag_deleted": "Tag deleted",
+      "delete_failed": "Failed to delete tag"
     },
     "error_update": "अद्यतन करने में विफल",
     "token_auth": {
@@ -532,19 +535,40 @@
     },
     "oauth": {
       "revoked": "ऐप का एक्सेस हटा दिया गया"
+    },
+    "pace": {
+      "load_failed": "Could not load fellow pace.",
+      "save_failed": "Could not save.",
+      "saved": "Safeguarding record saved.",
+      "mentors_saved": "Mentor assignments saved."
+    },
+    "messaging": {
+      "load_failed": "Could not load messages.",
+      "send_failed": "Could not send that message.",
+      "sent": "Message sent.",
+      "blocked": "That message was blocked.",
+      "flagged": "Message flagged.",
+      "muted": "Person muted.",
+      "exported": "Transcript ready.",
+      "keyword_saved": "Keyword saved.",
+      "saved": "Saved.",
+      "accepted": "Notice accepted."
     }
   },
   "explore": {
     "heading": "हमारे पाठ्यक्रमों का अन्वेषण करें",
     "empty_heading": "कोई पाठ्यक्रम उपलब्ध नहीं है",
-    "empty_description": "वर्तमान में कोई प्रकाशित पाठ्यक्रम उपलब्ध नहीं है"
+    "empty_description": "वर्तमान में कोई प्रकाशित पाठ्यक्रम उपलब्ध नहीं है",
+    "all_enrolled_heading": "आप सभी उपलब्ध पाठ्यक्रमों में नामांकित हैं",
+    "all_enrolled_description": "हर प्रकाशित पाठ्यक्रम पहले से आपके खाते में है।",
+    "my_courses": "मेरे पाठ्यक्रम"
   },
   "exercises": {
     "heading": "व्यायाम",
     "not_submitted": "सबमिट नहीं किया गया",
     "submitted": "प्रस्तुत किया गया",
-    "in_progress": "ग्रेडिंग प्रगति पर है",
-    "graded": "श्रेणीबद्ध",
+    "in_progress": "Review in progress",
+    "graded": "Reviewed",
     "lesson": "पाठ"
   },
   "my_learning": {
@@ -576,6 +600,7 @@
     "certificates": "प्रमाणपत्र",
     "exercise": "व्यायाम",
     "community": "समुदाय",
+    "messages": "Messages",
     "explore": "अन्वेषण करें",
     "help": "मदद",
     "settings": "सेटिंग्स",
@@ -606,8 +631,8 @@
     "last_seen": "आखिरी बार देखा गया",
     "a_while_ago": "कुछ देर पहले",
     "exercises": "व्यायाम",
-    "graded": "श्रेणीबद्ध",
-    "not_graded": "ग्रेड नहीं दिया गया",
+    "graded": "Reviewed",
+    "not_graded": "Not reviewed",
     "enrolled_courses": "नामांकित पाठ्यक्रम",
     "enrolled_courses_description": "सभी नामांकित पाठ्यक्रम",
     "overall_course_progress": "समग्र पाठ्यक्रम प्रगति",
@@ -842,8 +867,8 @@
       "no_courses_description": "प्रगति ट्रैक करना शुरू करने के लिए इस छात्र को नामांकित करें।",
       "no_exercises_title": "इस पाठ्यक्रम में कोई अभ्यास नहीं है",
       "no_exercises_description": "किसी पाठ में एक अभ्यास जोड़ें और प्रत्येक छात्र के प्रयास यहां दिखाई देंगे।",
-      "no_grades_title": "अभी तक किसी का मूल्यांकन नहीं हुआ है",
-      "no_grades_description": "इस छात्र द्वारा अभ्यास सबमिट करने के बाद ग्रेड दिखाई देंगे।",
+      "no_grades_title": "Nothing reviewed yet",
+      "no_grades_description": "Results appear once this student submits an exercise.",
       "load_failed_title": "इस छात्र को लोड करने में असमर्थ",
       "load_failed_description": "इस छात्र को लोड करने में कुछ गड़बड़ी हुई। कृपया पुनः प्रयास करें।",
       "retry": "पुनः प्रयास करें",
@@ -1280,7 +1305,9 @@
           "discount": "छूट",
           "enroll": "अभी नामांकन करें",
           "buy": "अभी खरीदें",
-          "bird": "प्रारंभिक पक्षी प्रस्ताव. यथाशीघ्र खरीदें"
+          "bird": "प्रारंभिक पक्षी प्रस्ताव. यथाशीघ्र खरीदें",
+          "go_to_course": "Go to course",
+          "continue_course": "Continue"
         },
         "upload_widget": {
           "title": "बैनर विजेट",
@@ -1684,7 +1711,7 @@
       "submissions": {
         "title": "प्रस्तुत अभ्यास",
         "access": {
-          "denied_title": "आप इस पाठ्यक्रम की प्रस्तुतियाँ ग्रेड नहीं कर सकते",
+          "denied_title": "You can't review submissions for this course",
           "denied_description": "किसी एडमिन से कहें कि आपको कोर्स ट्यूटर के रूप में या इस कोर्स वाली कोहॉर्ट के मेंटर के रूप में जोड़ें."
         },
         "grading_modal": {
@@ -1696,8 +1723,8 @@
           "status": "स्थिति",
           "add_comment": "टिप्पणी जोड़ें",
           "add_comment_placeholder": "एक टिप्पणी छोड़ें",
-          "grade_with_ai": "एआई के साथ ग्रेड",
-          "submit_grades": "ग्रेड जमा करें",
+          "grade_with_ai": "Review with AI",
+          "submit_grades": "Submit review",
           "accept_grade": "स्वीकार करो",
           "reject_grade": "अस्वीकार करें",
           "allocated": "यह अंक इसलिए आवंटित किया गया क्योंकि",
@@ -1714,13 +1741,13 @@
         },
         "submission_status": {
           "submitted": "प्रस्तुत किया गया",
-          "in_progress": "प्रगति पर है",
-          "graded": "श्रेणीबद्ध"
+          "in_progress": "समीक्षा की प्रतीक्षा",
+          "graded": "Reviewed"
         },
         "workflow": {
           "awaiting_manual_hint": "मैन्युअल समीक्षा की आवश्यकता है",
-          "failed_hint": "स्वतः-ग्रेडिंग विफल. पुनः प्रयास करने के लिए इस सबमिशन को वापस सबमिट किए गए पर ले जाएं।",
-          "invalid_transition": "ग्रेडिंग वर्कफ़्लो द्वारा इस स्थिति परिवर्तन की अनुमति नहीं है"
+          "failed_hint": "Automatic review failed. Move this submission back to Submitted to retry.",
+          "invalid_transition": "This status move is not allowed by the review workflow"
         },
         "filter": {
           "student": "Student",
@@ -1907,8 +1934,8 @@
                 "attempts_count": "{count} प्रयास",
                 "attempt_label": "प्रयास {number}",
                 "date_unknown": "तारीख अज्ञात",
-                "status_awaiting_manual": "मैन्युअल ग्रेडिंग की प्रतीक्षा में",
-                "status_completed": "ग्रेड किया गया",
+                "status_awaiting_manual": "Awaiting manual review",
+                "status_completed": "Reviewed",
                 "status_pending": "लंबित",
                 "counts_as_complete": "पूर्ण माना जाएगा",
                 "passed": "पास",
@@ -1942,7 +1969,7 @@
               "due": "द्वारा देय",
               "no_description": "कोई विवरण नहीं",
               "start": "प्रारंभ करें",
-              "graded": "श्रेणीबद्ध",
+              "graded": "Reviewed",
               "pending": "लंबित",
               "submitted": "प्रस्तुत किया गया",
               "status_pending": "स्थिति: समीक्षा लंबित",
@@ -3049,6 +3076,17 @@
           "description": "इस पाठ्यक्रम के लिए विद्यार्थी की गणना स्थिति के आधार पर की जाती है।"
         },
         "empty_overview_description": "अपने कर्मचारियों को आज्ञाकारी रखें और ट्रैक करें कि पीछे कौन है।"
+      },
+      "staff_only": {
+        "denied_title": "यह पेज कोर्स स्टाफ के लिए है",
+        "denied_description": "अगर आपको यह कोर्स प्रबंधित करना है, तो व्यवस्थापक से कहें कि आपको कोर्स ट्यूटर के रूप में जोड़ें।"
+      },
+      "load_failure": {
+        "rate_limited_title": "यह कोर्स अभी व्यस्त है",
+        "rate_limited_description": "एक साथ बहुत अधिक अनुरोध आ गए। थोड़ी देर रुककर फिर कोशिश करें। आप अब भी साइन इन हैं।",
+        "unavailable_title": "हम यह कोर्स लोड नहीं कर सके",
+        "unavailable_description": "कोर्स लोड करते समय कुछ गलत हो गया। आप अब भी साइन इन हैं।",
+        "retry": "फिर कोशिश करें"
       }
     },
     "search": {
@@ -3145,7 +3183,7 @@
     },
     "creator": {
       "heading": "आप कौन सा कोर्स बनाना चाहते हैं?",
-      "placeholder": "ClassroomIO से आपके लिए एक पाठ्यक्रम बनाने के लिए कहें...",
+      "placeholder": "वह कोर्स बताएं जिसे आप बनाना चाहते हैं...",
       "type": {
         "self_paced": "स्वयं गति",
         "live_class": "लाइव क्लास"
@@ -3306,7 +3344,18 @@
       "empty_tags": "कोई टैग उपलब्ध नहीं है"
     },
     "page_subtitle": "जहाँ पाठ पाठ्यक्रम बनते हैं और पाठ्यक्रम नामांकन बनते हैं।",
-    "load_more": "और लोड करें"
+    "load_more": "और लोड करें",
+    "catalog_order": {
+      "action": "Reorder courses",
+      "title": "Course order",
+      "description": "Drag courses into the order people should see. The catalog and home page use this order, then the date the course was created. Saving featured courses on the landing page replaces this order.",
+      "saved": "Course order saved",
+      "save_failed": "Could not save course order",
+      "unpublished": "Unpublished",
+      "empty": "There are no courses to order yet.",
+      "admin_only": "Only an organization admin can reorder courses.",
+      "drag": "Drag to reorder"
+    }
   },
   "ai": {
     "help_me": "मुझे लिखने में मदद करें",
@@ -3372,7 +3421,7 @@
     "compliance_met": "{completed} में से {total} मिले",
     "required_courses_completed": "{total} आवश्यक पाठ्यक्रमों में से {completed} पूर्ण",
     "streak": "लकीर",
-    "days_active": "सक्रिय दिन",
+    "days_active": "{count, plural, one {day active} other {days active}}",
     "items_done": "{completed} का {total} हो गया",
     "login_activity_title": "छात्र लॉगिन गतिविधि",
     "login_activity_description": "सप्ताह के सर्वाधिक सक्रिय दिन (पिछले 90 दिन)",
@@ -3381,7 +3430,18 @@
     "open_academy": "आपकी अकादमी",
     "explore_more_courses": "अधिक पाठ्यक्रम खोजें",
     "view_more": "और देखें",
-    "upcoming_sessions_heading": "लाइव सत्र"
+    "upcoming_sessions_heading": "लाइव सत्र",
+    "heading": "Dashboard",
+    "top_courses_empty": "No enrolled courses yet",
+    "top_courses_empty_description": "Publish a course and enroll a student to see it ranked here.",
+    "pace_overdue": "Overdue",
+    "pace_overdue_description": "Fellows with work past its due date",
+    "pace_quiet": "Gone quiet",
+    "pace_quiet_description": "Fellows with no recent activity",
+    "pace_minors": "Under 18",
+    "pace_minors_description": "Fellows who are under 18",
+    "submissions_to_review": "Submissions to review",
+    "submissions_to_review_description": "Submitted work that has not been graded"
   },
   "schedule": {
     "title": "आपका शेड्यूल",
@@ -3556,7 +3616,8 @@
     "loading_state": "आपको अगले पृष्ठ पर ले जा रहा हूँ, कृपया प्रतीक्षा करें।",
     "org_loading_state": "आपको आपके संगठन में ले जा रहा हूँ...",
     "add_organization": "+ संगठन जोड़ें",
-    "goto_dashboard": "डैशबोर्ड"
+    "goto_dashboard": "डैशबोर्ड",
+    "go_to_dashboard": "डैशबोर्ड पर जाएँ"
   },
   "add_org": {
     "create_org": "संगठन बनाएं",
@@ -3655,7 +3716,7 @@
     "widgets": "विजेट्स",
     "stats": "आँकड़े",
     "analytics": "विश्लेषिकी",
-    "compliance": "अनुपालन",
+    "compliance": "Fellowship requirements",
     "cohorts": "कोहोर्ट",
     "exit_course": "इस पाठ्यक्रम से बाहर निकलें",
     "exit_cohort": "इस कोहोर्ट से बाहर निकलें",
@@ -3667,12 +3728,14 @@
     "back_to_app": "ऐप पर वापस जाएं",
     "create": "बनाएँ",
     "distribute": "बांटो",
-    "tools": "उपकरण"
+    "tools": "उपकरण",
+    "pace": "Fellow pace",
+    "messages": "Messages"
   },
   "media_manager": {
-    "page_title": "मीडिया मैनेजर - क्लासरूमआईओ",
+    "page_title": "मीडिया मैनेजर",
     "heading": "मीडिया मैनेजर",
-    "empty": "कोई संपत्ति नहीं मिली",
+    "empty": "No files yet",
     "usage": {
       "title": "कहाँ उपयोग किया जाता है",
       "description": "के लिए वर्तमान उपयोग संदर्भ",
@@ -3825,7 +3888,7 @@
     "common": {
       "not_available": "एन/ए"
     },
-    "empty_description": "संपत्ति इस संगठन में मौजूद नहीं है या उपलब्ध नहीं है.",
+    "empty_description": "Upload your first file.",
     "page_subtitle": "अपने पाठ्यक्रमों की फ़ाइलें, वीडियो और लिंक एक लाइब्रेरी में रखें।",
     "thumbnails": {
       "manage_title": "थंबनेल प्रबंधित करें",
@@ -3889,7 +3952,7 @@
     "integrations": {
       "heading": "टेलीग्राम",
       "sub_heading": "एप्लिकेशन में किसी भी बदलाव की सूचना पाने के लिए अपने खाते को टेलीग्राम से कनेक्ट करें।",
-      "step_authenticate": "चरण 1: ClassroomIO बॉट के माध्यम से अपने खाते को प्रमाणित करें।",
+      "step_authenticate": "Step 1: Authenticate your account via the Telegram bot.",
       "open_bot_button": "बॉट खोलें",
       "step_chatId": "चरण 2: बॉट द्वारा आपको दी गई चैट आईडी दर्ज करें।",
       "connect_button": "कनेक्ट करें",
@@ -4043,7 +4106,11 @@
             "cta_label": "CTA लेबल",
             "cta_href": "CTA URL",
             "cta_default_label": "और देखें",
-            "max_reached": "अधिकतम 6 कॉलम"
+            "max_reached": "अधिकतम 6 कॉलम",
+            "logo": "Logo URL",
+            "logo_placeholder": "Logo URL",
+            "intro": "Column intro",
+            "intro_placeholder": "Optional intro under the heading"
           },
           "bottom": {
             "legend": "नीचे की पंक्ति",
@@ -4073,7 +4140,9 @@
           "action_label_default": "आरंभ करें",
           "action_label_placeholder": "बटन पाठ",
           "action_href": "बटन लिंक",
-          "action_href_placeholder": "https://..."
+          "action_href_placeholder": "https://...",
+          "quote": "Pull quote",
+          "quote_attribution": "Quote attribution"
         },
         "navigation": {
           "add": "नेविगेशन लिंक जोड़ें",
@@ -4113,15 +4182,19 @@
           "navigation": "नेविगेशन",
           "navigation_desc": "लैंडिंग पृष्ठ शीर्षलेख में लिंक दिखाए गए हैं.",
           "callout": "कॉलआउट",
-          "callout_desc": "पाठ्यक्रमों के बाद दिखाया गया वैकल्पिक प्रचार बैनर।",
+          "callout_desc": "Optional promotional banner. Most themes place it after courses. Sankofa places it before the catalog.",
           "embed": "एम्बेड करें",
-          "embed_desc": "पाठ्यक्रमों के बाद वैकल्पिक आईफ्रेम अनुभाग दिखाया गया है।",
+          "embed_desc": "Optional iframe section. Most themes place it after courses. Sankofa places it before the catalog.",
           "footer": "फ़ुटर",
           "footer_desc": "ब्रांड पंक्ति, सोशल, बहु-कॉलम लिंक और नीचे की कानूनी पंक्ति।",
           "links": "कड़ियाँ",
-          "links_desc": "पाठ्यक्रमों के बाद दिखाए गए बाहरी लिंक (सहायता केंद्र, समुदाय, वेबिनार) का वैकल्पिक ब्लॉक।",
+          "links_desc": "Optional block of external links (help center, community, webinars). Most themes place it after courses. Sankofa places it near the top of the page.",
           "courses": "कोर्स",
-          "courses_desc": "लैंडिंग पेज पर प्रकाशित कोर्सों का क्रम निर्धारित करने के लिए ड्रैग करें।"
+          "courses_desc": "लैंडिंग पेज पर प्रकाशित कोर्सों का क्रम निर्धारित करने के लिए ड्रैग करें।",
+          "highlights": "Path",
+          "highlights_desc": "Optional steps for the Sankofa theme, such as a program timeline.",
+          "audiences": "Join",
+          "audiences_desc": "Shown on the Sankofa theme. The label is the header link. With a URL, the card uses the open heading, blurb, and button, and the link goes to that URL. With no URL, the header link scrolls to the card, and the card uses the closed heading and blurb with no button. Turn an entry off to hide it. Use /apply and /mentor when those pages exist."
         },
         "links": {
           "toggle": "लिंक अनुभाग दिखाएँ",
@@ -4146,7 +4219,7 @@
           "card_icon": "चिह्न",
           "add_card": "लिंक कार्ड जोड़ें",
           "remove_card": "कार्ड निकालें",
-          "max_reached": "3 कार्ड तक",
+          "max_reached": "4 कार्ड तक",
           "icons": {
             "help_circle": "सहायता एवं समर्थन",
             "life_buoy": "समर्थन",
@@ -4169,6 +4242,34 @@
           "popover_empty": "कोई प्रकाशित पाठ्यक्रम उपलब्ध नहीं है।",
           "search_no_results": "आपकी खोज से कोई पाठ्यक्रम मेल नहीं खाता।",
           "search_placeholder": "पाठ्यक्रम खोजें..."
+        },
+        "highlights": {
+          "toggle": "Show path section",
+          "heading": "Heading",
+          "heading_default": "Six quarters",
+          "heading_placeholder": "Six quarters. Eighteen modules.",
+          "description": "Description",
+          "description_placeholder": "Optional description",
+          "item_title": "Step title",
+          "item_description": "Step description",
+          "add": "Add step",
+          "remove": "Remove step",
+          "max_reached": "Up to 6 steps"
+        },
+        "audiences": {
+          "apply_legend": "Next cohort",
+          "mentor_legend": "Mentors",
+          "toggle": "Show this entry",
+          "label": "Label",
+          "href": "URL",
+          "href_hint": "Leave blank until the form or page is ready. A blank URL keeps the header link and shows the closed heading and blurb, with no button.",
+          "heading": "Open heading",
+          "blurb": "Open blurb",
+          "cta": "Open button",
+          "pending_heading": "Closed heading",
+          "pending_blurb": "Closed blurb",
+          "apply_label_default": "Apply",
+          "mentor_label_default": "Mentor"
         }
       },
       "content": {
@@ -4223,13 +4324,17 @@
           "quartz": {
             "title": "क्वार्ट्ज़",
             "description": "मोनोक्रोम हेयरलाइन ग्रिड, रूल की हुई कोर्स पंक्तियाँ, चिपकाने वाली नामांकन रेल"
+          },
+          "sankofa": {
+            "title": "Sankofa",
+            "description": "Warm paper, serif headlines, and a dark fellowship panel"
           }
         }
       },
       "gallery": {
         "heading": "लोकप्रिय विषय",
         "description": "मुख्य विशेषताओं के साथ बनाया गया जिसे आप आसानी से अनुकूलित कर सकते हैं - किसी कोडिंग की आवश्यकता नहीं है।",
-        "by_classroomio": "क्लासरूमआईओ द्वारा",
+        "by_classroomio": "Example",
         "add": "जोड़ें",
         "upgrade": "अपग्रेड करें",
         "apply_theme": "थीम लागू करें",
@@ -4418,6 +4523,27 @@
         "internal_enrollment_only": {
           "label": "केवल आंतरिक नामांकन",
           "description": "सक्षम होने पर, आपके संगठन के केवल मौजूदा सदस्य ही आपके पाठ्यक्रमों में नामांकन कर सकते हैं। बाकी सभी को आमंत्रित किया जाना चाहिए - वे पाठ्यक्रम पृष्ठ से अपना नामांकन नहीं करा सकते, भले ही पाठ्यक्रम नए छात्रों के लिए खुला हो।"
+        },
+        "members_only_catalog": {
+          "label": "Members-only catalog",
+          "description": "When enabled, only members of this organization see courses on the landing page and course list. Everyone else sees an empty catalog. Visitors who are not signed in can sign in. Signed-in users who are not members still cannot see the courses."
+        },
+        "hide_course_pricing": {
+          "label": "Hide course prices",
+          "description": "Hide prices, the pricing filter, and Free labels on the catalog and course cards. Prices stay hidden until you turn this off."
+        },
+        "show_course_type_filter": {
+          "label": "Show course type filter",
+          "description": "Show course types that have published courses, such as live class and self-paced, as catalog filters."
+        },
+        "catalog_filter_groups": {
+          "label": "Catalog filter groups",
+          "description": "Choose which tag groups appear as catalog filters. Every group is included until you pick a subset.",
+          "empty": "Tag groups will show up here after they are created."
+        },
+        "auto_enroll_members": {
+          "label": "Enroll members in every published course",
+          "description": "Students in this organization are added to every published course. They open the course instead of enrolling. This stays on while the members-only catalog is on, unless you turn it off."
         }
       },
       "login": {
@@ -4516,7 +4642,8 @@
       "toggles": {
         "courseCompletion": {
           "label": "पाठ्यक्रम पूर्णता और प्रमाणपत्र",
-          "description": "जब छात्र पाठ्यक्रम पूरा करें और प्रमाणपत्र प्राप्त करें तो ईमेल भेजें।"
+          "description": "जब छात्र पाठ्यक्रम पूरा करें और प्रमाणपत्र प्राप्त करें तो ईमेल भेजें।",
+          "description_learner": "Email you when you complete a course and earn a certificate."
         },
         "enrollmentWelcome": {
           "label": "नामांकन स्वागत ईमेल",
@@ -4524,27 +4651,32 @@
         },
         "session": {
           "label": "लाइव सत्र अनुस्मारक और अपडेट",
-          "description": "लाइव सत्रों से पहले और सत्र विवरण बदलने पर छात्रों को ईमेल भेजें।"
+          "description": "लाइव सत्रों से पहले और सत्र विवरण बदलने पर छात्रों को ईमेल भेजें।",
+          "description_learner": "Email you before live sessions and when session details change."
         },
         "cohortReminder": {
           "label": "समूह लक्ष्य अनुस्मारक",
-          "description": "आगामी या अतिदेय समूह सीखने के लक्ष्यों के बारे में छात्रों को ईमेल भेजें।"
+          "description": "आगामी या अतिदेय समूह सीखने के लक्ष्यों के बारे में छात्रों को ईमेल भेजें।",
+          "description_learner": "Email you about upcoming or overdue cohort goals."
         },
         "quizAssigned": {
           "label": "अभ्यास असाइन किया गया",
-          "description": "जब अभ्यास असाइन या याद दिलाया जाए तो छात्रों को ईमेल भेजें।"
+          "description": "जब अभ्यास असाइन या याद दिलाया जाए तो छात्रों को ईमेल भेजें।",
+          "description_learner": "Email you when an exercise is assigned."
         },
         "newsfeed": {
           "label": "पाठ्यक्रम घोषणाएँ और टिप्पणियाँ",
-          "description": "न्यूज़फ़ीड पर नई पोस्ट और टिप्पणियों के बारे में पाठ्यक्रम सदस्यों को ईमेल भेजें।"
+          "description": "न्यूज़फ़ीड पर नई पोस्ट और टिप्पणियों के बारे में पाठ्यक्रम सदस्यों को ईमेल भेजें।",
+          "description_learner": "Email you about new posts and comments."
         },
         "gradingResult": {
-          "label": "ग्रेडिंग परिणाम",
-          "description": "जब उनका सबमिशन ग्रेड या अपडेट हो तो छात्रों को ईमेल भेजें।"
+          "label": "Review results",
+          "description": "Email students when their submission is reviewed or updated.",
+          "description_learner": "Email you when a submission is reviewed or updated."
         },
         "newSubmission": {
-          "label": "ग्रेडिंग के लिए नए सबमिशन",
-          "description": "जब छात्र ग्रेडिंग की आवश्यकता वाला कार्य जमा करे तो ट्यूटर्स को ईमेल भेजें।"
+          "label": "New submissions to review",
+          "description": "Email tutors when a student submits work that needs review."
         },
         "newStudent": {
           "label": "नया छात्र शामिल होता है",
@@ -4578,7 +4710,7 @@
           "description": "आपके पाठ्यक्रमों में नामांकन, सबमिशन, पाठ, घोषणाएँ और पूर्णता।"
         }
       },
-      "personal_page_subtitle": "चुनें कि आप ClassroomIO से कौन सी ईमेल सूचनाएँ प्राप्त करते हैं।"
+      "personal_page_subtitle": "Choose which emails you receive."
     },
     "account": {
       "language": "भाषा",
@@ -4625,7 +4757,7 @@
         "quizAssigned": "प्रश्नोत्तरी सौंपी गई",
         "sessionReminder": "लाइव सत्र अनुस्मारक",
         "sessionUpdated": "लाइव सत्र अपडेट किया गया",
-        "submissionGraded": "सबमिशन को श्रेणीबद्ध किया गया",
+        "submissionGraded": "Submission reviewed",
         "newsfeedPost": "कोर्स न्यूज़फ़ीड पोस्ट"
       },
       "descriptions": {
@@ -4967,7 +5099,7 @@
     "confirm_link_suffix": "अपने ईमेल की पुष्टि करने के लिए"
   },
   "public_courses": {
-    "page_title": "पाठ्यक्रम - क्लासरूमआईओ",
+    "page_title": "पाठ्यक्रम",
     "heading": "पाठ्यक्रम",
     "subtitle": "सभी प्रकाशित पाठ्यक्रम ब्राउज़ करें",
     "clear_filters": "फ़िल्टर साफ़ करें",
@@ -4981,7 +5113,7 @@
     },
     "filters": {
       "title": "टैग द्वारा फ़िल्टर करें",
-      "help": "पाठ्यक्रमों को फ़िल्टर करने के लिए एक या अधिक टैग चुनें",
+      "help": "Filter by the options shown, or search by name",
       "empty": "अभी तक कोई टैग उपलब्ध नहीं है",
       "tags_title": "टैग",
       "types_title": "प्रकार",
@@ -4992,10 +5124,16 @@
       "pricing_paid": "भुगतान किया गया",
       "selected": "चयनित:",
       "save_changes": "परिवर्तन सहेजें"
-    }
+    },
+    "catalog_locked": {
+      "title": "This catalog is for members",
+      "description": "Only members of this academy can browse courses here. Sign in with a member account, or ask an administrator for access.",
+      "sign_in": "Sign in"
+    },
+    "member_sign_in": "Sign in"
   },
   "tags_admin": {
-    "page_title": "टैग - क्लासरूमआईओ",
+    "page_title": "टैग",
     "heading": "टैग",
     "create": "बनाएँ",
     "tag_modal": {
@@ -5040,16 +5178,22 @@
       "edit_tag": "टैग संपादित करें",
       "save": "सहेजें",
       "cancel": "रद्द करें",
-      "actions_menu": "क्रियाएँ टैग करें"
+      "actions_menu": "क्रियाएँ टैग करें",
+      "delete_tag": "Delete tag",
+      "actions_for": "Actions for {name}"
     },
     "common": {
       "not_available": "एन/ए"
     },
-    "page_subtitle": "फ़िल्टर और सूचियों को आसानी से स्कैन करने योग्य रखने के लिए लेबल से पाठ्यक्रम व्यवस्थित करें।"
+    "page_subtitle": "फ़िल्टर और सूचियों को आसानी से स्कैन करने योग्य रखने के लिए लेबल से पाठ्यक्रम व्यवस्थित करें।",
+    "delete": {
+      "title": "Delete tag",
+      "description": "Delete {name}? It will be removed from courses and catalog filters."
+    }
   },
   "invite": {
     "organization": {
-      "page_title": "ClassroomIO पर {orgName} से जुड़ें",
+      "page_title": "{orgName} से जुड़ें",
       "invitation_student": "आपको {orgName} में छात्र के रूप में आमंत्रित किया गया है।",
       "invitation_teacher": "आपको {orgName} में शिक्षक के रूप में आमंत्रित किया गया है।",
       "invitation_admin": "आपको {orgName} में व्यवस्थापक के रूप में आमंत्रित किया गया है।",
@@ -5077,7 +5221,7 @@
       "loading": "आमंत्रण लोड हो रहा है..."
     },
     "link": {
-      "page_title": "ClassroomIO पर {orgName} से जुड़ें",
+      "page_title": "{orgName} से जुड़ें",
       "invitation_student": "आपको एक छात्र के रूप में {orgName} में शामिल होने के लिए आमंत्रित किया गया है।",
       "invitation_teacher": "आपको एक शिक्षक के रूप में {orgName} में शामिल होने के लिए आमंत्रित किया गया है।",
       "invitation_admin": "आपको एक व्यवस्थापक के रूप में {orgName} से जुड़ने के लिए आमंत्रित किया गया है।",
@@ -5261,7 +5405,7 @@
         "course_completed": "कोई विद्यार्थी कोर्स पूरा करता है",
         "course_certificate_issued": "प्रमाणपत्र अर्जित किया जाता है",
         "course_submission_created": "अभ्यास सबमिशन बनाया जाता है",
-        "course_submission_status_changed": "सबमिशन की स्थिति बदलती है, जैसे ग्रेड किए जाने पर",
+        "course_submission_status_changed": "A submission status changes, such as when it is reviewed",
         "lesson_completion_updated": "पाठ को पूर्ण चिह्नित किया जाता है या रीसेट किया जाता है",
         "exercise_completion_updated": "अभ्यास पूरा किया जाता है या रीसेट किया जाता है",
         "compliance_record_status_changed": "किसी विद्यार्थी की अनुपालन स्थिति बदलती है",
@@ -5804,8 +5948,8 @@
     }
   },
   "compliance": {
-    "title": "अनुपालन",
-    "subtitle": "अपने संगठन में प्रत्येक अनुपालन पाठ्यक्रम में प्रमाणन स्थिति को ट्रैक करें।",
+    "title": "Fellowship requirements",
+    "subtitle": "Track each fellow's required courses.",
     "learners": {
       "heading": "छात्र",
       "subtitle": "{count, number} मिलान",
@@ -5819,7 +5963,7 @@
     "courses": {
       "heading": "पाठ्यक्रम",
       "description": "छात्र स्थिति गणना के साथ अनुपालन पाठ्यक्रम",
-      "empty": "अभी तक कोई अनुपालन पाठ्यक्रम नहीं",
+      "empty": "No fellowship requirements yet",
       "course": "पाठ्यक्रम",
       "learners": "छात्र",
       "completion": "समापन"
@@ -5851,7 +5995,8 @@
     },
     "summary": {
       "heading": "छात्र स्थिति",
-      "description": "सभी अनुपालन पाठ्यक्रमों में छात्रों की गिनती होती है।"
+      "description": "सभी अनुपालन पाठ्यक्रमों में छात्रों की गिनती होती है।",
+      "none": "No fellowship requirement records yet."
     }
   },
   "public_course": {
@@ -5861,7 +6006,7 @@
       "practice_again": "पुनः अभ्यास करें",
       "attempt_option": "प्रयास {attemptNumber} - {correct}/{total}",
       "attempts_select_aria": "आपके प्रयास",
-      "privacy_hint": "आपके ब्राउज़र में तुरंत ग्रेड किया गया - कुछ भी सबमिट नहीं किया गया है।",
+      "privacy_hint": "Reviewed instantly in your browser — nothing is submitted.",
       "summary_template": "आपको [[सही]] / [[कुल]] सही मिला।"
     },
     "powered_by": {
@@ -6300,7 +6445,7 @@
       "disabled": "आमंत्रण लिंक निष्क्रिय है"
     },
     "join": {
-      "page_title": "क्लासरूमआईओ पर {resourceName} से जुड़ें",
+      "page_title": "{resourceName} से जुड़ें",
       "invitation": "आपको {orgName} पर {resourceName} से जुड़ने के लिए आमंत्रित किया गया है।",
       "course_button": "कोर्स से जुड़ें",
       "cohort_button": "कोहोर्ट से जुड़ें",
@@ -6434,7 +6579,7 @@
       "certificate": "प्रमाणपत्र सक्षम",
       "deadline": "समयसीमा {date}",
       "sequential": "पाठ क्रम में अनलॉक होते हैं",
-      "grading": "एक ट्यूटर प्रस्तुतियाँ ग्रेड करता है",
+      "grading": "A tutor reviews submissions",
       "comments_off": "पाठ टिप्पणियाँ बंद हैं",
       "lesson_download": "शिक्षार्थी पाठ डाउनलोड कर सकते हैं",
       "self_enrollment": "शिक्षार्थी स्वयं शामिल हो सकते हैं",
@@ -6590,8 +6735,8 @@
   },
   "oauth": {
     "consent": {
-      "page_title": "ClassroomIO से कोई ऐप कनेक्ट करें",
-      "title": "{client} को ClassroomIO से कनेक्ट करें",
+      "page_title": "{brand} से कोई ऐप कनेक्ट करें",
+      "title": "{client} को {brand} से कनेक्ट करें",
       "subtitle": "वह वर्कस्पेस चुनें जिसे {client} एक्सेस कर सकता है।",
       "workspace_label": "वर्कस्पेस",
       "no_workspaces_title": "कोई वर्कस्पेस उपलब्ध नहीं",
@@ -6689,5 +6834,138 @@
     },
     "close": "बंद करें",
     "dismiss": "समझ गया"
+  },
+  "pace": {
+    "page_title": "Fellow pace",
+    "heading": "Fellow pace",
+    "subtitle": "Flags fellows with no activity for {days} days, or with work still outstanding after its due date.",
+    "forbidden": "Fellows cannot view this page.",
+    "empty": "No fellows match this cohort and course.",
+    "loading": "Loading…",
+    "ratio": "{completed}/{required}",
+    "last_activity_never": "No activity yet",
+    "last_activity_today": "Today",
+    "last_activity_days": "{days, plural, one {# day ago} other {# days ago}}",
+    "minor_yes": "Under 18",
+    "minor_no": "18 or over",
+    "filters": {
+      "all_cohorts": "All cohorts",
+      "all_courses": "All courses",
+      "quiet_days": "Quiet after (days)"
+    },
+    "columns": {
+      "fellow": "Fellow",
+      "mentors": "Mentors",
+      "last_activity": "Last activity",
+      "lessons": "Lessons",
+      "exercises": "Exercises",
+      "overdue": "Overdue",
+      "flags": "Pace",
+      "minor": "Under 18"
+    },
+    "flags": {
+      "on_pace": "On pace",
+      "gone_quiet": "Gone quiet",
+      "overdue": "Overdue"
+    },
+    "consent": {
+      "none": "None",
+      "pending": "Pending",
+      "granted": "Granted",
+      "revoked": "Revoked"
+    },
+    "mentors": {
+      "open": "Assign mentors",
+      "title": "Assign mentors",
+      "description": "Choose a tutor and the fellows they can see on this page.",
+      "pick": "Choose a mentor",
+      "search": "Search fellows",
+      "save": "Save assignments",
+      "empty": "No tutors are available to assign.",
+      "unassigned": "Unassigned"
+    },
+    "safeguarding": {
+      "open": "Safeguarding",
+      "title": "Safeguarding for {name}",
+      "description": "Guardian contact and consent are visible to organization admins only.",
+      "guardian_heading": "Guardian",
+      "is_minor": "Under 18",
+      "guardian_name": "Guardian name",
+      "guardian_email": "Guardian email",
+      "guardian_phone": "Guardian phone",
+      "consent_heading": "Consent",
+      "consent_status": "Consent status",
+      "consent_date": "Consent date",
+      "notes": "Notes",
+      "audit_heading": "Change history",
+      "audit_empty": "No changes have been recorded.",
+      "audit_unknown": "Unknown editor",
+      "audit_unchanged": "Record saved",
+      "field": {
+        "isMinor": "Under 18",
+        "guardianName": "Guardian name",
+        "guardianEmail": "Guardian email",
+        "guardianPhone": "Guardian phone",
+        "consentStatus": "Consent status",
+        "consentAt": "Consent date",
+        "notes": "Notes"
+      }
+    }
+  },
+  "messaging": {
+    "page_title": "Messages",
+    "heading": "Messages",
+    "subtitle": "Cohort announcements, discussion, and direct messages.",
+    "notice": {
+      "body": "Organization administrators can read messages in this organization, including direct messages.",
+      "accept": "I understand"
+    },
+    "channels": "Your conversations",
+    "all_channels": "All conversations",
+    "empty": "No conversations yet.",
+    "select": "Choose a conversation.",
+    "online": "Online",
+    "offline": "Offline",
+    "supervised": "Supervised",
+    "compose": "Write a message",
+    "send": "Send",
+    "flag": "Flag",
+    "mute": "Mute",
+    "export": "Export",
+    "export_csv": "CSV",
+    "directory": "Direct message",
+    "open": "Open",
+    "keywords": "Keyword list",
+    "keyword_phrase": "Phrase",
+    "keyword_add": "Add keyword",
+    "keyword_flag": "Flag",
+    "keyword_block": "Block",
+    "keyword_remove": "Remove",
+    "cohorts": "Fellow direct messages",
+    "fellow_dm": "Allow fellows in this cohort to message each other",
+    "activity": "Recent activity",
+    "activity_empty": "No messaging activity yet.",
+    "disabled": "Messaging is turned off.",
+    "unread_badge": "{count} unread",
+    "safeguarding": {
+      "heading": "Safeguarding staff",
+      "description": "When a direct message includes someone under 18 and an adult, these administrators are added. Leave this off to add every administrator.",
+      "limit": "Choose who is added",
+      "save": "Save staff",
+      "empty": "No administrators can be added, so these conversations stay closed."
+    }
+  },
+  "app_init": {
+    "account_rate_limited": "बहुत अधिक अनुरोध। आप अब भी साइन इन हैं, और हम फिर कोशिश करेंगे।",
+    "account_unavailable": "हम आपका खाता लोड नहीं कर सके। आप अब भी साइन इन हैं, और हम फिर कोशिश करेंगे।"
+  },
+  "org_landing": {
+    "fellow_log_in": "Fellow log in",
+    "menu": "Menu",
+    "audiences_heading": "Get involved",
+    "future_fellows": "Future fellows",
+    "mentors": "Mentors",
+    "apply_pending": "Applications aren't open yet.",
+    "mentor_pending": "We're not matching mentors yet."
   }
 }

@@ -42,10 +42,11 @@ import {
 } from '@cio/core/services/webhook/emit';
 import { getCourseTeachers } from '@cio/db/queries/course/people';
 import { getProfileById } from '@cio/db/queries/auth';
-import { buildEmailFromName, buildEmailBranding, type EmailBranding } from '@cio/email';
+import { buildEmailFromName, buildOrgEmailFromName, buildEmailBranding, type EmailBranding } from '@cio/email';
 import { enqueueTransactionalEmail } from '@api/services/jobs';
 import { getProfileByEmail, markUserAndProfileEmailVerified } from '@cio/db/queries/auth';
 import { generateSlug } from '@cio/utils/functions';
+import { autoEnrollOrgStudentQuietly } from './member-auto-enroll';
 import { ensureComplianceEnrollmentRecordsForProfiles } from './compliance';
 import { assertStudentCapacityOrThrow, notifyStudentMilestone } from '../organization/student-limit';
 import type { StudentMilestoneNotification } from '../organization/student-limit';
@@ -429,7 +430,7 @@ async function sendStudentJoinEmails(input: {
         customMessage: input.welcomeEmailMessage ?? undefined,
         branding: input.branding
       },
-      from: buildEmailFromName(`${input.orgName} (via ClassroomIO.com)`),
+      from: buildOrgEmailFromName(input.orgName),
       idempotencyKey: `course-welcome:${input.courseId}:${input.studentId}`,
       ics,
       preference: { organizationId: input.organizationId, recipientProfileId: input.studentId }
@@ -459,7 +460,7 @@ async function sendStudentJoinEmails(input: {
         studentEmail: input.studentEmail,
         branding: input.branding
       },
-      from: buildEmailFromName('ClassroomIO'),
+      from: buildEmailFromName(),
       idempotencyKey: `teacher-student-joined:${input.courseId}:${input.studentId}`,
       preference: { organizationId: input.organizationId }
     });
@@ -518,7 +519,7 @@ async function createEmailInviteAndSend(input: {
         expiresAt: getExpiryLabel(createdInvite.expiresAt),
         branding: input.branding
       },
-      from: buildEmailFromName(`${input.orgName} (via ClassroomIO.com)`),
+      from: buildOrgEmailFromName(input.orgName),
       organizationId: input.organizationId,
       idempotencyKey: `course-invite-email:${createdInvite.id}`
     });
@@ -803,6 +804,7 @@ export async function enrollInCourse(
   await invalidateOrgStats(org.id);
 
   await ensureComplianceEnrollmentRecordsForProfiles([courseId], [user.id]);
+  await autoEnrollOrgStudentQuietly(org.id, user.id);
 
   await sendStudentJoinEmails({
     courseId,
@@ -1245,6 +1247,7 @@ export async function acceptStudentInvite(token: string, user: TAuthUser, contex
   }
 
   await ensureComplianceEnrollmentRecordsForProfiles([result.courseId], [user.id]);
+  await autoEnrollOrgStudentQuietly(result.organizationId, user.id);
 
   if (!result.alreadyJoined) {
     await sendStudentJoinEmails({

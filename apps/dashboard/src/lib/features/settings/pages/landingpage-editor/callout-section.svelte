@@ -102,6 +102,23 @@
         </Field.Field>
 
         <Field.Field>
+          <Field.Label>{$t('settings.landing_page.editor.callout.quote')}</Field.Label>
+          <Textarea
+            class="box-border [field-sizing:fixed] w-full max-w-full min-w-0 resize-y"
+            value={settings.callout.quote ?? ''}
+            oninput={(event) => setter(event.currentTarget.value, 'callout.quote')}
+          />
+        </Field.Field>
+
+        <Field.Field>
+          <Field.Label>{$t('settings.landing_page.editor.callout.quote_attribution')}</Field.Label>
+          <Input
+            value={settings.callout.quoteAttribution ?? ''}
+            oninput={(event) => setter(event.currentTarget.value, 'callout.quoteAttribution')}
+          />
+        </Field.Field>
+
+        <Field.Field>
           <Field.Label>{$t('settings.landing_page.editor.callout.action_label')}</Field.Label>
           <Input
             value={settings.callout.action.label}

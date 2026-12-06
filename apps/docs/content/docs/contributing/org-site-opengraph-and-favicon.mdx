@@ -166,7 +166,8 @@ Rendered from root `+layout.svelte` via `OrgSiteFavicon` when `data.isOrgSite` i
 | `name` | Yes | Yes (title) | Yes |
 | `theme` | Yes | No | Yes |
 | `avatarUrl` | Yes | No | Yes |
-| Landing tagline / hero subheading | Yes (paid tagline on image) | Yes (description) | Yes (paid only on image) |
+| Hero subheading | On paid plans, when the footer tagline is empty | Yes (description) | On paid plans, when the footer tagline is empty |
+| Footer tagline | Yes (paid tagline on image) | Only when the hero subheading is empty | Yes (paid only on image) |
 | Plan (free ↔ paid) | Yes (`showWatermark`, tagline) | No | Yes |
 | `siteName` | N/A (different object key) | N/A | New key `og/{newSiteName}.png` |
 

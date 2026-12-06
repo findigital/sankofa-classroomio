@@ -1,6 +1,7 @@
 <script lang="ts">
   import * as ButtonGroup from '@cio/ui/base/button-group';
   import { Button } from '@cio/ui/base/button';
+  import * as Dialog from '@cio/ui/base/dialog';
   import * as DropdownMenu from '@cio/ui/base/dropdown-menu';
   import * as Page from '@cio/ui/base/page';
   import * as Table from '@cio/ui/base/table';
@@ -15,6 +16,7 @@
   import { TagFormModal, TagGroupFormModal } from '$features/tag/components';
   import type { OrganizationTag, OrganizationTagGroup, OrganizationTagGroups } from '$features/tag/utils';
   import { t } from '$lib/utils/functions/translations';
+  import { brandedPageTitle } from '$lib/utils/functions/brand';
 
   interface Props {
     initialTagGroups: OrganizationTagGroups;
@@ -28,6 +30,7 @@
 
   let editingTag = $state<OrganizationTag | null>(null);
   let editingGroup = $state<OrganizationTagGroup | null>(null);
+  let tagToDelete = $state<OrganizationTag | null>(null);
 
   $effect(() => {
     tagApi.tagGroups = initialTagGroups;
@@ -57,13 +60,24 @@
     isTagGroupModalOpen = true;
   }
 
+  function openDeleteTagDialog(tag: OrganizationTag) {
+    tagToDelete = tag;
+  }
+
+  async function confirmDeleteTag() {
+    if (!tagToDelete) return;
+
+    const deleted = await tagApi.deleteTag(tagToDelete.id);
+    if (deleted) tagToDelete = null;
+  }
+
   function getTagCoursesHref(tagSlug: string) {
     return `/org/${orgSlug}/courses?tags=${encodeURIComponent(tagSlug)}`;
   }
 </script>
 
 <svelte:head>
-  <title>{$t('tags_admin.page_title')}</title>
+  <title>{brandedPageTitle($t('tags_admin.page_title'))}</title>
 </svelte:head>
 
 <Page.Root class="w-full">
@@ -132,12 +146,14 @@
                         {/if}
                       </div>
                       <DropdownMenu.Root>
-                        <DropdownMenu.Trigger class="flex shrink-0 items-center justify-center">
+                        <DropdownMenu.Trigger
+                          class="flex shrink-0 items-center justify-center"
+                          aria-label={$t('tags_admin.actions.actions_for', { name: group.name })}
+                        >
                           <IconButton
                             variant="outline"
                             size="icon-sm"
                             class="pointer-events-none opacity-0 transition-opacity group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
-                            aria-label={$t('tags_admin.actions.actions_menu')}
                           >
                             <EllipsisVerticalIcon size={16} />
                           </IconButton>
@@ -162,14 +178,7 @@
                   {#each group.tags as tag (tag.id)}
                     <Table.Row class="group">
                       <Table.Cell>
-                        <div class="flex items-center gap-2">
-                          <span
-                            class="inline-block h-3 w-3 rounded-full border"
-                            style={`background-color: ${tag.color}`}
-                            aria-hidden="true"
-                          ></span>
-                          <span class="font-medium">{tag.name}</span>
-                        </div>
+                        <span class="font-medium">{tag.name}</span>
                       </Table.Cell>
                       <Table.Cell>
                         <Button variant="link" class="h-auto p-0" href={getTagCoursesHref(tag.slug)}>
@@ -184,12 +193,14 @@
                       <Table.Cell>{group.name}</Table.Cell>
                       <Table.Cell class="text-right">
                         <DropdownMenu.Root>
-                          <DropdownMenu.Trigger class="inline-flex items-center justify-center">
+                          <DropdownMenu.Trigger
+                            class="inline-flex items-center justify-center"
+                            aria-label={$t('tags_admin.actions.actions_for', { name: tag.name })}
+                          >
                             <IconButton
                               variant="outline"
                               size="icon-sm"
                               class="pointer-events-none opacity-0 transition-opacity group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
-                              aria-label={$t('tags_admin.actions.actions_menu')}
                             >
                               <EllipsisVerticalIcon size={16} />
                             </IconButton>
@@ -197,6 +208,9 @@
                           <DropdownMenu.Content align="end">
                             <DropdownMenu.Item onclick={() => openEditTagModal(tag)}>
                               {$t('tags_admin.actions.edit_tag')}
+                            </DropdownMenu.Item>
+                            <DropdownMenu.Item variant="destructive" onclick={() => openDeleteTagDialog(tag)}>
+                              {$t('tags_admin.actions.delete_tag')}
                             </DropdownMenu.Item>
                           </DropdownMenu.Content>
                         </DropdownMenu.Root>
@@ -212,6 +226,30 @@
     {/snippet}
   </Page.Body>
 </Page.Root>
+
+<Dialog.Root
+  open={tagToDelete !== null}
+  onOpenChange={(isOpen) => {
+    if (!isOpen) tagToDelete = null;
+  }}
+>
+  <Dialog.Content>
+    <Dialog.Header>
+      <Dialog.Title>{$t('tags_admin.delete.title')}</Dialog.Title>
+      <Dialog.Description>
+        {$t('tags_admin.delete.description', { name: tagToDelete?.name ?? '' })}
+      </Dialog.Description>
+    </Dialog.Header>
+    <Dialog.Footer>
+      <Button variant="outline" size="sm" onclick={() => (tagToDelete = null)}>
+        {$t('tags_admin.actions.cancel')}
+      </Button>
+      <Button variant="destructive" size="sm" onclick={confirmDeleteTag} loading={tagApi.isLoading}>
+        {$t('tags_admin.actions.delete_tag')}
+      </Button>
+    </Dialog.Footer>
+  </Dialog.Content>
+</Dialog.Root>
 
 <TagFormModal bind:open={isTagModalOpen} mode={editingTag ? 'edit' : 'create'} tag={editingTag} />
 <TagGroupFormModal bind:open={isTagGroupModalOpen} mode={editingGroup ? 'edit' : 'create'} group={editingGroup} />

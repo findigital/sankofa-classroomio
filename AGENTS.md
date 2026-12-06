@@ -657,7 +657,7 @@ All user-controlled URLs in org landing pages (nav links, hero CTAs, footer link
 - `containsDisallowedHrefs(value)` — recursive tree walker for Zod refinements on freeform JSON blobs.
 
 **Three consumers, one rule:**
-- **Render-time:** `packages/ui/src/custom/org-landing-page/safe-href.ts` re-exports `isAllowedHref` as `safeHref(value, fallback)` — wrap every user-controlled href. Wired into all 11 themes via shared components (`LandingButton`, `SecondaryActionButton`) and direct `<a>` bindings.
+- **Render-time:** `packages/ui/src/custom/org-landing-page/safe-href.ts` re-exports `isAllowedHref` as `safeHref(value, fallback)` — wrap every user-controlled href. Wired into every landing theme via shared components (`LandingButton`, `SecondaryActionButton`) and direct `<a>` bindings.
 - **Dashboard normalization:** `normalizeHref()` in `apps/dashboard/src/lib/features/org/utils/landing-page.ts` imports `isAllowedHref` to strip bad schemes when loading/saving config.
 - **API boundary:** Zod refinement on `ZUpdateOrganization.landingpage` imports `containsDisallowedHrefs` to reject bad schemes at write time.
 

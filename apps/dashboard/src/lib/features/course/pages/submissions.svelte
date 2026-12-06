@@ -19,6 +19,8 @@
     type SubmissionFilterOption
   } from '$features/course/utils/submission-board-filters';
   import { t } from '$lib/utils/functions/translations';
+  import { profileDisplayName } from '$lib/utils/functions/profile-display-name';
+  import { formatSubmittedDate } from '$features/course/utils/submissions-utils';
 
   import { Chip } from '@cio/ui/custom/chip';
   import { UserAvatar } from '@cio/ui/custom/user-avatar';
@@ -126,11 +128,19 @@
   }
 
   function studentDisplayName(student: SubmissionItem['student']): string {
-    if (!student) return '';
+    return profileDisplayName(student);
+  }
 
-    const fullname = typeof student.fullname === 'string' ? student.fullname.trim() : '';
-    const username = typeof student.username === 'string' ? student.username.trim() : '';
-    return fullname || username;
+  function columnTitle(id: number, apiTitle: string): string {
+    if (id === STATUS.IN_PROGRESS) return $t('course.navItem.submissions.submission_status.in_progress');
+
+    return apiTitle;
+  }
+
+  function submittedLabel(item: SubmissionItem): string {
+    if (!browser) return '';
+
+    return formatSubmittedDate(item.createdAt || item.submittedAt);
   }
 
   function matchesBoardItem(item: SubmissionItem): boolean {
@@ -255,6 +265,14 @@
     });
   });
 
+  function boardColumnTitle(statusId: number) {
+    if (statusId === STATUS.SUBMITTED) return $t('course.navItem.submissions.submission_status.submitted');
+    if (statusId === STATUS.IN_PROGRESS) return $t('course.navItem.submissions.submission_status.in_progress');
+    if (statusId === STATUS.GRADED) return $t('course.navItem.submissions.submission_status.graded');
+
+    return '';
+  }
+
   function handleModalClose() {
     isGradeWithAI = false;
     const url = new URL(page.url);
@@ -311,7 +329,7 @@
       return;
     }
 
-    // Backend auto-sets status to Graded; move card to Graded column and sync submissionIdData
+    // Backend auto-sets status to reviewed; move card to the Reviewed column and sync submissionIdData
     const gradedStatusId = STATUS.GRADED;
     const prevSection = sections.find((s) => s.items.some((item) => item.id === subId));
     const prevStatusId = prevSection?.id ?? gradedStatusId;
@@ -373,14 +391,14 @@
 />
 
 <div class="flex items-center overflow-x-scroll">
-  {#each visibleSections as { id, title, items }, idx (id)}
+  {#each visibleSections as { id, items }, idx (id)}
     <div
       class="section ui:bg-muted ui:border-border mr-3 h-80 overflow-hidden rounded-md border p-3"
       animate:flip={{ duration: flipDurationMs }}
     >
       <div class="mb-2 flex items-center">
         <Chip value={items.length} />
-        <p class="ml-2 dark:text-white">{title}</p>
+        <p class="ml-2 dark:text-white">{boardColumnTitle(id)}</p>
       </div>
       <div
         class="content mb-3 overflow-y-auto pr-2"
@@ -422,7 +440,7 @@
               </p>
             {/if}
             <p class="text-xs text-gray-500 dark:text-white">
-              {item.submittedAt}
+              {submittedLabel(item)}
             </p>
           </div>
         {/each}

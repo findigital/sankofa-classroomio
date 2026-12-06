@@ -1,7 +1,6 @@
 import { AppError, ErrorCodes } from '@cio/utils/errors';
 import { sanitizeHtml, sanitizeOptionalHtml, sanitizeUnknownStrings } from '../../utils/sanitize-html';
 import {
-  createCourseNewsfeed,
   createCourse as createCourseQuery,
   deleteCourse as deleteCourseQuery,
   getCourseById,
@@ -345,17 +344,6 @@ export async function createCourse(
       if (!newMember) {
         throw new AppError('Failed to add group member', ErrorCodes.INTERNAL_ERROR, 500);
       }
-
-      await createCourseNewsfeed(
-        {
-          content: sanitizeHtml(`<h2>Welcome to this course 🎉&nbsp;</h2>
-<p>Thank you for joining this course and I hope you get the best out of it.</p>`),
-          courseId: newCourse.id,
-          isPinned: true,
-          authorId: newMember.id
-        },
-        tx
-      );
 
       return {
         course: newCourse,

@@ -19,7 +19,7 @@ import type {
   TSubmissionGradesUpdate,
   TSubmissionUpdate
 } from '@cio/utils/validation/submission';
-import { buildEmailBranding, buildEmailFromName } from '@cio/email';
+import { buildEmailBranding, buildOrgEmailFromName } from '@cio/email';
 import { enqueueTransactionalEmail } from '@api/services/jobs';
 import {
   createSubmission,
@@ -454,10 +454,7 @@ export async function listSubmissionsForGrading(courseId: string) {
         ? new Date(submission.createdAt!).getTime() <= new Date(submission.exercise.dueBy).getTime()
         : true;
 
-      const submittedAt = new Intl.DateTimeFormat('en-US', {
-        dateStyle: 'full',
-        timeStyle: 'medium'
-      }).format(new Date(submission.createdAt!));
+      const submittedAt = submission.createdAt ?? '';
 
       const questionKeyById: { [id: number]: string } = {};
       const questionTypeById: { [id: number]: number } = {};
@@ -526,6 +523,7 @@ export async function listSubmissionsForGrading(courseId: string) {
         overallStatus,
         feedback: submission.feedback,
         isEarly,
+        createdAt: submission.createdAt ?? null,
         title: submission.exercise.title,
         student: submission.groupmember?.profile || null,
         questions: (submission.exercise.questions || []).map((q: any) => ({
@@ -1251,7 +1249,7 @@ async function sendSubmissionUpdateEmail(submissionId: string, newStatusId: numb
           theme: orgResult?.orgTheme
         })
       },
-      from: buildEmailFromName(`${orgName} (via ClassroomIO.com)`),
+      from: buildOrgEmailFromName(orgName),
       idempotencyKey: `submission-update:${submissionId}:${newStatusId}`,
       preference: {
         organizationId: orgResult?.orgId,
@@ -1326,7 +1324,7 @@ async function sendExerciseSubmissionUpdateEmail(courseId: string, exerciseId: s
           theme: orgResult?.orgTheme
         })
       },
-      from: buildEmailFromName(`${orgName} (via ClassroomIO.com)`),
+      from: buildOrgEmailFromName(orgName),
       idempotencyKey: `exercise-submitted:${courseId}:${exerciseId}:${submittedBy}`,
       preference: { organizationId: orgResult?.orgId }
     });

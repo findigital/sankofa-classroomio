@@ -99,7 +99,7 @@
   }
 
   function addCard() {
-    if (!settings.links || settings.links.cards.length >= 3) {
+    if (!settings.links || settings.links.cards.length >= 4) {
       return;
     }
 
@@ -252,10 +252,10 @@
           </div>
         {/each}
 
-        <Button type="button" variant="outline" onclick={addCard} disabled={settings.links.cards.length >= 3}>
+        <Button type="button" variant="outline" onclick={addCard} disabled={settings.links.cards.length >= 4}>
           {$t('settings.landing_page.editor.links.add_card')}
         </Button>
-        {#if settings.links.cards.length >= 3}
+        {#if settings.links.cards.length >= 4}
           <p class="ui:text-muted-foreground text-xs">{$t('settings.landing_page.editor.links.max_reached')}</p>
         {/if}
       {/if}

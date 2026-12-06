@@ -1,4 +1,8 @@
 {
+  "app_init": {
+    "account_rate_limited": "Too many requests. You are still signed in, and we will try again.",
+    "account_unavailable": "We could not load your account. You are still signed in, and we will try again."
+  },
   "landing": {
     "learner_menu": {
       "trigger_label": "Account menu, signed in as {email}",
@@ -247,7 +251,7 @@
       "practice_again": "Practice again",
       "attempt_option": "Attempt {attemptNumber} - {correct}/{total}",
       "attempts_select_aria": "Your attempts",
-      "privacy_hint": "Graded instantly in your browser — nothing is submitted.",
+      "privacy_hint": "Reviewed instantly in your browser — nothing is submitted.",
       "summary_template": "You got [[correct]] / [[total]] correct."
     },
     "copy_page": {
@@ -450,6 +454,7 @@
     "cancel": "Cancel",
     "refresh": "Refresh",
     "scroll_to_top": "Scroll to top",
+    "source_offer": "View source code",
     "delete": "Delete",
     "restricted_page": {
       "title": "Restricted page",
@@ -465,11 +470,12 @@
     "back": "Back"
   },
   "compliance": {
-    "title": "Compliance",
-    "subtitle": "Track certification status across every compliance course in your organization.",
+    "title": "Fellowship requirements",
+    "subtitle": "Track each fellow's required courses.",
     "summary": {
       "heading": "Student status",
-      "description": "Counts across students in all compliance courses."
+      "description": "Counts across students in all compliance courses.",
+      "none": "No fellowship requirement records yet."
     },
     "tabs": {
       "courses": "By course",
@@ -499,7 +505,7 @@
     "courses": {
       "heading": "Courses",
       "description": "Compliance courses with student status counts",
-      "empty": "No compliance courses yet",
+      "empty": "No fellowship requirements yet",
       "course": "Course",
       "learners": "Students",
       "completion": "Completion"
@@ -694,7 +700,7 @@
         "quizAssigned": "Quiz assigned",
         "sessionReminder": "Live session reminder",
         "sessionUpdated": "Live session updated",
-        "submissionGraded": "Submission graded",
+        "submissionGraded": "Submission reviewed",
         "newsfeedPost": "Course newsfeed post"
       }
     },
@@ -729,7 +735,7 @@
       "heading": "Notifications",
       "page_title": "Notifications",
       "page_subtitle": "Choose which email notifications you receive and, as an admin, which emails your organization sends.",
-      "personal_page_subtitle": "Choose which email notifications you receive from ClassroomIO.",
+      "personal_page_subtitle": "Choose which emails you receive.",
       "personal": {
         "heading": "Your email preferences",
         "description": "These apply to emails sent to you in this organization. Your organization may still disable certain emails for everyone.",
@@ -763,28 +769,33 @@
           "description": "Email tutors when a student enrolls in a course."
         },
         "newSubmission": {
-          "label": "New submissions to grade",
-          "description": "Email tutors when a student submits work that needs grading."
+          "label": "New submissions to review",
+          "description": "Email tutors when a student submits work that needs review."
         },
         "gradingResult": {
-          "label": "Grading results",
-          "description": "Email students when their submission is graded or updated."
+          "label": "Review results",
+          "description": "Email students when their submission is reviewed or updated.",
+          "description_learner": "Email you when a submission is reviewed or updated."
         },
         "newsfeed": {
           "label": "Course announcements and comments",
-          "description": "Email course members about new posts and comments on the newsfeed."
+          "description": "Email course members about new posts and comments on the newsfeed.",
+          "description_learner": "Email you about new posts and comments."
         },
         "quizAssigned": {
           "label": "Exercise assigned",
-          "description": "Email students when an exercise is assigned or nudged."
+          "description": "Email students when an exercise is assigned or nudged.",
+          "description_learner": "Email you when an exercise is assigned."
         },
         "cohortReminder": {
           "label": "Cohort goal reminders",
-          "description": "Email students about upcoming or overdue cohort learning goals."
+          "description": "Email students about upcoming or overdue cohort learning goals.",
+          "description_learner": "Email you about upcoming or overdue cohort goals."
         },
         "session": {
           "label": "Live session reminders and updates",
-          "description": "Email students before live sessions and when session details change."
+          "description": "Email students before live sessions and when session details change.",
+          "description_learner": "Email you before live sessions and when session details change."
         },
         "enrollmentWelcome": {
           "label": "Enrollment welcome emails",
@@ -792,7 +803,8 @@
         },
         "courseCompletion": {
           "label": "Course completion and certificates",
-          "description": "Email students when they complete a course and earn a certificate."
+          "description": "Email students when they complete a course and earn a certificate.",
+          "description_learner": "Email you when you complete a course and earn a certificate."
         }
       }
     },
@@ -910,6 +922,27 @@
         "internal_enrollment_only": {
           "label": "Internal Enrollment Only",
           "description": "When enabled, only existing members of your organization can enroll in your courses. Everyone else must be invited — they cannot enroll themselves from a course page, even when the course is open to new students."
+        },
+        "members_only_catalog": {
+          "label": "Members-only catalog",
+          "description": "When enabled, only members of this organization see courses on the landing page and course list. Everyone else sees an empty catalog. Visitors who are not signed in can sign in. Signed-in users who are not members still cannot see the courses."
+        },
+        "auto_enroll_members": {
+          "label": "Enroll members in every published course",
+          "description": "Students in this organization are added to every published course. They open the course instead of enrolling. This stays on while the members-only catalog is on, unless you turn it off."
+        },
+        "hide_course_pricing": {
+          "label": "Hide course prices",
+          "description": "Hide prices, the pricing filter, and Free labels on the catalog and course cards. Prices stay hidden until you turn this off."
+        },
+        "show_course_type_filter": {
+          "label": "Show course type filter",
+          "description": "Show course types that have published courses, such as live class and self-paced, as catalog filters."
+        },
+        "catalog_filter_groups": {
+          "label": "Catalog filter groups",
+          "description": "Choose which tag groups appear as catalog filters. Every group is included until you pick a subset.",
+          "empty": "Tag groups will show up here after they are created."
         }
       },
       "sso": {
@@ -1015,6 +1048,10 @@
             "title": "Editorial",
             "description": "Warm cream palette, painterly hero, refined magazine feel"
           },
+          "sankofa": {
+            "title": "Sankofa",
+            "description": "Warm paper, serif headlines, and a dark fellowship panel"
+          },
           "vibrant": {
             "title": "Vibrant",
             "description": "Bold primary panels, sunset gradient hero, energetic poster look"
@@ -1044,7 +1081,7 @@
       "gallery": {
         "heading": "Popular themes",
         "description": "Made with core features you can easily customize — no coding needed.",
-        "by_classroomio": "by ClassroomIO",
+        "by_classroomio": "Example",
         "add": "Add",
         "upgrade": "Upgrade",
         "apply_theme": "Apply Theme",
@@ -1066,11 +1103,15 @@
           "navigation": "Navigation",
           "navigation_desc": "Links shown in the landing page header.",
           "callout": "Callout",
-          "callout_desc": "Optional promotional banner shown after courses.",
+          "callout_desc": "Optional promotional banner. Most themes place it after courses. Sankofa places it before the catalog.",
           "embed": "Embed",
-          "embed_desc": "Optional iframe section shown after courses.",
+          "embed_desc": "Optional iframe section. Most themes place it after courses. Sankofa places it before the catalog.",
           "links": "Links",
-          "links_desc": "Optional block of external links (help center, community, webinars) shown after courses.",
+          "links_desc": "Optional block of external links (help center, community, webinars). Most themes place it after courses. Sankofa places it near the top of the page.",
+          "highlights": "Path",
+          "highlights_desc": "Optional steps for the Sankofa theme, such as a program timeline.",
+          "audiences": "Join",
+          "audiences_desc": "Shown on the Sankofa theme. The label is the header link. With a URL, the card uses the open heading, blurb, and button, and the link goes to that URL. With no URL, the header link scrolls to the card, and the card uses the closed heading and blurb with no button. Turn an entry off to hide it. Use /apply and /mentor when those pages exist.",
           "footer": "Footer",
           "footer_desc": "Brand line, socials, multi-column links, and bottom legal row.",
           "courses": "Courses",
@@ -1115,6 +1156,8 @@
           "heading_placeholder": "Enter a heading",
           "description": "Description",
           "description_placeholder": "Add a short description or leave empty",
+          "quote": "Pull quote",
+          "quote_attribution": "Quote attribution",
           "action_label": "Button label",
           "action_label_default": "Get Started",
           "action_label_placeholder": "Button text",
@@ -1156,7 +1199,7 @@
           "card_icon": "Icon",
           "add_card": "Add link card",
           "remove_card": "Remove card",
-          "max_reached": "Up to 3 cards",
+          "max_reached": "Up to 4 cards",
           "icons": {
             "help_circle": "Help & support",
             "life_buoy": "Support",
@@ -1169,6 +1212,34 @@
             "calendar": "Events",
             "mail": "Email"
           }
+        },
+        "highlights": {
+          "toggle": "Show path section",
+          "heading": "Heading",
+          "heading_default": "Six quarters",
+          "heading_placeholder": "Six quarters. Eighteen modules.",
+          "description": "Description",
+          "description_placeholder": "Optional description",
+          "item_title": "Step title",
+          "item_description": "Step description",
+          "add": "Add step",
+          "remove": "Remove step",
+          "max_reached": "Up to 6 steps"
+        },
+        "audiences": {
+          "apply_legend": "Next cohort",
+          "mentor_legend": "Mentors",
+          "toggle": "Show this entry",
+          "label": "Label",
+          "href": "URL",
+          "href_hint": "Leave blank until the form or page is ready. A blank URL keeps the header link and shows the closed heading and blurb, with no button.",
+          "heading": "Open heading",
+          "blurb": "Open blurb",
+          "cta": "Open button",
+          "pending_heading": "Closed heading",
+          "pending_blurb": "Closed blurb",
+          "apply_label_default": "Apply",
+          "mentor_label_default": "Mentor"
         },
         "footer": {
           "text": "Footer text",
@@ -1209,9 +1280,13 @@
             "remove": "Remove column",
             "heading_label": "Column heading",
             "heading_placeholder": "e.g. Company",
+            "intro": "Column intro",
+            "intro_placeholder": "Optional intro under the heading",
             "add_link": "Add link",
             "remove_link": "Remove link",
             "links_max_reached": "Up to 10 links per column",
+            "logo": "Logo URL",
+            "logo_placeholder": "Logo URL",
             "cta_toggle": "Add CTA link",
             "cta_label": "CTA label",
             "cta_href": "CTA URL",
@@ -1328,7 +1403,7 @@
       "page_subtitle": "Connect Telegram to get notified when important things happen.",
       "heading": "Telegram",
       "sub_heading": "Connect your account to telegram to get notified of any change within the application.",
-      "step_authenticate": "Step 1: Authenticate your account via the ClassroomIO bot.",
+      "step_authenticate": "Step 1: Authenticate your account via the Telegram bot.",
       "open_bot_button": "Open Bot",
       "step_chatId": "Step 2: Enter the Chat ID given to you by the bot.",
       "connect_button": "Connect",
@@ -1413,11 +1488,11 @@
     }
   },
   "media_manager": {
-    "page_title": "Media Manager - ClassroomIO",
+    "page_title": "Media Manager",
     "heading": "Media Manager",
     "page_subtitle": "Keep files, videos, and links for your courses in one library.",
-    "empty": "No assets found",
-    "empty_description": "The asset does not exist or is not available in this organization.",
+    "empty": "No files yet",
+    "empty_description": "Upload your first file.",
     "common": {
       "not_available": "N/A"
     },
@@ -1597,7 +1672,7 @@
     }
   },
   "tags_admin": {
-    "page_title": "Tags - ClassroomIO",
+    "page_title": "Tags",
     "heading": "Tags",
     "page_subtitle": "Organize courses with labels so filters and lists stay easy to scan.",
     "create": "Create",
@@ -1608,8 +1683,10 @@
       "create_tag": "Create Tag",
       "create_group": "Create Tag Group",
       "actions_menu": "Tag actions",
+      "actions_for": "Actions for {name}",
       "edit_group": "Edit Group",
       "edit_tag": "Edit Tag",
+      "delete_tag": "Delete tag",
       "save": "Save",
       "cancel": "Cancel"
     },
@@ -1647,16 +1724,29 @@
       "search_category": "Search category",
       "no_results": "No categories found",
       "no_groups": "Create a tag group before creating tags"
+    },
+    "delete": {
+      "title": "Delete tag",
+      "description": "Delete {name}? It will be removed from courses and catalog filters."
     }
   },
+  "org_landing": {
+    "fellow_log_in": "Fellow log in",
+    "menu": "Menu",
+    "audiences_heading": "Get involved",
+    "future_fellows": "Future fellows",
+    "mentors": "Mentors",
+    "apply_pending": "Applications aren't open yet.",
+    "mentor_pending": "We're not matching mentors yet."
+  },
   "public_courses": {
-    "page_title": "Courses - ClassroomIO",
+    "page_title": "Courses",
     "heading": "Courses",
     "subtitle": "Browse all published courses",
     "clear_filters": "Clear Filters",
     "filters": {
       "title": "Filter",
-      "help": "Filter courses by type, tags, or search by name",
+      "help": "Filter by the options shown, or search by name",
       "tags_title": "Tags",
       "types_title": "Types",
       "pricing_title": "Pricing",
@@ -1675,6 +1765,132 @@
     "catalog_empty": {
       "title": "No courses published yet",
       "description": "Check back soon for new courses."
+    },
+    "catalog_locked": {
+      "title": "This catalog is for members",
+      "description": "Only members of this academy can browse courses here. Sign in with a member account, or ask an administrator for access.",
+      "sign_in": "Sign in"
+    },
+    "member_sign_in": "Sign in"
+  },
+  "pace": {
+    "page_title": "Fellow pace",
+    "heading": "Fellow pace",
+    "subtitle": "Flags fellows with no activity for {days} days, or with work still outstanding after its due date.",
+    "forbidden": "Fellows cannot view this page.",
+    "empty": "No fellows match this cohort and course.",
+    "loading": "Loading…",
+    "ratio": "{completed}/{required}",
+    "last_activity_never": "No activity yet",
+    "last_activity_today": "Today",
+    "last_activity_days": "{days, plural, one {# day ago} other {# days ago}}",
+    "minor_yes": "Under 18",
+    "minor_no": "18 or over",
+    "filters": {
+      "all_cohorts": "All cohorts",
+      "all_courses": "All courses",
+      "quiet_days": "Quiet after (days)"
+    },
+    "columns": {
+      "fellow": "Fellow",
+      "mentors": "Mentors",
+      "last_activity": "Last activity",
+      "lessons": "Lessons",
+      "exercises": "Exercises",
+      "overdue": "Overdue",
+      "flags": "Pace",
+      "minor": "Under 18"
+    },
+    "flags": {
+      "on_pace": "On pace",
+      "gone_quiet": "Gone quiet",
+      "overdue": "Overdue"
+    },
+    "consent": {
+      "none": "None",
+      "pending": "Pending",
+      "granted": "Granted",
+      "revoked": "Revoked"
+    },
+    "mentors": {
+      "open": "Assign mentors",
+      "title": "Assign mentors",
+      "description": "Choose a tutor and the fellows they can see on this page.",
+      "pick": "Choose a mentor",
+      "search": "Search fellows",
+      "save": "Save assignments",
+      "empty": "No tutors are available to assign.",
+      "unassigned": "Unassigned"
+    },
+    "safeguarding": {
+      "open": "Safeguarding",
+      "title": "Safeguarding for {name}",
+      "description": "Guardian contact and consent are visible to organization admins only.",
+      "guardian_heading": "Guardian",
+      "is_minor": "Under 18",
+      "guardian_name": "Guardian name",
+      "guardian_email": "Guardian email",
+      "guardian_phone": "Guardian phone",
+      "consent_heading": "Consent",
+      "consent_status": "Consent status",
+      "consent_date": "Consent date",
+      "notes": "Notes",
+      "audit_heading": "Change history",
+      "audit_empty": "No changes have been recorded.",
+      "audit_unknown": "Unknown editor",
+      "audit_unchanged": "Record saved",
+      "field": {
+        "isMinor": "Under 18",
+        "guardianName": "Guardian name",
+        "guardianEmail": "Guardian email",
+        "guardianPhone": "Guardian phone",
+        "consentStatus": "Consent status",
+        "consentAt": "Consent date",
+        "notes": "Notes"
+      }
+    }
+  },
+  "messaging": {
+    "page_title": "Messages",
+    "heading": "Messages",
+    "subtitle": "Cohort announcements, discussion, and direct messages.",
+    "notice": {
+      "body": "Organization administrators can read messages in this organization, including direct messages.",
+      "accept": "I understand"
+    },
+    "channels": "Your conversations",
+    "all_channels": "All conversations",
+    "empty": "No conversations yet.",
+    "select": "Choose a conversation.",
+    "online": "Online",
+    "offline": "Offline",
+    "supervised": "Supervised",
+    "compose": "Write a message",
+    "send": "Send",
+    "flag": "Flag",
+    "mute": "Mute",
+    "export": "Export",
+    "export_csv": "CSV",
+    "directory": "Direct message",
+    "open": "Open",
+    "keywords": "Keyword list",
+    "keyword_phrase": "Phrase",
+    "keyword_add": "Add keyword",
+    "keyword_flag": "Flag",
+    "keyword_block": "Block",
+    "keyword_remove": "Remove",
+    "cohorts": "Fellow direct messages",
+    "fellow_dm": "Allow fellows in this cohort to message each other",
+    "activity": "Recent activity",
+    "activity_empty": "No messaging activity yet.",
+    "disabled": "Messaging is turned off.",
+    "unread_badge": "{count} unread",
+    "safeguarding": {
+      "heading": "Safeguarding staff",
+      "description": "When a direct message includes someone under 18 and an adult, these administrators are added. Leave this off to add every administrator.",
+      "limit": "Choose who is added",
+      "save": "Save staff",
+      "empty": "No administrators can be added, so these conversations stay closed."
     }
   },
   "org_navigation": {
@@ -1687,11 +1903,13 @@
     "dashboard": "Dashboard",
     "stats": "Stats",
     "analytics": "Analytics",
-    "compliance": "Compliance",
+    "compliance": "Fellowship requirements",
     "courses": "Courses",
     "tags": "Tags",
     "community": "Community",
     "audience": "Audience",
+    "pace": "Fellow pace",
+    "messages": "Messages",
     "media": "Media",
     "distribute": "Distribute",
     "widgets": "Widgets",
@@ -2047,6 +2265,7 @@
     "people": "People",
     "goto_lms": "Go to LMS",
     "goto_dashboard": "Dashboard",
+    "go_to_dashboard": "Go to dashboard",
     "join_academy": "Join Academy",
     "goto_home": "Go to ClassroomIO Home",
     "login": "Login",
@@ -2213,6 +2432,7 @@
     "no": "No Lesson on this day"
   },
   "dashboard": {
+    "heading": "Dashboard",
     "morning_heading": "Good Morning",
     "afternoon_heading": "Good Afternoon",
     "evening_heading": "Good Evening",
@@ -2235,14 +2455,14 @@
     "my_certificate": "My Certificate",
     "lms_today_progress": "You're {progress}% through your learning - every step counts.",
     "lms_today_empty": "Your learning path is ready when you are.",
-    "compliance_score": "Compliance Score",
-    "compliance": "Compliance",
+    "compliance_score": "Requirements Score",
+    "compliance": "Fellowship Requirements",
     "compliance_score_subtitle": "{completed} of {total} compliance courses currently satisfied",
-    "compliance_score_empty": "No compliance courses assigned yet",
+    "compliance_score_empty": "No fellowship requirements assigned yet",
     "compliance_met": "{completed} of {total} met",
     "required_courses_completed": "{completed} of {total} required courses completed",
     "streak": "Streak",
-    "days_active": "days active",
+    "days_active": "{count, plural, one {day active} other {days active}}",
     "no_courses": "No courses in progress yet",
     "start_course": "Once you start a course, your progress will reflect here",
     "lms_dashboard_hero": "Today is another day to bring you closer to your learning goals. Don’t give up, the more you learn the better you get.",
@@ -2269,6 +2489,16 @@
     "completion": "completion",
     "create_first_course": "Create Your First Course",
     "create_first_course_description": "Start creating courses to track course progress",
+    "top_courses_empty": "No enrolled courses yet",
+    "top_courses_empty_description": "Publish a course and enroll a student to see it ranked here.",
+    "pace_overdue": "Overdue",
+    "pace_overdue_description": "Fellows with work past its due date",
+    "pace_quiet": "Gone quiet",
+    "pace_quiet_description": "Fellows with no recent activity",
+    "pace_minors": "Under 18",
+    "pace_minors_description": "Fellows who are under 18",
+    "submissions_to_review": "Submissions to review",
+    "submissions_to_review_description": "Submitted work that has not been graded",
     "recent_enrollments": "Recent Enrollments",
     "publish_first_course": "Publish Your First Course",
     "publish_first_course_description": "To track enrollments, publish a course and invite students",
@@ -2291,6 +2521,17 @@
     "heading": "Courses",
     "page_subtitle": "Where lessons turn into courses and courses turn into enrollments.",
     "heading_button": "Create Course",
+    "catalog_order": {
+      "action": "Reorder courses",
+      "title": "Course order",
+      "description": "Drag courses into the order people should see. The catalog and home page use this order, then the date the course was created. Saving featured courses on the landing page replaces this order.",
+      "saved": "Course order saved",
+      "save_failed": "Could not save course order",
+      "unpublished": "Unpublished",
+      "empty": "There are no courses to order yet.",
+      "admin_only": "Only an organization admin can reorder courses.",
+      "drag": "Drag to reorder"
+    },
     "search_placeholder": "Find Course",
     "load_more": "Load more",
     "tag_filters": {
@@ -2391,7 +2632,7 @@
   "course": {
     "creator": {
       "heading": "What course do you want to create?",
-      "placeholder": "Ask ClassroomIO to create a course for you...",
+      "placeholder": "Describe the course you want to create...",
       "drafting": {
         "heading": "Drafting your course idea",
         "subtext": "We're turning your prompt into a course title and workspace.",
@@ -3318,7 +3559,7 @@
               "due": "Due by",
               "no_description": "No description",
               "start": "Start",
-              "graded": "Graded",
+              "graded": "Reviewed",
               "pending": "Pending",
               "submitted": "Submitted",
               "status_pending": "Status: Pending Review",
@@ -3356,8 +3597,8 @@
                 "attempts_count": "{count} attempts",
                 "attempt_label": "Attempt {number}",
                 "date_unknown": "Date unknown",
-                "status_awaiting_manual": "Awaiting manual grading",
-                "status_completed": "Graded",
+                "status_awaiting_manual": "Awaiting manual review",
+                "status_completed": "Reviewed",
                 "status_pending": "Pending",
                 "counts_as_complete": "Counts as complete",
                 "optional": "Optional",
@@ -3775,18 +4016,18 @@
       "submissions": {
         "title": "Submitted Exercises",
         "access": {
-          "denied_title": "You can't grade submissions for this course",
+          "denied_title": "You can't review submissions for this course",
           "denied_description": "Ask an admin to add you as a course tutor, or as a mentor on a cohort that includes this course."
         },
         "submission_status": {
           "submitted": "Submitted",
-          "in_progress": "In Progress",
-          "graded": "Graded"
+          "in_progress": "Awaiting review",
+          "graded": "Reviewed"
         },
         "workflow": {
           "awaiting_manual_hint": "Needs manual review",
-          "failed_hint": "Auto-grading failed. Move this submission back to Submitted to retry.",
-          "invalid_transition": "This status move is not allowed by the grading workflow"
+          "failed_hint": "Automatic review failed. Move this submission back to Submitted to retry.",
+          "invalid_transition": "This status move is not allowed by the review workflow"
         },
         "grading_modal": {
           "details": "Details",
@@ -3798,9 +4039,9 @@
           "status": "Status",
           "add_comment": "Add comment",
           "add_comment_placeholder": "Leave a comment",
-          "grade_with_ai": "Grade with AI",
+          "grade_with_ai": "Review with AI",
           "ai_icon": "AI",
-          "submit_grades": "Submit Grades",
+          "submit_grades": "Submit review",
           "accept_grade": "Accept",
           "reject_grade": "Reject",
           "allocated": "Allocated this score because",
@@ -4311,6 +4552,8 @@
           "not_accepting": "This course is currently not accepting new students.",
           "discount": "Discount",
           "enroll": "Enroll Now",
+          "go_to_course": "Go to course",
+          "continue_course": "Continue",
           "buy": "Buy Now",
           "bird": "Early bird offer. Buy ASAP"
         },
@@ -4371,6 +4614,17 @@
       },
       "analytics": {
         "title": "Analytics"
+      },
+      "staff_only": {
+        "denied_title": "This page is for course staff",
+        "denied_description": "Ask an admin to add you as a course tutor if you need to manage this course."
+      },
+      "load_failure": {
+        "rate_limited_title": "This course is busy right now",
+        "rate_limited_description": "Too many requests landed at once. Wait a moment and try again. You are still signed in.",
+        "unavailable_title": "We could not load this course",
+        "unavailable_description": "Something went wrong while loading the course. You are still signed in.",
+        "retry": "Try again"
       },
       "settings": {
         "heading": "Settings",
@@ -4685,8 +4939,8 @@
       "no_courses_description": "Enroll this student to start tracking progress.",
       "no_exercises_title": "No exercises in this course",
       "no_exercises_description": "Add an exercise to a lesson and each student's attempts show up here.",
-      "no_grades_title": "Nothing graded yet",
-      "no_grades_description": "Grades appear once this student submits an exercise.",
+      "no_grades_title": "Nothing reviewed yet",
+      "no_grades_description": "Results appear once this student submits an exercise.",
       "load_failed_title": "Unable to load this student",
       "load_failed_description": "Something went wrong while loading this student. Please try again.",
       "retry": "Retry",
@@ -4865,8 +5119,8 @@
     "months_ago": "{count, plural, one {# month ago} other {# months ago}}",
     "years_ago": "{count, plural, one {# year ago} other {# years ago}}",
     "exercises": "Exercises",
-    "graded": "Graded",
-    "not_graded": "Not Graded",
+    "graded": "Reviewed",
+    "not_graded": "Not reviewed",
     "enrolled_courses": "Enrolled Courses",
     "enrolled_courses_description": "All enrolled courses",
     "overall_course_progress": "Overall Course Progress",
@@ -5109,7 +5363,7 @@
         "course_completed": "A student completes a course",
         "course_certificate_issued": "A certificate is earned",
         "course_submission_created": "An exercise submission is created",
-        "course_submission_status_changed": "A submission status changes, such as when it is graded",
+        "course_submission_status_changed": "A submission status changes, such as when it is reviewed",
         "lesson_completion_updated": "A lesson is marked complete or reset",
         "exercise_completion_updated": "An exercise is completed or reset",
         "compliance_record_status_changed": "A student's compliance status changes",
@@ -5234,6 +5488,7 @@
     "certificates": "Certificates",
     "exercise": "Exercise",
     "community": "Community",
+    "messages": "Messages",
     "explore": "Explore",
     "help": "Help",
     "settings": "Settings",
@@ -5269,20 +5524,41 @@
     "heading": "Exercises",
     "not_submitted": "Not Submitted",
     "submitted": "Submitted",
-    "in_progress": "Grading In Progress",
-    "graded": "Graded",
+    "in_progress": "Review in progress",
+    "graded": "Reviewed",
     "lesson": "Lesson"
   },
   "explore": {
     "heading": "Explore our courses",
     "empty_heading": "No course available",
-    "empty_description": "There are currently no published course available"
+    "empty_description": "There are currently no published course available",
+    "all_enrolled_heading": "You're enrolled in all available courses",
+    "all_enrolled_description": "Every published course is already on your account.",
+    "my_courses": "My courses"
   },
   "snackbar": {
     "success": "Success",
     "success_update": "Updated successfully",
     "success_delete": "Deleted successfully",
     "error_update": "Failed to update",
+    "pace": {
+      "load_failed": "Could not load fellow pace.",
+      "save_failed": "Could not save.",
+      "saved": "Safeguarding record saved.",
+      "mentors_saved": "Mentor assignments saved."
+    },
+    "messaging": {
+      "load_failed": "Could not load messages.",
+      "send_failed": "Could not send that message.",
+      "sent": "Message sent.",
+      "blocked": "That message was blocked.",
+      "flagged": "Message flagged.",
+      "muted": "Person muted.",
+      "exported": "Transcript ready.",
+      "keyword_saved": "Keyword saved.",
+      "saved": "Saved.",
+      "accepted": "Notice accepted."
+    },
     "social_auth_not_enabled": "This auth provider isn't enabled.",
     "webhooks": {
       "created": "Webhook created. Copy the signing secret now because it is only shown once.",
@@ -5493,6 +5769,8 @@
       "group_updated": "Tag group updated",
       "tag_created": "Tag created",
       "tag_updated": "Tag updated",
+      "tag_deleted": "Tag deleted",
+      "delete_failed": "Failed to delete tag",
       "course_tags_updated": "Course tags updated",
       "fetch_failed": "Failed to load tags",
       "save_failed": "Failed to save tag changes"
@@ -5553,7 +5831,7 @@
     },
     "submissions": {
       "success": {
-        "grading": "Grading saved and student notified"
+        "grading": "Review saved and student notified"
       }
     },
     "invite": {
@@ -5626,7 +5904,7 @@
   },
   "invite": {
     "organization": {
-      "page_title": "Join {orgName} on ClassroomIO",
+      "page_title": "Join {orgName}",
       "invitation_student": "You've been invited into {orgName} as a student.",
       "invitation_teacher": "You've been invited into {orgName} as a teacher.",
       "invitation_admin": "You've been invited into {orgName} as an admin.",
@@ -5654,7 +5932,7 @@
       "loading": "Loading invite..."
     },
     "link": {
-      "page_title": "Join {orgName} on ClassroomIO",
+      "page_title": "Join {orgName}",
       "invitation_student": "You've been invited to join {orgName} as a student.",
       "invitation_teacher": "You've been invited to join {orgName} as a teacher.",
       "invitation_admin": "You've been invited to join {orgName} as an admin.",
@@ -6287,7 +6565,7 @@
     "generate_failed": "Could not create the invite link",
     "toggle_failed": "Could not update the invite link",
     "join": {
-      "page_title": "Join {resourceName} on ClassroomIO",
+      "page_title": "Join {resourceName}",
       "invitation": "You've been invited to join {resourceName} at {orgName}.",
       "course_button": "Join course",
       "cohort_button": "Join cohort",
@@ -6402,7 +6680,7 @@
       "certificate": "Certificate enabled",
       "deadline": "Deadline {date}",
       "sequential": "Lessons unlock in order",
-      "grading": "A tutor grades submissions",
+      "grading": "A tutor reviews submissions",
       "comments_off": "Lesson comments are off",
       "lesson_download": "Learners can download lessons",
       "self_enrollment": "Learners can join themselves",
@@ -6576,8 +6854,8 @@
   },
   "oauth": {
     "consent": {
-      "page_title": "Connect an app to ClassroomIO",
-      "title": "Connect {client} to ClassroomIO",
+      "page_title": "Connect an app to {brand}",
+      "title": "Connect {client} to {brand}",
       "subtitle": "Pick the workspace {client} can access.",
       "workspace_label": "Workspace",
       "no_workspaces_title": "No workspace available",

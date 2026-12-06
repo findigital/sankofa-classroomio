@@ -11,6 +11,7 @@ import { vars as terminalVars } from './terminal/vars';
 import { vars as editorialVars } from './editorial/vars';
 import { vars as vibrantVars } from './vibrant/vars';
 import { vars as quartzVars } from './quartz/vars';
+import { vars as sankofaVars } from './sankofa/vars';
 
 export type { LandingThemeVarName, LandingThemeVars } from './theme-vars-base';
 
@@ -25,7 +26,8 @@ export const LANDING_THEME_VARS: Record<OrgLandingPageTheme, LandingThemeVars> =
   vibrant: vibrantVars,
   terminal: terminalVars,
   editorial: editorialVars,
-  quartz: quartzVars
+  quartz: quartzVars,
+  sankofa: sankofaVars
 };
 
 export function themeStyle(theme: OrgLandingPageTheme): string {

@@ -20,7 +20,7 @@
       ? 'Get started'
       : variant === 'tech'
         ? '// get started'
-        : variant === 'studio' || variant === 'corporate' || variant === 'editorial' || variant === 'quartz'
+        : variant === 'studio' || variant === 'corporate' || variant === 'quartz'
           ? 'Ready when you are'
           : null
   );
@@ -66,7 +66,7 @@
     studio: 'ui:text-base ui:text-[var(--landing-fg-muted)] ui:max-w-xl ui:mx-auto',
     corporate: 'ui:text-base ui:text-[var(--landing-fg-muted)] ui:max-w-xl ui:mx-auto',
     terminal: 'ui:text-sm ui:max-w-md ui:mx-auto ui:text-[#9da1ab]',
-    editorial: 'ui:text-base ui:md:text-lg ui:text-[#76746c] ui:max-w-xl ui:mx-auto',
+    editorial: 'ui:text-base ui:md:text-lg ui:text-[var(--landing-fg-muted)] ui:max-w-xl ui:mx-auto',
     vibrant: 'ui:text-lg ui:text-[var(--landing-fg-muted)] ui:max-w-xl ui:mx-auto',
     quartz: 'ui:text-base ui:text-[var(--landing-bg)]/70 ui:max-w-xl ui:mx-auto'
   };
@@ -98,7 +98,7 @@
     studio: 'ui:text-sm ui:text-[var(--landing-fg-muted)] ui:inline-flex ui:items-center ui:gap-2 ui:mb-2',
     corporate: 'ui:text-xs ui:font-semibold ui:tracking-widest ui:uppercase ui:text-[var(--landing-fg)] ui:mb-1',
     terminal: '',
-    editorial: 'ui:text-sm ui:text-[#76746c] ui:mb-1',
+    editorial: 'ui:text-sm ui:text-[var(--landing-fg-muted)] ui:mb-1',
     vibrant: '',
     quartz: 'ui:text-xs ui:tracking-[0.09em] ui:uppercase ui:text-[var(--landing-bg)]/55 ui:mb-2'
   };
@@ -118,6 +118,7 @@
 {#if callout && callout.enabled !== false}
   <EditableLandingSection sectionKey="callout">
     <section
+      id="about"
       class={sectionClasses[variant]}
       style={variant === 'minimal' ? `background: ${minimalBackground};` : undefined}
     >

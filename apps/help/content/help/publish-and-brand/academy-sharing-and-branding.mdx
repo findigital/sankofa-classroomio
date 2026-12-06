@@ -1,7 +1,7 @@
 ---
 title: Share Your Academy (Open Graph & Favicon)
 description: How favicons, link previews, and social embeds work when you share your academy URL on Discord, Slack, iMessage, and other platforms.
-last_reviewed: '2026-10-21'
+last_reviewed: '2026-12-06'
 ---
 
 When you share your academy URL — for example `https://ciodevs.myclassroomio.com` or your [custom domain](/publish-and-brand/custom-domain) — chat apps and social networks build a **link preview** from two things:
@@ -50,12 +50,13 @@ The generated card includes:
 
 ## When you change name, theme, or tagline
 
-| Change                                | Page title & description              | Preview image                                                           |
-| ------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------- |
-| **Organization name**                 | Updates on next page load             | Regenerated when the image is next requested                            |
-| **Brand / theme color**               | Unchanged                             | Regenerated — colors on the card update                                 |
-| **Hero subheading or footer tagline** | Description updates on next page load | Regenerated on paid plans (free plans do not show tagline on the image) |
-| **Organization logo**                 | Unchanged                             | Regenerated                                                             |
+| Change                  | Page title & description                                   | Preview image                                                           |
+| ----------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------- |
+| **Organization name**   | Updates on next page load                                  | Regenerated when the image is next requested                            |
+| **Brand / theme color** | Unchanged                                                  | Regenerated — colors on the card update                                 |
+| **Hero subheading**     | Description updates on next page load                      | Regenerated on paid plans when the footer tagline is empty              |
+| **Footer tagline**      | Description updates only when the hero subheading is empty | Regenerated on paid plans (free plans do not show tagline on the image) |
+| **Organization logo**   | Unchanged                                                  | Regenerated                                                             |
 
 :::warning[Previews can lag behind saves]
 Text meta tags (title and description) update as soon as someone loads your site. The **thumbnail image** is cached for performance. After a branding change, visit your public academy URL once, then share the link again as a **new message** in Discord or Slack if the old preview still appears.

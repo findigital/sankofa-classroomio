@@ -3,29 +3,27 @@ title: How the Admin Dashboard Works
 description: What each number on your organization dashboard means, how it is calculated, and how quickly it updates.
 ---
 
-The **admin dashboard** is the first page you see after signing in as an admin or tutor. It is a snapshot of your organization: how many courses you have, how many students are enrolled, who recently earned a certificate, and which courses are furthest along.
+After you sign in as an admin or tutor, you land on organization Home (`/org/<your-org>`), where you can create courses. The **Dashboard** page is titled **Dashboard**. For admins and tutors it opens with Overdue, Gone quiet, and Submissions to review, then top courses, recent certifications, and student login activity.
 
 Open it from **Dashboard** in the left sidebar, or go to `/org/<your-org>/dash`.
 
 This page is an overview. For a single course’s students, grades, and progress, open that course instead.
 
-## The three headline numbers
+## Summary cards
 
-These cards sit at the top of the dashboard.
+These cards sit at the top of the dashboard for admins and tutors.
 
-| Card                    | What it counts                                                 | What it does not count                                                                                                           |
-| ----------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| **Certificates issued** | Every certificate a student has earned on an **active** course | Certificates on deleted courses. The same student earning two course certificates counts as two                                  |
-| **Number of courses**   | **Active** courses in this organization                        | Deleted courses. Draft or unpublished courses still count if they have not been deleted                                          |
-| **Total students**      | Unique students enrolled in at least one **active** course     | Tutors and admins. Organization audience members who are not in a course. The same person in several courses still counts as one |
+| Card                      | What it counts                                    | Where it goes                                        |
+| ------------------------- | ------------------------------------------------- | ---------------------------------------------------- |
+| **Overdue**               | Fellows with work past its due date               | **Fellow pace**                                      |
+| **Gone quiet**            | Fellows with no recent activity                   | **Fellow pace**                                      |
+| **Submissions to review** | Ungraded exercise submissions in the organization | **Submissions** for the course with the most of them |
 
-:::info[Students vs audience]
-**Total students** is course enrollments, not your full audience list. Someone you imported into Audience but never enrolled in a course will not appear here. See [How Course Enrollment Works](/manage-students/course-enrollment).
-:::
+The count is the organization total. The card opens **Submissions** for the course with the most ungraded submissions. When the count is zero, the card is not a link. Under-18 fellows stay on **Fellow pace**. They are not a dashboard card.
 
 ## Top courses
 
-This list shows up to **five** active courses, ranked by how much lesson progress students have logged.
+This list shows up to **five published** courses that have at least one enrolled student, ranked by enrollment. Lesson progress breaks a tie. Unpublished courses and courses with zero students are left out.
 
 Each row includes:
 
@@ -41,7 +39,7 @@ A few things this bar does **not** include:
 - Tutors taking the course
 - Deleted courses
 
-If every course has zero lesson completions, the list can look quiet even when enrollments are high. That is expected.
+A course with enrollments still appears here when nobody has finished a lesson. Its completion figure stays at 0%.
 
 ## Recent certifications
 
@@ -63,35 +61,33 @@ The dashboard is a **snapshot**, not a live ticker. ClassroomIO keeps that snaps
 
 Some changes skip the wait and refresh the snapshot right away:
 
-| What you (or a student) just did            | Dashboard updates               |
-| ------------------------------------------- | ------------------------------- |
-| Create, delete, or change a course’s status | Immediately                     |
-| Enroll or unenroll a student                | Immediately                     |
-| Change someone’s role to or from student    | Immediately                     |
-| A student earns a certificate               | Immediately                     |
-| Reset a student’s course progress           | Immediately                     |
-| A student marks a lesson complete           | Within 10 minutes               |
-| Students log in                             | Login chart: within about a day |
+| What you (or a student) just did            | Dashboard updates                            |
+| ------------------------------------------- | -------------------------------------------- |
+| Create, delete, or change a course’s status | Immediately                                  |
+| Enroll or unenroll a student                | Immediately                                  |
+| Change someone’s role to or from student    | Immediately                                  |
+| A student earns a certificate               | Immediately                                  |
+| Reset a student’s course progress           | Immediately                                  |
+| A student marks a lesson complete           | Within 10 minutes                            |
+| A student submits work, or staff grade it   | **Submissions to review**: within 10 minutes |
+| Students log in                             | Login chart: within about a day              |
 
-That is why creating a course should bump **Number of courses** as soon as you return to the dashboard, while a lesson completion may take a few minutes to move the **Completion** bar.
+A new enrollment can change **Top courses** as soon as you return to the dashboard. A lesson completion may take a few minutes to move the **Completion** bar. **Overdue** and **Gone quiet** read the current fellow list when the page opens. **Submissions to review** uses the same 10-minute snapshot as the other headline figures.
 
 :::tip[If a number looks wrong]
-Refresh the page once. If you just created a course or enrolled someone, the headline cards should already match. If you are watching lesson completion, wait up to 10 minutes — one finished lesson often will not move a rounded percentage anyway.
+Refresh the page once. If you are watching lesson completion, wait up to 10 minutes — one finished lesson often will not move a rounded percentage anyway.
 :::
 
 ## Common questions
 
-**Why is Total students smaller than my Audience list?**
-Audience includes people you invited or imported who may not be in a course yet. The dashboard only counts students enrolled in an active course.
-
-**Why did Number of courses not include a course I just deleted?**
-Deleted courses are left out on purpose. Only active courses are counted.
+**Why is a course missing from Top courses?**
+The list includes published courses with at least one enrolled student, up to five, ranked by enrollment. A draft, an unpublished course, or a course with nobody enrolled is left out.
 
 **Why is Completion 0% when students are taking quizzes?**
 The dashboard completion bar is lesson-based. Exercise progress shows inside the course, not on this overview.
 
-**Why did a certificate not show up under Certificates issued?**
-Certificates need to be enabled for your plan, and the student must complete every required lesson and exercise, meet any exercise passing scores, and finish before the optional deadline. Items with a **None** completion rule are optional. Free-plan organizations do not issue certificates.
+**Why did a certificate not show up under Recent certifications?**
+Certificates need to be enabled for your plan, and the student must complete every required lesson and exercise, meet any exercise passing scores, and finish before the optional deadline. Items with a **None** completion rule are optional. Free-plan organizations do not issue certificates. The list shows the five most recent certificates on active courses.
 
 ## Related guides
 

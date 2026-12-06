@@ -174,11 +174,6 @@
     variant="outline"
     class="max-w-35 truncate rounded-full px-1.5! text-[10px]! font-medium @3xl:px-2! @3xl:text-xs!"
   >
-    <span
-      class="ui:bg-primary/60 inline-block size-1.5 shrink-0 rounded-full"
-      style={tag.color ? `background-color: ${tag.color}` : undefined}
-      aria-hidden="true"
-    ></span>
     {tag.name}
   </Badge>
 {/snippet}

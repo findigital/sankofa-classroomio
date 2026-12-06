@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { appBrandName } from '$lib/utils/functions/brand';
   import { NotificationsPage } from '$features/settings/pages';
   import { t } from '$lib/utils/functions/translations';
   import * as Page from '@cio/ui/base/page';
@@ -22,13 +23,13 @@
 </script>
 
 <svelte:head>
-  <title>{t.get('settings.notifications.page_title')} - ClassroomIO</title>
+  <title>{t.get('settings.notifications.page_title')} - {appBrandName()}</title>
 </svelte:head>
 
 <Page.Header>
   <Page.HeaderContent>
     <Page.Title>{$t('settings.notifications.heading')}</Page.Title>
-    <Page.Subtitle>{$t('settings.notifications.page_subtitle')}</Page.Subtitle>
+    <Page.Subtitle>{$t('settings.notifications.personal_page_subtitle')}</Page.Subtitle>
   </Page.HeaderContent>
 </Page.Header>
 <Page.Body>

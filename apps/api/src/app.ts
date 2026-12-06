@@ -26,6 +26,7 @@ import { ErrorCodes, handlePublicApiError } from '@api/utils/errors';
 import { accountRouter } from '@api/routes/account';
 import { agentRouter } from '@api/routes/agent';
 import { auth } from '@cio/db/auth';
+import { enforceEmailSignInRateLimit } from '@api/middlewares/sign-in-rate-limit';
 import { communityRouter } from '@api/routes/community';
 import { courseRouter } from '@api/routes/course';
 import { dashAnalyticsRouter } from '@api/routes/dash';
@@ -39,6 +40,7 @@ import { logger } from 'hono/logger';
 import { hlsRouter } from '@api/routes/hls';
 import { mailRouter } from '@api/routes/mail';
 import { mediaRouter } from '@api/routes/media';
+import { messagingRouter } from '@api/routes/messaging';
 import { transcriptsRouter } from '@api/routes/transcripts';
 import { mountQueueDashboard } from '@api/routes/admin/queues';
 import { onboardingRouter } from '@api/routes/onboarding';
@@ -134,6 +136,14 @@ export const app = new Hono()
     })
   )
   .use('/api/auth/sign-up/*', signupGuard)
+  .get('/api/auth/providers', (c) =>
+    c.json({
+      success: true,
+      data: {
+        google: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET)
+      }
+    })
+  )
   .on(['POST', 'GET'], '/api/auth/*', async (c) => {
     if (c.req.method === 'GET' && isAuthServerDiscoveryPath(c.req.path)) {
       return c.json(buildAuthorizationServerMetadata());
@@ -191,6 +201,11 @@ export const app = new Hono()
           400
         );
       }
+    }
+
+    if (c.req.method === 'POST' && c.req.path === '/api/auth/sign-in/email') {
+      const rateLimited = await enforceEmailSignInRateLimit(c, request);
+      if (rateLimited) return rateLimited;
     }
 
     const response = await auth.handler(restoreAuthorizeNavigationMode(request));
@@ -266,6 +281,7 @@ export const app = new Hono()
   .route('/transcripts', transcriptsRouter)
   .route('/mail', mailRouter)
   .route('/media', mediaRouter)
+  .route('/messaging', messagingRouter)
   .route('/jobs', jobsRouter)
   .route('/license', licenseRouter)
   .route('/organization', organizationRouter)

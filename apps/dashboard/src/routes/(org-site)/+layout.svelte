@@ -3,10 +3,12 @@
   import { currentOrg } from '$lib/utils/store/org';
   import { onMount } from 'svelte';
   import { afterNavigate } from '$app/navigation';
+  import { page } from '$app/state';
   import { analytics } from '@cio/analytics/client';
   import { getRequestBaseUrl } from '$lib/utils/services/api';
   import type { Snippet } from 'svelte';
   import type { PublicOrg } from '$features/app/types';
+  import SourceOffer from '$features/ui/source-offer.svelte';
 
   interface Props {
     children?: Snippet;
@@ -18,6 +20,28 @@
 
   let { children, data }: Props = $props();
 
+  function courseIdOnPage(): string | undefined {
+    const pageData = page.data as {
+      course?: { id?: string };
+      tree?: { course?: { id?: string } };
+    };
+
+    return pageData.course?.id || pageData.tree?.course?.id;
+  }
+
+  function trackPageView(pathname: string) {
+    const courseId = courseIdOnPage();
+    if (courseId) {
+      analytics.pageView({ kind: 'course', courseId, path: pathname });
+
+      return;
+    }
+
+    if (/\/course\//.test(pathname)) return;
+
+    analytics.pageView({ kind: 'landing', path: pathname });
+  }
+
   onMount(() => {
     const apiBaseUrl = getRequestBaseUrl();
     if (!apiBaseUrl) return;
@@ -26,17 +50,13 @@
       endpoint: `${apiBaseUrl.replace(/\/$/, '')}/dash/track`,
       orgId: data.org?.id ?? undefined
     });
-    analytics.pageView({ kind: 'landing' });
+    trackPageView(window.location.pathname);
   });
 
   afterNavigate(({ to }) => {
     if (!to) return;
 
-    const isCoursePage = /\/course\//.test(to.url.pathname);
-    analytics.pageView({
-      kind: isCoursePage ? 'course' : 'landing',
-      path: to.url.pathname
-    });
+    trackPageView(to.url.pathname);
   });
 </script>
 
@@ -45,3 +65,4 @@
 {:else}
   {@render children?.()}
 {/if}
+<SourceOffer class="py-2 text-[11px] opacity-70" />

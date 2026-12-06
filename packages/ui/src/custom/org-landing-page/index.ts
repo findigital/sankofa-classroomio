@@ -69,6 +69,13 @@ export {
   courseCard as QuartzLandingCourseCard
 } from './quartz';
 export {
+  org as SankofaLandingPage,
+  course as SankofaCourseLanding,
+  nav as SankofaLandingNav,
+  hero as SankofaLandingHero,
+  courseCard as SankofaLandingCourseCard
+} from './sankofa';
+export {
   org as VibrantLandingPage,
   course as VibrantCourseLanding,
   nav as VibrantLandingNav,
@@ -96,6 +103,7 @@ export { default as CourseLandingChips } from './course-chips.svelte';
 export { default as CourseLandingInstructor } from './course-instructor.svelte';
 export { default as CourseLandingReviews } from './course-reviews.svelte';
 export { default as CourseLandingPricing } from './course-pricing.svelte';
+export { default as CourseTagPills } from './course-tag-pills.svelte';
 export {
   setLandingPageEditContext,
   getLandingPageEditContext,

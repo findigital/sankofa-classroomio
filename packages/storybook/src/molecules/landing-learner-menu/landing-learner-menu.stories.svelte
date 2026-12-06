@@ -121,7 +121,8 @@
     'terminal',
     'editorial',
     'vibrant',
-    'minimal'
+    'minimal',
+    'sankofa'
   ];
 
   const THEME_NAV_BUTTON_CONFIG: Record<OrgLandingPageTheme, { variant: 'primary' | 'secondary'; class?: string }> = {
@@ -138,6 +139,7 @@
     corporate: { variant: 'primary', class: 'ui:rounded-none ui:px-4 ui:font-medium' },
     terminal: { variant: 'secondary', class: 'ui:rounded-full ui:px-4 ui:font-medium' },
     editorial: { variant: 'primary', class: 'ui:rounded-full ui:px-4 ui:font-medium' },
+    sankofa: { variant: 'primary', class: 'ui:rounded-full ui:px-4 ui:font-medium' },
     vibrant: { variant: 'primary', class: 'ui:rounded-md ui:px-4 ui:font-medium' },
     quartz: { variant: 'primary', class: '' }
   };

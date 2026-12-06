@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import './instrument';
 
+import { autoEnrollMembersOnBoot } from '@api/services/course/member-auto-enroll';
 import { API_PORT } from '@api/constants';
 import { app } from '@api/app';
 import { configureOpenAPI } from '@api/utils/openapi';
@@ -8,6 +9,7 @@ import { connectRedis } from '@cio/core/utils/redis/redis';
 import { env } from '@cio/core/config/env';
 import { preloadVerifiedCustomDomainOriginsRegistry } from '@api/utils/origins';
 import { registerProcessErrorGuards } from '@api/process-error-guards';
+import { ensureStreamMessagingSetup } from '@api/services/messaging/setup';
 import { serve } from '@hono/node-server';
 import { showRoutes } from 'hono/dev';
 
@@ -25,6 +27,11 @@ async function startServer() {
   });
 
   serve({ fetch: app.fetch, port: API_PORT });
+
+  void ensureStreamMessagingSetup().catch((error) => {
+    console.error('Messaging setup failed:', error);
+  });
+  void autoEnrollMembersOnBoot();
 
   if (env.NODE_ENV !== 'production') {
     showRoutes(app, { colorize: true });

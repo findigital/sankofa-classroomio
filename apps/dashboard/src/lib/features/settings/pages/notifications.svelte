@@ -231,7 +231,11 @@
                 <div class="space-y-0.5">
                   <Field.Label>{$t(`settings.notifications.toggles.${key}.label`)}</Field.Label>
                   <Field.Description>
-                    {$t(`settings.notifications.toggles.${key}.description`)}
+                    {$t(
+                      $isOrgStudent
+                        ? `settings.notifications.toggles.${key}.description_learner`
+                        : `settings.notifications.toggles.${key}.description`
+                    )}
                   </Field.Description>
                 </div>
               </Field.Field>

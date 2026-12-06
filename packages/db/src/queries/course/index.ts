@@ -1,4 +1,5 @@
 export * from './course';
+export * from './course-outline-preview';
 export * from './course-template';
 export * from './template-sync';
 export * from './root-order';
@@ -17,3 +18,4 @@ export * from './lesson-language-body';
 export * from './session';
 export * from './member-progress';
 export * from './live-session-reminder';
+export * from './member-auto-enroll';

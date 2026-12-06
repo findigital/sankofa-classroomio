@@ -17,6 +17,7 @@ import { ROLE } from '@cio/utils/constants';
 import type { TCourseType } from '@cio/utils/constants/course-type';
 import { db, type DbOrTxClient } from '@db/drizzle';
 import { contentWriteBumpsTimestamp } from './content-timestamp';
+import { takeCourseOutlinePreviews, type CourseOutlinePreview } from './course-outline-preview';
 import { getCourseContentItems, type CourseContentItemRow } from './content';
 import { isExerciseCompletedSql } from './progression';
 import { getUpcomingSessionsForCourseIds, type CourseUpcomingSession } from './session';
@@ -133,7 +134,7 @@ export const getPublishedCoursesBySiteName = async (
           .leftJoin(schema.lesson, eq(schema.course.id, schema.lesson.courseId))
           .where(and(...conditions))
           .groupBy(schema.course.id)
-          .orderBy(asc(schema.course.displayOrder), desc(schema.course.createdAt))
+          .orderBy(sql`${schema.course.displayOrder} asc nulls last`, desc(schema.course.createdAt))
           .limit(limit)
           .offset(offset ?? 0)
       : await db
@@ -148,7 +149,7 @@ export const getPublishedCoursesBySiteName = async (
           .leftJoin(schema.lesson, eq(schema.course.id, schema.lesson.courseId))
           .where(and(...conditions))
           .groupBy(schema.course.id)
-          .orderBy(asc(schema.course.displayOrder), desc(schema.course.createdAt));
+          .orderBy(sql`${schema.course.displayOrder} asc nulls last`, desc(schema.course.createdAt));
 
     return result.map((row) => ({
       ...withResolvedCourseBannerImage(row.course),
@@ -162,6 +163,60 @@ export const getPublishedCoursesBySiteName = async (
     );
   }
 };
+
+export async function listCourseOutlinePreviews(courseIds: string[]): Promise<Record<string, CourseOutlinePreview[]>> {
+  if (courseIds.length === 0) return {};
+
+  try {
+    const rows = await db
+      .select({
+        courseId: schema.lesson.courseId,
+        title: schema.lesson.title,
+        sessionDurationMinutes: schema.lesson.sessionDurationMinutes
+      })
+      .from(schema.lesson)
+      .where(inArray(schema.lesson.courseId, courseIds))
+      .orderBy(asc(schema.lesson.courseId), asc(schema.lesson.order));
+
+    return takeCourseOutlinePreviews(rows);
+  } catch (error) {
+    console.error('listCourseOutlinePreviews error:', error);
+    throw new Error('Failed to list course outline previews');
+  }
+}
+
+export async function countPublishedCourseTypesBySiteName(
+  siteName: string
+): Promise<Array<{ type: string; count: number }>> {
+  try {
+    const rows = await db
+      .select({
+        type: schema.course.type,
+        count: sql<number>`count(*)::int`
+      })
+      .from(schema.course)
+      .innerJoin(schema.group, eq(schema.course.groupId, schema.group.id))
+      .innerJoin(schema.organization, eq(schema.group.organizationId, schema.organization.id))
+      .where(
+        and(
+          eq(schema.organization.siteName, siteName),
+          eq(schema.course.status, 'ACTIVE'),
+          eq(schema.course.isPublished, true),
+          eq(schema.course.isTemplate, false)
+        )
+      )
+      .groupBy(schema.course.type);
+
+    return rows.flatMap((row) => {
+      if (!row.type) return [];
+
+      return [{ type: row.type, count: Number(row.count) }];
+    });
+  } catch (error) {
+    console.error('countPublishedCourseTypesBySiteName error:', error);
+    throw new Error(`Failed to count published course types for "${siteName}"`);
+  }
+}
 
 export const countPublishedCoursesBySiteName = async (
   siteName: string,
@@ -1246,7 +1301,7 @@ export const getEnrolledCourses = async ({
         )
       )
       .groupBy(schema.course.id, schema.groupmember.id, schema.courseCompletionRecord.id)
-      .orderBy(desc(schema.course.createdAt));
+      .orderBy(sql`${schema.course.displayOrder} asc nulls last`, desc(schema.course.createdAt));
 
     const liveCourseIds = result.filter((row) => row.course.type === 'LIVE_CLASS').map((row) => row.course.id);
     const upcomingByCourse = await getUpcomingSessionsForCourseIds(liveCourseIds, { includeRunning: true });
@@ -1284,6 +1339,7 @@ interface GetExploreCoursesOptions {
 export interface GetExploreCoursesResult {
   data: TBaseCourse[];
   total: number;
+  allEnrolled: boolean;
 }
 
 /**
@@ -1304,17 +1360,16 @@ export const getExploreCourses = async ({
   order
 }: GetExploreCoursesOptions): Promise<GetExploreCoursesResult> => {
   try {
-    const whereCondition = and(
+    // Mirrors isSelfEnrollmentAllowed: `->>` yields NULL for JSON null, so COALESCE falls through.
+    const selfEnrollmentOpen = sql`COALESCE(${schema.course.metadata}->>'allowSelfEnrollment', ${schema.course.metadata}->>'allowNewStudent', 'true') != 'false'`;
+    const publishedWhere = and(
       eq(schema.group.organizationId, orgId),
       eq(schema.course.status, 'ACTIVE'),
       eq(schema.course.isPublished, true),
       eq(schema.course.isTemplate, false),
-      isNull(schema.groupmember.id),
-      // Mirrors isSelfEnrollmentAllowed in @cio/utils: current key, then the
-      // legacy allowNewStudent, then open. `->>` yields NULL for a JSON null,
-      // so COALESCE falls through exactly as `??` does.
-      sql`COALESCE(${schema.course.metadata}->>'allowSelfEnrollment', ${schema.course.metadata}->>'allowNewStudent', 'true') != 'false'`
+      selfEnrollmentOpen
     );
+    const whereCondition = and(publishedWhere, isNull(schema.groupmember.id));
 
     const courseSelect = {
       course: schema.course,
@@ -1354,6 +1409,17 @@ export const getExploreCourses = async ({
       countSelect,
       limit ? baseSelect.limit(limit).offset((page - 1) * limit) : baseSelect
     ]);
+    const total = Number(countRows[0]?.total ?? 0);
+    let allEnrolled = false;
+
+    if (total === 0) {
+      const [publishedRow] = await db
+        .select({ total: count(schema.course.id) })
+        .from(schema.course)
+        .innerJoin(schema.group, eq(schema.course.groupId, schema.group.id))
+        .where(publishedWhere);
+      allEnrolled = Number(publishedRow?.total ?? 0) > 0;
+    }
 
     return {
       data: rows.map((row) => ({
@@ -1361,7 +1427,8 @@ export const getExploreCourses = async ({
         lessonCount: Number(row.lessonCount),
         exerciseCount: Number(row.exerciseCount)
       })),
-      total: Number(countRows[0]?.total ?? 0)
+      total,
+      allEnrolled
     };
   } catch (error) {
     console.error('getExploreCourses error:', error);
@@ -1781,5 +1848,42 @@ export async function updateCourseSlug(courseId: string, slug: string): Promise<
   } catch (error) {
     console.error('updateCourseSlug error:', error);
     throw new Error(`Failed to update course slug: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  }
+}
+
+const CATALOG_ORDER_LIMIT = 500;
+
+export type CatalogOrderCourse = {
+  id: string;
+  title: string | null;
+  isPublished: boolean | null;
+  displayOrder: number | null;
+  createdAt: string | null;
+};
+
+export async function listOrgCoursesForCatalogOrder(orgId: string): Promise<CatalogOrderCourse[]> {
+  try {
+    return await db
+      .select({
+        id: schema.course.id,
+        title: schema.course.title,
+        isPublished: schema.course.isPublished,
+        displayOrder: schema.course.displayOrder,
+        createdAt: schema.course.createdAt
+      })
+      .from(schema.course)
+      .innerJoin(schema.group, eq(schema.course.groupId, schema.group.id))
+      .where(
+        and(
+          eq(schema.group.organizationId, orgId),
+          eq(schema.course.status, 'ACTIVE'),
+          eq(schema.course.isTemplate, false)
+        )
+      )
+      .orderBy(sql`${schema.course.displayOrder} asc nulls last`, desc(schema.course.createdAt))
+      .limit(CATALOG_ORDER_LIMIT);
+  } catch (error) {
+    console.error('listOrgCoursesForCatalogOrder error:', error);
+    throw new Error('Failed to list courses for catalog order');
   }
 }

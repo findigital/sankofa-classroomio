@@ -68,7 +68,9 @@
             {embed.title}
           </h3>
           {#if embed.description?.trim()}
-            <p class="ui:max-w-xl ui:text-center ui:text-base ui:leading-relaxed ui:text-[#76746c] ui:m-0">
+            <p
+              class="ui:max-w-xl ui:text-center ui:text-base ui:leading-relaxed ui:text-[var(--landing-fg-muted)] ui:m-0"
+            >
               {embed.description}
             </p>
           {/if}

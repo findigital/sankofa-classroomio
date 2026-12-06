@@ -3,6 +3,7 @@ import {
   ZAudienceInviteByEmail,
   ZCancelOrgPlan,
   ZClaimEarlyAdopterPlan,
+  ZCourseCatalogOrder,
   ZCourseReorder,
   ZCreateLinkInvite,
   ZCreateOrgPlan,
@@ -28,6 +29,7 @@ import {
   ZUpdateOrgPlan,
   ZUpdateOrganization
 } from '@cio/utils/validation/organization';
+import { autoEnrollOrgStudents } from '@api/services/course/member-auto-enroll';
 import { assertMcpAutomationUsageAllowed, recordMcpAutomationUsage } from '@api/services/organization/automation-usage';
 import {
   assignAudienceToCourses,
@@ -55,6 +57,7 @@ import {
   getOrganizationNavCounts,
   getOrganizationsWithFilters,
   getPublicCourses,
+  listCatalogOrder,
   getRecommendedCourses,
   getUserAnalytics,
   getUserEnrolledCourses,
@@ -101,6 +104,7 @@ import { orgMemberOrAutomationKeyMiddleware } from '@api/middlewares/org-member-
 import { orgTeamMemberMiddleware } from '@api/middlewares/org-team-member';
 import { searchRouter } from '@api/routes/organization/search';
 import { tagsRouter } from '@api/routes/organization/tags';
+import { fellowPaceRouter } from '@api/routes/organization/fellow-pace';
 import { widgetsRouter } from '@api/routes/organization/widgets';
 import { zValidator } from '@hono/zod-validator';
 import { ZGetRecommendedCourses } from '@cio/utils/validation/course';
@@ -556,7 +560,11 @@ export const organizationRouter = new Hono()
         courseTypes?.length ? courseTypes : undefined,
         search || undefined,
         pricing || undefined,
-        pagination
+        pagination,
+        {
+          userId: c.get('user')?.id ?? null,
+          orgRoles: (c.get('orgRoles') as Record<string, number> | undefined) ?? {}
+        }
       );
 
       return c.json(
@@ -568,6 +576,44 @@ export const organizationRouter = new Hono()
       );
     } catch (error) {
       return handleError(c, error, 'Failed to fetch public courses');
+    }
+  })
+  .get('/courses/catalog-order', authMiddleware, orgAdminMiddleware, async (c) => {
+    try {
+      const orgId = c.req.header('cio-org-id')!;
+      const courses = await listCatalogOrder(orgId);
+
+      return c.json({ success: true, data: courses }, 200);
+    } catch (error) {
+      return handleError(c, error, 'Failed to list course order');
+    }
+  })
+  .post(
+    '/courses/catalog-order',
+    authMiddleware,
+    orgAdminMiddleware,
+    zValidator('json', ZCourseCatalogOrder),
+    async (c) => {
+      try {
+        const { courses } = c.req.valid('json');
+        const orgId = c.req.header('cio-org-id')!;
+
+        await reorderOrgCourses(orgId, courses);
+
+        return c.json({ success: true }, 200);
+      } catch (error) {
+        return handleError(c, error, 'Failed to save course order');
+      }
+    }
+  )
+  .post('/member-auto-enroll', authMiddleware, orgAdminMiddleware, async (c) => {
+    try {
+      const orgId = c.req.header('cio-org-id')!;
+      const result = await autoEnrollOrgStudents({ orgId });
+
+      return c.json({ success: true, data: result }, 200);
+    } catch (error) {
+      return handleError(c, error, 'Failed to enroll organization members');
     }
   })
   /**
@@ -626,7 +672,7 @@ export const organizationRouter = new Hono()
         const { limit, page = 1, sort, order } = c.req.valid('query');
 
         const orgId = c.req.header('cio-org-id')!;
-        const { data, total } = await getRecommendedCourses(orgId, user.id, limit, page, sort, order);
+        const { data, total, allEnrolled } = await getRecommendedCourses(orgId, user.id, limit, page, sort, order);
 
         const resolvedLimit = limit ?? total;
         const totalPages = resolvedLimit > 0 ? Math.ceil(total / resolvedLimit) : 1;
@@ -635,6 +681,7 @@ export const organizationRouter = new Hono()
           {
             success: true,
             data,
+            allEnrolled,
             pagination: { page, limit: resolvedLimit, total, totalPages }
           },
           200
@@ -1057,6 +1104,7 @@ export const organizationRouter = new Hono()
   .route('/course-import', courseImportRouter)
   .route('/search', searchRouter)
   .route('/tags', tagsRouter)
+  .route('/fellows', fellowPaceRouter)
   .route('/widgets', widgetsRouter)
   .route('/assets', assetsRouter)
   .route('/ai-tutor', organizationAiTutorRouter)

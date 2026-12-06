@@ -1,6 +1,6 @@
 # Org + Course landing pages
 
-This folder holds the entire landing-page system: the public org site (`{theme}.org`) and the per-course landing (`{theme}.course`), in 11 themes.
+This folder holds the entire landing-page system: the public org site (`{theme}.org`) and the per-course landing (`{theme}.course`), in 12 themes.
 
 Both surfaces share the same nav, hero, footer, tokens, and edit context. A course landing inherits its theme from the org's `landingpage.theme` — courses don't pick their own.
 
@@ -28,7 +28,7 @@ packages/ui/src/custom/org-landing-page/
 ├── landing-page-footer.tokens.ts
 │
 ├── {theme}/                       Everything for one theme (minimal, bold, classic, saas, tech,
-│   │                              studio, corporate, terminal, editorial, vibrant, quartz)
+│   │                              studio, corporate, terminal, editorial, vibrant, quartz, sankofa)
 │   ├── index.ts                   re-exports { nav, hero, courseCard, org, course }
 │   ├── nav.svelte                 reused by both org and course
 │   ├── hero.svelte                reused; course populates with course-shaped hero data
@@ -47,7 +47,7 @@ packages/ui/src/custom/org-landing-page/
 
 Every artifact for a theme — composer, sub-components, CSS variables, class tokens — lives in `{theme}/`. To touch one theme you edit one directory. To delete one you `rm -rf {theme}/`. To duplicate one you copy the folder.
 
-The central registries (`theme-style.ts`, `course-landing-page.tokens.ts`, `index.ts`) only import-and-aggregate from each `{theme}/`.
+The central registries (`theme-style.ts`, `course-landing-page.tokens.ts`, `index.ts`) only import-and-aggregate from each `{theme}/`. Sankofa reuses the editorial course tokens in that registry and does not ship its own `course-tokens.ts`.
 
 ## Three-layer separation
 
@@ -61,7 +61,7 @@ The central registries (`theme-style.ts`, `course-landing-page.tokens.ts`, `inde
    ▼
 ┌────────────────────────────────────────┐
 │ course-*.svelte           (shared body) │  ← one component per section
-│   • course-section-nav                  │    used by all 11 themes
+│   • course-section-nav                  │    used by all 12 themes
 │   • course-social-proof                 │
 │   • course-info-blocks                  │
 │   • course-curriculum                   │

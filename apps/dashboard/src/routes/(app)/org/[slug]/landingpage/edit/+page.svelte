@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { appBrandName } from '$lib/utils/functions/brand';
   import { fly } from 'svelte/transition';
   import type { Component } from 'svelte';
   import { resolve } from '$app/paths';
@@ -33,6 +34,8 @@
     hero: HeaderIcon,
     courses: CourseIcon,
     links: ExploreIcon,
+    highlights: GoalIcon,
+    audiences: ExploreIcon,
     embed: ExternalLinkIcon,
     callout: GoalIcon,
     footer: SettingsIcon
@@ -125,7 +128,7 @@
 </script>
 
 <svelte:head>
-  <title>Landing Page Editor - ClassroomIO</title>
+  <title>Landing Page Editor - {appBrandName()}</title>
 </svelte:head>
 
 <div

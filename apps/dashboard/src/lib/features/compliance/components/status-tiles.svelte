@@ -47,6 +47,7 @@
   };
 
   const counts = $derived(data?.summary.counts ?? null);
+  const allZero = $derived(counts != null && tiles.every((tile) => (counts[tile.key] ?? 0) === 0));
 </script>
 
 <Card.Root class="ui:bg-card">
@@ -55,16 +56,20 @@
     <Card.Description>{$t('compliance.summary.description')}</Card.Description>
   </Card.Header>
   <Card.Content class="pt-0">
-    <div class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
-      {#each tiles as tile (tile.key)}
-        <div class="flex min-w-0 flex-col gap-2">
-          <div class={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full', toneClass[tile.tone])}>
-            <tile.icon class="h-4 w-4" />
+    {#if allZero}
+      <p class="ui:text-muted-foreground text-sm">{$t('compliance.summary.none')}</p>
+    {:else}
+      <div class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
+        {#each tiles as tile (tile.key)}
+          <div class="flex min-w-0 flex-col gap-2">
+            <div class={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full', toneClass[tile.tone])}>
+              <tile.icon class="h-4 w-4" />
+            </div>
+            <p class="ui:text-foreground text-2xl font-semibold tabular-nums">{counts?.[tile.key] ?? 0}</p>
+            <p class="ui:text-muted-foreground text-xs leading-snug">{$t(tile.labelKey)}</p>
           </div>
-          <p class="ui:text-foreground text-2xl font-semibold tabular-nums">{counts?.[tile.key] ?? 0}</p>
-          <p class="ui:text-muted-foreground text-xs leading-snug">{$t(tile.labelKey)}</p>
-        </div>
-      {/each}
-    </div>
+        {/each}
+      </div>
+    {/if}
   </Card.Content>
 </Card.Root>

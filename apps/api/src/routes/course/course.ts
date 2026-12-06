@@ -26,7 +26,13 @@ import {
   getCourseAnalytics,
   updateCourse
 } from '@cio/core/services/course/course';
+import {
+  autoEnrollPublishedCourseQuietly,
+  publicCourseTutors,
+  viewerMemberCourseAccess
+} from '@api/services/course/member-auto-enroll';
 import { getCourseProgressForRequester } from '@api/services/course/progress-access';
+import { requireCourseSlugAccess, viewerFromAuth } from '@api/services/course/course-visibility';
 import { assertCertificateDownloadAllowed, evaluateCourseCertification } from '@api/services/course/completion';
 import { getCourseTags, replaceCourseTags } from '@api/services/tag';
 
@@ -125,16 +131,35 @@ export const courseRouter = new Hono()
   .get('/slug/:slug', zValidator('param', ZCourseGetBySlugParam), async (c) => {
     try {
       const { slug } = c.req.valid('param');
-      const course = await getCourse(undefined, slug);
-
-      if (!course.isPublished) {
-        throw new AppError('Course not found', ErrorCodes.COURSE_NOT_FOUND, 404);
-      }
+      const viewer = viewerFromAuth(c.get('user'), c.get('orgRoles'));
+      await requireCourseSlugAccess(slug, viewer);
+      const course = await getCourse(undefined, slug, viewer.userId ?? undefined);
+      const courseOrg = 'org' in course ? course.org : undefined;
+      const instructorName =
+        course.metadata && typeof course.metadata.instructor?.name === 'string'
+          ? course.metadata.instructor.name
+          : null;
+      const tutors = await publicCourseTutors(course.id, {
+        instructorName,
+        orgName: courseOrg?.name
+      });
+      const viewerCourseAccess = courseOrg
+        ? await viewerMemberCourseAccess({
+            orgId: courseOrg.id,
+            profileId: viewer.userId,
+            orgRoleId: viewer.orgRoles[courseOrg.id],
+            courseId: course.id
+          })
+        : null;
 
       return c.json(
         {
           success: true,
-          data: course
+          data: {
+            ...course,
+            tutors,
+            viewerCourseAccess
+          }
         },
         200
       );
@@ -382,6 +407,7 @@ export const courseRouter = new Hono()
 
           if (result.publishedNow) {
             captureCoursePublished(result.course, user.id, getEventSource(c));
+            await autoEnrollPublishedCourseQuietly(orgId, courseId);
           }
 
           return c.json(
@@ -407,6 +433,10 @@ export const courseRouter = new Hono()
 
         if (publishedNow) {
           captureCoursePublished(result, c.get('user')!.id, getEventSource(c));
+          const publishedOrgId = c.req.header('cio-org-id');
+          if (publishedOrgId) {
+            await autoEnrollPublishedCourseQuietly(publishedOrgId, courseId);
+          }
         }
 
         await emitCoursePublishWebhookEvent(courseId, publishChange, userId);

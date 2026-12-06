@@ -6,6 +6,7 @@ import {
   getOrgStudentLoginsByDayOfWeek,
   getUserLoginStreak,
   getRecentCertifications,
+  getSubmissionsToReview,
   getTotalCertificatesIssued
 } from '@cio/db/queries/dash';
 import { dashLoginActivityKey } from '@api/utils/redis/key-generators';
@@ -20,17 +21,28 @@ import type { OrganisationAnalytics } from '@api/types';
 import { getOrgIdBySiteName } from '@cio/db/queries';
 
 async function loadOrganisationAnalyticsFromDatabase(orgId: string): Promise<OrganisationAnalytics> {
-  const [stats, topCourses, recentCertificationRows, certificateCountRows] = await Promise.all([
+  const [stats, topCourses, recentCertificationRows, certificateCountRows, reviewRows] = await Promise.all([
     getDashOrgStats(orgId),
     getCourseStats(orgId),
     getRecentCertifications(orgId),
-    getTotalCertificatesIssued(orgId)
+    getTotalCertificatesIssued(orgId),
+    getSubmissionsToReview(orgId)
   ]);
+
+  const submissionsToReview = reviewRows.reduce((total, row) => total + Number(row.count), 0);
+  const busiestReviewCourse = reviewRows.reduce<{ courseId: string; count: number } | null>((busiest, row) => {
+    const count = Number(row.count);
+    if (!busiest || count > busiest.count) return { courseId: row.courseId, count };
+
+    return busiest;
+  }, null);
 
   const analytics: OrganisationAnalytics = {
     totalCertificates: certificateCountRows[0]?.count ?? 0,
     numberOfCourses: stats?.[0]?.noOfCourses ?? 0,
     totalStudents: stats?.[0]?.enrolledStudents ?? 0,
+    submissionsToReview,
+    submissionsCourseId: busiestReviewCourse?.courseId ?? null,
     topCourses: topCourses.map((course) => ({
       id: course.courseId,
       title: course.courseTitle,
@@ -75,7 +87,7 @@ export async function getOrganisationAnalytics(
   try {
     const { version, data: cached } = await readOrgStatsVersionAndCache<OrganisationAnalytics>(resolvedOrgId);
 
-    if (!bustCache && cached) {
+    if (!bustCache && cached && typeof cached.submissionsToReview === 'number') {
       return cached;
     }
 

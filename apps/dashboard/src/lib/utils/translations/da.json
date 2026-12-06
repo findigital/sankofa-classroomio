@@ -37,7 +37,8 @@
         "caption": "Vi gør dine kurser, elever og indstillinger klar."
       }
     },
-    "back": "Tilbage"
+    "back": "Tilbage",
+    "source_offer": "View source code"
   },
   "validations": {
     "generic": {
@@ -230,7 +231,7 @@
     },
     "submissions": {
       "success": {
-        "grading": "Bedømmelse gemt og elev underrettet"
+        "grading": "Review saved and student notified"
       }
     },
     "marks": {
@@ -439,7 +440,9 @@
       "tag_updated": "Tag opdateret",
       "course_tags_updated": "Kursusmærker opdateret",
       "fetch_failed": "Tags kunne ikke indlæses",
-      "save_failed": "Tagændringer kunne ikke gemmes"
+      "save_failed": "Tagændringer kunne ikke gemmes",
+      "tag_deleted": "Tag deleted",
+      "delete_failed": "Failed to delete tag"
     },
     "error_update": "Kunne ikke opdatere",
     "token_auth": {
@@ -532,19 +535,40 @@
     },
     "oauth": {
       "revoked": "Appens adgang er fjernet"
+    },
+    "pace": {
+      "load_failed": "Could not load fellow pace.",
+      "save_failed": "Could not save.",
+      "saved": "Safeguarding record saved.",
+      "mentors_saved": "Mentor assignments saved."
+    },
+    "messaging": {
+      "load_failed": "Could not load messages.",
+      "send_failed": "Could not send that message.",
+      "sent": "Message sent.",
+      "blocked": "That message was blocked.",
+      "flagged": "Message flagged.",
+      "muted": "Person muted.",
+      "exported": "Transcript ready.",
+      "keyword_saved": "Keyword saved.",
+      "saved": "Saved.",
+      "accepted": "Notice accepted."
     }
   },
   "explore": {
     "heading": "Udforsk vores kurser",
     "empty_heading": "Intet kursus tilgængeligt",
-    "empty_description": "Der er i øjeblikket ingen offentliggjorte kurser tilgængelige"
+    "empty_description": "Der er i øjeblikket ingen offentliggjorte kurser tilgængelige",
+    "all_enrolled_heading": "Du er tilmeldt alle tilgængelige kurser",
+    "all_enrolled_description": "Alle offentliggjorte kurser er allerede på din konto.",
+    "my_courses": "Mine kurser"
   },
   "exercises": {
     "heading": "Øvelser",
     "not_submitted": "Ikke indsendt",
     "submitted": "Indsendt",
-    "in_progress": "Bedømmelse i gang",
-    "graded": "Bedømt",
+    "in_progress": "Review in progress",
+    "graded": "Reviewed",
     "lesson": "Lektion"
   },
   "my_learning": {
@@ -576,6 +600,7 @@
     "certificates": "Certifikater",
     "exercise": "Motion",
     "community": "Fællesskab",
+    "messages": "Messages",
     "explore": "Udforsk",
     "help": "Hjælp",
     "settings": "Indstillinger",
@@ -606,8 +631,8 @@
     "last_seen": "Sidst set",
     "a_while_ago": "et stykke tid siden",
     "exercises": "Øvelser",
-    "graded": "Bedømt",
-    "not_graded": "Ikke bedømt",
+    "graded": "Reviewed",
+    "not_graded": "Not reviewed",
     "enrolled_courses": "Tilmeldte kurser",
     "enrolled_courses_description": "Alle tilmeldte kurser",
     "overall_course_progress": "Samlet kursusforløb",
@@ -842,8 +867,8 @@
       "no_courses_description": "Tilmeld denne elev for at begynde at spore status.",
       "no_exercises_title": "Ingen øvelser i dette kursus",
       "no_exercises_description": "Tilføj en øvelse til en lektion, og hver elevs forsøg vises her.",
-      "no_grades_title": "Intet bedømt endnu",
-      "no_grades_description": "Karakterer vises, når denne elev afleverer en øvelse.",
+      "no_grades_title": "Nothing reviewed yet",
+      "no_grades_description": "Results appear once this student submits an exercise.",
       "load_failed_title": "Kan ikke indlæse denne elev",
       "load_failed_description": "Noget gik galt under indlæsning af denne elev. Prøv igen.",
       "retry": "Prøv igen",
@@ -1280,7 +1305,9 @@
           "discount": "Rabat",
           "enroll": "Tilmeld dig nu",
           "buy": "Køb nu",
-          "bird": "Early bird tilbud. Køb ASAP"
+          "bird": "Early bird tilbud. Køb ASAP",
+          "go_to_course": "Go to course",
+          "continue_course": "Continue"
         },
         "upload_widget": {
           "title": "Banner-widget",
@@ -1684,7 +1711,7 @@
       "submissions": {
         "title": "Indsendte øvelser",
         "access": {
-          "denied_title": "Du kan ikke bedømme afleveringer for dette kursus",
+          "denied_title": "You can't review submissions for this course",
           "denied_description": "Bed en administrator om at tilføje dig som kursustutor eller som mentor for et hold, der inkluderer dette kursus."
         },
         "grading_modal": {
@@ -1696,8 +1723,8 @@
           "status": "Status",
           "add_comment": "Tilføj kommentar",
           "add_comment_placeholder": "Efterlad en kommentar",
-          "grade_with_ai": "Bedømmelse med AI",
-          "submit_grades": "Indsend karakterer",
+          "grade_with_ai": "Review with AI",
+          "submit_grades": "Submit review",
           "accept_grade": "Accepter",
           "reject_grade": "Afvis",
           "allocated": "Tildelt denne score pga",
@@ -1714,13 +1741,13 @@
         },
         "submission_status": {
           "submitted": "Indsendt",
-          "in_progress": "Igangværende",
-          "graded": "Bedømt"
+          "in_progress": "Afventer gennemgang",
+          "graded": "Reviewed"
         },
         "workflow": {
           "awaiting_manual_hint": "Trænger til manuel gennemgang",
-          "failed_hint": "Automatisk bedømmelse mislykkedes. Flyt denne indsendelse tilbage til Indsendt for at prøve igen.",
-          "invalid_transition": "Denne statusflytning er ikke tilladt af bedømmelsesarbejdsgangen"
+          "failed_hint": "Automatic review failed. Move this submission back to Submitted to retry.",
+          "invalid_transition": "This status move is not allowed by the review workflow"
         },
         "filter": {
           "student": "Student",
@@ -1907,8 +1934,8 @@
                 "attempts_count": "{count} forsøg",
                 "attempt_label": "Forsøg {number}",
                 "date_unknown": "Dato ukendt",
-                "status_awaiting_manual": "Afventer manuel bedømmelse",
-                "status_completed": "Bedømt",
+                "status_awaiting_manual": "Awaiting manual review",
+                "status_completed": "Reviewed",
                 "status_pending": "Afventer",
                 "counts_as_complete": "Tæller som gennemført",
                 "passed": "Bestået",
@@ -1942,7 +1969,7 @@
               "due": "Forfalder pr",
               "no_description": "Ingen beskrivelse",
               "start": "Start",
-              "graded": "Bedømt",
+              "graded": "Reviewed",
               "pending": "Afventer",
               "submitted": "Indsendt",
               "status_pending": "Status: Afventer gennemgang",
@@ -3049,6 +3076,17 @@
           "description": "Eleven tæller efter status for dette kursus."
         },
         "empty_overview_description": "Hold dine medarbejdere kompatible og hold øje med, hvem der står bag."
+      },
+      "staff_only": {
+        "denied_title": "Denne side er for kursusteamet",
+        "denied_description": "Bed en administrator om at tilføje dig som kursusvejleder, hvis du skal administrere kurset."
+      },
+      "load_failure": {
+        "rate_limited_title": "Dette kursus er optaget lige nu",
+        "rate_limited_description": "Der kom for mange forespørgsler på én gang. Vent et øjeblik, og prøv igen. Du er stadig logget ind.",
+        "unavailable_title": "Vi kunne ikke indlæse dette kursus",
+        "unavailable_description": "Noget gik galt under indlæsningen af kurset. Du er stadig logget ind.",
+        "retry": "Prøv igen"
       }
     },
     "search": {
@@ -3145,7 +3183,7 @@
     },
     "creator": {
       "heading": "Hvilket kursus vil du lave?",
-      "placeholder": "Bed ClassroomIO om at oprette et kursus til dig...",
+      "placeholder": "Beskriv det kursus, du vil oprette...",
       "type": {
         "self_paced": "Selv tempo",
         "live_class": "Live klasse"
@@ -3306,7 +3344,18 @@
       "empty_tags": "Ingen tags tilgængelige"
     },
     "page_subtitle": "Hvor lektioner bliver til kurser, og kurser bliver til tilmeldinger.",
-    "load_more": "Indlæs mere"
+    "load_more": "Indlæs mere",
+    "catalog_order": {
+      "action": "Reorder courses",
+      "title": "Course order",
+      "description": "Drag courses into the order people should see. The catalog and home page use this order, then the date the course was created. Saving featured courses on the landing page replaces this order.",
+      "saved": "Course order saved",
+      "save_failed": "Could not save course order",
+      "unpublished": "Unpublished",
+      "empty": "There are no courses to order yet.",
+      "admin_only": "Only an organization admin can reorder courses.",
+      "drag": "Drag to reorder"
+    }
   },
   "ai": {
     "help_me": "Hjælp mig med at skrive",
@@ -3372,7 +3421,7 @@
     "compliance_met": "{completed} af {total} opfyldt",
     "required_courses_completed": "{completed} af {total} obligatoriske kurser gennemført",
     "streak": "Streak",
-    "days_active": "dage aktive",
+    "days_active": "{count, plural, one {day active} other {days active}}",
     "items_done": "{completed} af {total} udført",
     "login_activity_title": "Student login aktivitet",
     "login_activity_description": "Ugens mest aktive dage (sidste 90 dage)",
@@ -3381,7 +3430,18 @@
     "open_academy": "Din akademi",
     "explore_more_courses": "Udforsk flere kurser",
     "view_more": "Se mere",
-    "upcoming_sessions_heading": "Live sessioner"
+    "upcoming_sessions_heading": "Live sessioner",
+    "heading": "Dashboard",
+    "top_courses_empty": "No enrolled courses yet",
+    "top_courses_empty_description": "Publish a course and enroll a student to see it ranked here.",
+    "pace_overdue": "Overdue",
+    "pace_overdue_description": "Fellows with work past its due date",
+    "pace_quiet": "Gone quiet",
+    "pace_quiet_description": "Fellows with no recent activity",
+    "pace_minors": "Under 18",
+    "pace_minors_description": "Fellows who are under 18",
+    "submissions_to_review": "Submissions to review",
+    "submissions_to_review_description": "Submitted work that has not been graded"
   },
   "schedule": {
     "title": "Dit skema",
@@ -3556,7 +3616,8 @@
     "loading_state": "Tag dig til næste side, vent venligst.",
     "org_loading_state": "Tager dig til din organisation...",
     "add_organization": "+ Tilføj organisation",
-    "goto_dashboard": "Dashboard"
+    "goto_dashboard": "Dashboard",
+    "go_to_dashboard": "Gå til dashboard"
   },
   "add_org": {
     "create_org": "Opret organisation",
@@ -3655,7 +3716,7 @@
     "widgets": "Widgets",
     "stats": "Statistik",
     "analytics": "Analyse",
-    "compliance": "Overholdelse",
+    "compliance": "Fellowship requirements",
     "cohorts": "Kohorter",
     "exit_course": "Forlad dette kursus",
     "exit_cohort": "Forlad denne kohorte",
@@ -3667,12 +3728,14 @@
     "back_to_app": "Tilbage til app",
     "create": "Opret",
     "distribute": "Fordel",
-    "tools": "Værktøjer"
+    "tools": "Værktøjer",
+    "pace": "Fellow pace",
+    "messages": "Messages"
   },
   "media_manager": {
-    "page_title": "Medieadministrator - ClassroomIO",
+    "page_title": "Medieadministrator",
     "heading": "Mediemanager",
-    "empty": "Ingen aktiver fundet",
+    "empty": "No files yet",
     "usage": {
       "title": "Hvor brugt",
       "description": "Aktuelle brugsreferencer for",
@@ -3825,7 +3888,7 @@
     "common": {
       "not_available": "N/A"
     },
-    "empty_description": "Aktivet findes ikke eller er ikke tilgængeligt i denne organisation.",
+    "empty_description": "Upload your first file.",
     "page_subtitle": "Hold filer, videoer og links til dine kurser samlet i ét bibliotek.",
     "thumbnails": {
       "manage_title": "Administrer thumbnails",
@@ -3889,7 +3952,7 @@
     "integrations": {
       "heading": "Telegram",
       "sub_heading": "Tilslut din konto til telegram for at få besked om enhver ændring i applikationen.",
-      "step_authenticate": "Trin 1: Godkend din konto via ClassroomIO-bot.",
+      "step_authenticate": "Step 1: Authenticate your account via the Telegram bot.",
       "open_bot_button": "Åbn Bot",
       "step_chatId": "Trin 2: Indtast det chat-id, du har fået af botten.",
       "connect_button": "Forbind",
@@ -4043,7 +4106,11 @@
             "cta_label": "CTA-etiket",
             "cta_href": "CTA-URL",
             "cta_default_label": "Udforsk mere",
-            "max_reached": "Op til 6 kolonner"
+            "max_reached": "Op til 6 kolonner",
+            "logo": "Logo URL",
+            "logo_placeholder": "Logo URL",
+            "intro": "Column intro",
+            "intro_placeholder": "Optional intro under the heading"
           },
           "bottom": {
             "legend": "Nederste række",
@@ -4073,7 +4140,9 @@
           "action_label_default": "Kom i gang",
           "action_label_placeholder": "Knap tekst",
           "action_href": "Knap link",
-          "action_href_placeholder": "https://..."
+          "action_href_placeholder": "https://...",
+          "quote": "Pull quote",
+          "quote_attribution": "Quote attribution"
         },
         "navigation": {
           "add": "Tilføj navigationslink",
@@ -4113,15 +4182,19 @@
           "navigation": "Navigation",
           "navigation_desc": "Links vist i landingssidehovedet.",
           "callout": "Billedforklaring",
-          "callout_desc": "Valgfrit reklamebanner vises efter kurser.",
+          "callout_desc": "Optional promotional banner. Most themes place it after courses. Sankofa places it before the catalog.",
           "embed": "Integrer",
-          "embed_desc": "Valgfri iframe-sektion vist efter kurser.",
+          "embed_desc": "Optional iframe section. Most themes place it after courses. Sankofa places it before the catalog.",
           "footer": "Sidefod",
           "footer_desc": "Brandlinje, sociale medier, linkkolonner og juridisk bundrække.",
           "links": "Links",
-          "links_desc": "Valgfri blok af eksterne links (hjælpecenter, fællesskab, webinarer) vist efter kurser.",
+          "links_desc": "Optional block of external links (help center, community, webinars). Most themes place it after courses. Sankofa places it near the top of the page.",
           "courses": "Kurser",
-          "courses_desc": "Træk for at indstille rækkefølgen af ​​offentliggjorte kurser på landingssiden."
+          "courses_desc": "Træk for at indstille rækkefølgen af ​​offentliggjorte kurser på landingssiden.",
+          "highlights": "Path",
+          "highlights_desc": "Optional steps for the Sankofa theme, such as a program timeline.",
+          "audiences": "Join",
+          "audiences_desc": "Shown on the Sankofa theme. The label is the header link. With a URL, the card uses the open heading, blurb, and button, and the link goes to that URL. With no URL, the header link scrolls to the card, and the card uses the closed heading and blurb with no button. Turn an entry off to hide it. Use /apply and /mentor when those pages exist."
         },
         "links": {
           "toggle": "Vis linksafsnittet",
@@ -4146,7 +4219,7 @@
           "card_icon": "Ikon",
           "add_card": "Tilføj linkkort",
           "remove_card": "Fjern kortet",
-          "max_reached": "Op til 3 kort",
+          "max_reached": "Op til 4 kort",
           "icons": {
             "help_circle": "Hjælp og support",
             "life_buoy": "Support",
@@ -4169,6 +4242,34 @@
           "popover_empty": "Ingen offentliggjorte kurser tilgængelige.",
           "search_no_results": "Ingen kurser matcher din søgning.",
           "search_placeholder": "Søg efter kurser..."
+        },
+        "highlights": {
+          "toggle": "Show path section",
+          "heading": "Heading",
+          "heading_default": "Six quarters",
+          "heading_placeholder": "Six quarters. Eighteen modules.",
+          "description": "Description",
+          "description_placeholder": "Optional description",
+          "item_title": "Step title",
+          "item_description": "Step description",
+          "add": "Add step",
+          "remove": "Remove step",
+          "max_reached": "Up to 6 steps"
+        },
+        "audiences": {
+          "apply_legend": "Next cohort",
+          "mentor_legend": "Mentors",
+          "toggle": "Show this entry",
+          "label": "Label",
+          "href": "URL",
+          "href_hint": "Leave blank until the form or page is ready. A blank URL keeps the header link and shows the closed heading and blurb, with no button.",
+          "heading": "Open heading",
+          "blurb": "Open blurb",
+          "cta": "Open button",
+          "pending_heading": "Closed heading",
+          "pending_blurb": "Closed blurb",
+          "apply_label_default": "Apply",
+          "mentor_label_default": "Mentor"
         }
       },
       "content": {
@@ -4223,13 +4324,17 @@
           "quartz": {
             "title": "Kvarts",
             "description": "Monokromt fint gitter, linjerede rækker, fastlåst indskrivningsskinne"
+          },
+          "sankofa": {
+            "title": "Sankofa",
+            "description": "Warm paper, serif headlines, and a dark fellowship panel"
           }
         }
       },
       "gallery": {
         "heading": "Populære temaer",
         "description": "Lavet med kernefunktioner, du nemt kan tilpasse - ingen kodning nødvendig.",
-        "by_classroomio": "af ClassroomIO",
+        "by_classroomio": "Example",
         "add": "Tilføj",
         "upgrade": "Opgrader",
         "apply_theme": "Anvend tema",
@@ -4418,6 +4523,27 @@
         "internal_enrollment_only": {
           "label": "Kun intern tilmelding",
           "description": "Når det er aktiveret, kan kun eksisterende medlemmer af din organisation tilmelde sig dine kurser. Alle andre skal inviteres - de kan ikke selv tilmelde sig fra en kursusside, selv når kurset er åbent for nye studerende."
+        },
+        "members_only_catalog": {
+          "label": "Members-only catalog",
+          "description": "When enabled, only members of this organization see courses on the landing page and course list. Everyone else sees an empty catalog. Visitors who are not signed in can sign in. Signed-in users who are not members still cannot see the courses."
+        },
+        "hide_course_pricing": {
+          "label": "Hide course prices",
+          "description": "Hide prices, the pricing filter, and Free labels on the catalog and course cards. Prices stay hidden until you turn this off."
+        },
+        "show_course_type_filter": {
+          "label": "Show course type filter",
+          "description": "Show course types that have published courses, such as live class and self-paced, as catalog filters."
+        },
+        "catalog_filter_groups": {
+          "label": "Catalog filter groups",
+          "description": "Choose which tag groups appear as catalog filters. Every group is included until you pick a subset.",
+          "empty": "Tag groups will show up here after they are created."
+        },
+        "auto_enroll_members": {
+          "label": "Enroll members in every published course",
+          "description": "Students in this organization are added to every published course. They open the course instead of enrolling. This stays on while the members-only catalog is on, unless you turn it off."
         }
       },
       "login": {
@@ -4516,7 +4642,8 @@
       "toggles": {
         "courseCompletion": {
           "label": "Kursusafslutning og certifikater",
-          "description": "Send e-mail til studerende, når de gennemfører et kursus og opnår et certifikat."
+          "description": "Send e-mail til studerende, når de gennemfører et kursus og opnår et certifikat.",
+          "description_learner": "Email you when you complete a course and earn a certificate."
         },
         "enrollmentWelcome": {
           "label": "Velkomst-e-mails ved tilmelding",
@@ -4524,27 +4651,32 @@
         },
         "session": {
           "label": "Påmindelser og opdateringer om livesessioner",
-          "description": "Send e-mail til studerende før livesessioner og når sessionsdetaljer ændres."
+          "description": "Send e-mail til studerende før livesessioner og når sessionsdetaljer ændres.",
+          "description_learner": "Email you before live sessions and when session details change."
         },
         "cohortReminder": {
           "label": "Påmindelser om kohortemål",
-          "description": "Send e-mail til studerende om kommende eller overskredne kohortlæringsmål."
+          "description": "Send e-mail til studerende om kommende eller overskredne kohortlæringsmål.",
+          "description_learner": "Email you about upcoming or overdue cohort goals."
         },
         "quizAssigned": {
           "label": "Øvelse tildelt",
-          "description": "Send e-mail til studerende, når en øvelse tildeles eller påmindes."
+          "description": "Send e-mail til studerende, når en øvelse tildeles eller påmindes.",
+          "description_learner": "Email you when an exercise is assigned."
         },
         "newsfeed": {
           "label": "Kursusmeddelelser og kommentarer",
-          "description": "Send e-mail til kursusmedlemmer om nye opslag og kommentarer på nyhedsfeedet."
+          "description": "Send e-mail til kursusmedlemmer om nye opslag og kommentarer på nyhedsfeedet.",
+          "description_learner": "Email you about new posts and comments."
         },
         "gradingResult": {
-          "label": "Bedømmelsesresultater",
-          "description": "Send e-mail til studerende, når deres aflevering er bedømt eller opdateret."
+          "label": "Review results",
+          "description": "Email students when their submission is reviewed or updated.",
+          "description_learner": "Email you when a submission is reviewed or updated."
         },
         "newSubmission": {
-          "label": "Nye afleveringer til bedømmelse",
-          "description": "Send e-mail til undervisere, når en studerende afleverer arbejde, der skal bedømmes."
+          "label": "New submissions to review",
+          "description": "Email tutors when a student submits work that needs review."
         },
         "newStudent": {
           "label": "Ny studerende tilmelder sig",
@@ -4578,7 +4710,7 @@
           "description": "Tilmeldinger, afleveringer, lektioner, meddelelser og gennemførelser i dine kurser."
         }
       },
-      "personal_page_subtitle": "Vælg hvilke e-mailnotifikationer du modtager fra ClassroomIO."
+      "personal_page_subtitle": "Choose which emails you receive."
     },
     "account": {
       "language": "Sprog",
@@ -4625,7 +4757,7 @@
         "quizAssigned": "Quiz tildelt",
         "sessionReminder": "Live session påmindelse",
         "sessionUpdated": "Live session opdateret",
-        "submissionGraded": "Indsendelse bedømt",
+        "submissionGraded": "Submission reviewed",
         "newsfeedPost": "Kursus nyhedsfeed indlæg"
       },
       "descriptions": {
@@ -4967,7 +5099,7 @@
     "confirm_link_suffix": "for at bekræfte din e-mail"
   },
   "public_courses": {
-    "page_title": "Kurser - ClassroomIO",
+    "page_title": "Kurser",
     "heading": "Kurser",
     "subtitle": "Gennemse alle offentliggjorte kurser",
     "clear_filters": "Ryd filtre",
@@ -4981,7 +5113,7 @@
     },
     "filters": {
       "title": "Filtrer efter tags",
-      "help": "Vælg et eller flere tags for at filtrere kurser",
+      "help": "Filter by the options shown, or search by name",
       "empty": "Ingen tags tilgængelige endnu",
       "tags_title": "Tags",
       "types_title": "Typer",
@@ -4992,10 +5124,16 @@
       "pricing_paid": "Betalt",
       "selected": "Valgt:",
       "save_changes": "Gem ændringer"
-    }
+    },
+    "catalog_locked": {
+      "title": "This catalog is for members",
+      "description": "Only members of this academy can browse courses here. Sign in with a member account, or ask an administrator for access.",
+      "sign_in": "Sign in"
+    },
+    "member_sign_in": "Sign in"
   },
   "tags_admin": {
-    "page_title": "Mærker - ClassroomIO",
+    "page_title": "Mærker",
     "heading": "Mærker",
     "create": "Opret",
     "tag_modal": {
@@ -5040,16 +5178,22 @@
       "edit_tag": "Rediger tag",
       "save": "Gem",
       "cancel": "Annuller",
-      "actions_menu": "Tag handlinger"
+      "actions_menu": "Tag handlinger",
+      "delete_tag": "Delete tag",
+      "actions_for": "Actions for {name}"
     },
     "common": {
       "not_available": "N/A"
     },
-    "page_subtitle": "Organiser kurser med etiketter, så filtre og lister er nemme at overskue."
+    "page_subtitle": "Organiser kurser med etiketter, så filtre og lister er nemme at overskue.",
+    "delete": {
+      "title": "Delete tag",
+      "description": "Delete {name}? It will be removed from courses and catalog filters."
+    }
   },
   "invite": {
     "organization": {
-      "page_title": "Tilmeld dig {orgName} på ClassroomIO",
+      "page_title": "Tilmeld dig {orgName}",
       "invitation_student": "Du er blevet inviteret til {orgName} som elev.",
       "invitation_teacher": "Du er blevet inviteret til {orgName} som lærer.",
       "invitation_admin": "Du er blevet inviteret til {orgName} som administrator.",
@@ -5077,7 +5221,7 @@
       "loading": "Indlæser invitation..."
     },
     "link": {
-      "page_title": "Tilmeld dig {orgName} på ClassroomIO",
+      "page_title": "Tilmeld dig {orgName}",
       "invitation_student": "Du er blevet inviteret til at deltage i {orgName} som elev.",
       "invitation_teacher": "Du er blevet inviteret til at deltage i {orgName} som lærer.",
       "invitation_admin": "Du er blevet inviteret til at deltage i {orgName} som administrator.",
@@ -5261,7 +5405,7 @@
         "course_completed": "En studerende gennemfører et kursus",
         "course_certificate_issued": "Et certifikat opnås",
         "course_submission_created": "En opgaveaflevering oprettes",
-        "course_submission_status_changed": "Status for en aflevering ændres, f.eks. når den bedømmes",
+        "course_submission_status_changed": "A submission status changes, such as when it is reviewed",
         "lesson_completion_updated": "En lektion markeres som fuldført eller nulstilles",
         "exercise_completion_updated": "En opgave fuldføres eller nulstilles",
         "compliance_record_status_changed": "En studerendes overholdelsesstatus ændres",
@@ -5804,8 +5948,8 @@
     }
   },
   "compliance": {
-    "title": "Overholdelse",
-    "subtitle": "Spor certificeringsstatus på tværs af alle overholdelseskurser i din organisation.",
+    "title": "Fellowship requirements",
+    "subtitle": "Track each fellow's required courses.",
     "learners": {
       "heading": "studerende",
       "subtitle": "{count, number} matcher",
@@ -5819,7 +5963,7 @@
     "courses": {
       "heading": "Kurser",
       "description": "Overholdelseskurser med elevstatus tæller",
-      "empty": "Ingen compliance-kurser endnu",
+      "empty": "No fellowship requirements yet",
       "course": "Kursus",
       "learners": "studerende",
       "completion": "Fuldførelse"
@@ -5851,7 +5995,8 @@
     },
     "summary": {
       "heading": "Studerendes status",
-      "description": "Tæller på tværs af elever i alle compliance-kurser."
+      "description": "Tæller på tværs af elever i alle compliance-kurser.",
+      "none": "No fellowship requirement records yet."
     }
   },
   "public_course": {
@@ -5861,7 +6006,7 @@
       "practice_again": "Øv igen",
       "attempt_option": "Forsøg {attemptNumber} - {correct}/{total}",
       "attempts_select_aria": "Dine forsøg",
-      "privacy_hint": "Bedømmes øjeblikkeligt i din browser - intet indsendes.",
+      "privacy_hint": "Reviewed instantly in your browser — nothing is submitted.",
       "summary_template": "Du fik [[korrekt]] / [[total]] korrekt."
     },
     "powered_by": {
@@ -6300,7 +6445,7 @@
       "disabled": "Invitationslink deaktiveret"
     },
     "join": {
-      "page_title": "Tilmeld dig {resourceName} på ClassroomIO",
+      "page_title": "Tilmeld dig {resourceName}",
       "invitation": "Du er blevet inviteret til at deltage i {resourceName} på {orgName}.",
       "course_button": "Tilmeld dig kurset",
       "cohort_button": "Tilmeld dig kohorte",
@@ -6434,7 +6579,7 @@
       "certificate": "Certifikat aktiveret",
       "deadline": "Frist {date}",
       "sequential": "Lektionerne låses op i rækkefølge",
-      "grading": "En vejleder bedømmer afleveringer",
+      "grading": "A tutor reviews submissions",
       "comments_off": "Lektionens kommentarer er slået fra",
       "lesson_download": "Elever kan downloade lektioner",
       "self_enrollment": "Eleverne kan selv være med",
@@ -6590,8 +6735,8 @@
   },
   "oauth": {
     "consent": {
-      "page_title": "Forbind en app til ClassroomIO",
-      "title": "Forbind {client} til ClassroomIO",
+      "page_title": "Forbind en app til {brand}",
+      "title": "Forbind {client} til {brand}",
       "subtitle": "Vælg det arbejdsområde, {client} må have adgang til.",
       "workspace_label": "Arbejdsområde",
       "no_workspaces_title": "Intet arbejdsområde tilgængeligt",
@@ -6689,5 +6834,138 @@
     },
     "close": "Luk",
     "dismiss": "Forstået"
+  },
+  "pace": {
+    "page_title": "Fellow pace",
+    "heading": "Fellow pace",
+    "subtitle": "Flags fellows with no activity for {days} days, or with work still outstanding after its due date.",
+    "forbidden": "Fellows cannot view this page.",
+    "empty": "No fellows match this cohort and course.",
+    "loading": "Loading…",
+    "ratio": "{completed}/{required}",
+    "last_activity_never": "No activity yet",
+    "last_activity_today": "Today",
+    "last_activity_days": "{days, plural, one {# day ago} other {# days ago}}",
+    "minor_yes": "Under 18",
+    "minor_no": "18 or over",
+    "filters": {
+      "all_cohorts": "All cohorts",
+      "all_courses": "All courses",
+      "quiet_days": "Quiet after (days)"
+    },
+    "columns": {
+      "fellow": "Fellow",
+      "mentors": "Mentors",
+      "last_activity": "Last activity",
+      "lessons": "Lessons",
+      "exercises": "Exercises",
+      "overdue": "Overdue",
+      "flags": "Pace",
+      "minor": "Under 18"
+    },
+    "flags": {
+      "on_pace": "On pace",
+      "gone_quiet": "Gone quiet",
+      "overdue": "Overdue"
+    },
+    "consent": {
+      "none": "None",
+      "pending": "Pending",
+      "granted": "Granted",
+      "revoked": "Revoked"
+    },
+    "mentors": {
+      "open": "Assign mentors",
+      "title": "Assign mentors",
+      "description": "Choose a tutor and the fellows they can see on this page.",
+      "pick": "Choose a mentor",
+      "search": "Search fellows",
+      "save": "Save assignments",
+      "empty": "No tutors are available to assign.",
+      "unassigned": "Unassigned"
+    },
+    "safeguarding": {
+      "open": "Safeguarding",
+      "title": "Safeguarding for {name}",
+      "description": "Guardian contact and consent are visible to organization admins only.",
+      "guardian_heading": "Guardian",
+      "is_minor": "Under 18",
+      "guardian_name": "Guardian name",
+      "guardian_email": "Guardian email",
+      "guardian_phone": "Guardian phone",
+      "consent_heading": "Consent",
+      "consent_status": "Consent status",
+      "consent_date": "Consent date",
+      "notes": "Notes",
+      "audit_heading": "Change history",
+      "audit_empty": "No changes have been recorded.",
+      "audit_unknown": "Unknown editor",
+      "audit_unchanged": "Record saved",
+      "field": {
+        "isMinor": "Under 18",
+        "guardianName": "Guardian name",
+        "guardianEmail": "Guardian email",
+        "guardianPhone": "Guardian phone",
+        "consentStatus": "Consent status",
+        "consentAt": "Consent date",
+        "notes": "Notes"
+      }
+    }
+  },
+  "messaging": {
+    "page_title": "Messages",
+    "heading": "Messages",
+    "subtitle": "Cohort announcements, discussion, and direct messages.",
+    "notice": {
+      "body": "Organization administrators can read messages in this organization, including direct messages.",
+      "accept": "I understand"
+    },
+    "channels": "Your conversations",
+    "all_channels": "All conversations",
+    "empty": "No conversations yet.",
+    "select": "Choose a conversation.",
+    "online": "Online",
+    "offline": "Offline",
+    "supervised": "Supervised",
+    "compose": "Write a message",
+    "send": "Send",
+    "flag": "Flag",
+    "mute": "Mute",
+    "export": "Export",
+    "export_csv": "CSV",
+    "directory": "Direct message",
+    "open": "Open",
+    "keywords": "Keyword list",
+    "keyword_phrase": "Phrase",
+    "keyword_add": "Add keyword",
+    "keyword_flag": "Flag",
+    "keyword_block": "Block",
+    "keyword_remove": "Remove",
+    "cohorts": "Fellow direct messages",
+    "fellow_dm": "Allow fellows in this cohort to message each other",
+    "activity": "Recent activity",
+    "activity_empty": "No messaging activity yet.",
+    "disabled": "Messaging is turned off.",
+    "unread_badge": "{count} unread",
+    "safeguarding": {
+      "heading": "Safeguarding staff",
+      "description": "When a direct message includes someone under 18 and an adult, these administrators are added. Leave this off to add every administrator.",
+      "limit": "Choose who is added",
+      "save": "Save staff",
+      "empty": "No administrators can be added, so these conversations stay closed."
+    }
+  },
+  "app_init": {
+    "account_rate_limited": "For mange forespørgsler. Du er stadig logget ind, og vi prøver igen.",
+    "account_unavailable": "Vi kunne ikke indlæse din konto. Du er stadig logget ind, og vi prøver igen."
+  },
+  "org_landing": {
+    "fellow_log_in": "Fellow log in",
+    "menu": "Menu",
+    "audiences_heading": "Get involved",
+    "future_fellows": "Future fellows",
+    "mentors": "Mentors",
+    "apply_pending": "Applications aren't open yet.",
+    "mentor_pending": "We're not matching mentors yet."
   }
 }

@@ -25,7 +25,8 @@ export type OrgLandingPageTheme =
   | 'terminal'
   | 'editorial'
   | 'vibrant'
-  | 'quartz';
+  | 'quartz'
+  | 'sankofa';
 
 export type CourseItem = {
   id: string;
@@ -54,9 +55,12 @@ export type CourseItem = {
   // Fallbacks for specific templates that might still want to use these
   image?: string;
   link?: string;
+  actionLabel?: string;
+  suppressPrice?: boolean;
   price?: string;
   duration?: string;
   level?: string;
+  outline?: Array<{ label: string; duration?: string }>;
 };
 
 export type LearningPathItem = {
@@ -93,11 +97,12 @@ export type FooterSocialPlatform =
 
 export type FooterSocial = { platform: FooterSocialPlatform; href: string };
 
-export type FooterColumnLink = { id: string; label: string; href: string };
+export type FooterColumnLink = { id: string; label: string; href: string; image?: string };
 
 export type FooterColumn = {
   id: string;
   heading: string;
+  description?: string;
   links: FooterColumnLink[];
   cta?: { label: string; href: string };
 };
@@ -129,6 +134,8 @@ export type LandingPageCallout = {
   enabled?: boolean;
   heading: string;
   description: string;
+  quote?: string;
+  quoteAttribution?: string;
   action: {
     label: string;
     href: string;
@@ -152,6 +159,34 @@ export type LandingPageLinkCard = {
   title: string;
   description: string;
   href: string;
+};
+
+export type LandingPageHighlight = {
+  title: string;
+  description: string;
+};
+
+export type LandingPageHighlights = {
+  enabled?: boolean;
+  heading: string;
+  description?: string;
+  items: LandingPageHighlight[];
+};
+
+export type LandingPageAudienceEntry = {
+  enabled?: boolean;
+  label: string;
+  href?: string;
+  heading?: string;
+  blurb?: string;
+  cta?: string;
+  pendingHeading?: string;
+  pendingBlurb?: string;
+};
+
+export type LandingPageAudiences = {
+  apply?: LandingPageAudienceEntry;
+  mentor?: LandingPageAudienceEntry;
 };
 
 export type LandingPageLinks = {
@@ -185,6 +220,8 @@ export interface OrgLandingPageLabels {
   enrollLabel?: string;
   /** Displayed in place of the price when cost is 0. Default: "Free". */
   freeLabel?: string;
+  /** When true, course cards omit the price, including the free label. */
+  hidePrice?: boolean;
   /** Tag/badge prefix for a featured course (editorial hero, vibrant featured panel). Default: "Featured". */
   featuredLabel?: string;
   /** Filter chip label for "show all" in templates that render a filter bar. Default: "All". */
@@ -231,6 +268,20 @@ export interface OrgLandingPageLabels {
   learnersLabel?: (count: number) => string;
   tracksLabel?: (count: number) => string;
   terminalEnrollLabel?: string;
+  /** Sankofa header label for a signed-out login link. Default: "Fellow log in". */
+  fellowLogInLabel?: string;
+  /** Accessible name for the Sankofa mobile menu button. Default: "Menu". */
+  menuLabel?: string;
+  /** Heading for the Sankofa apply and mentor cards. Default: "Get involved". */
+  audiencesHeading?: string;
+  /** Eyebrow on the apply card. Default: "Future fellows". */
+  futureFellowsLabel?: string;
+  /** Eyebrow on the mentor card. Default: "Mentors". */
+  mentorsLabel?: string;
+  /** Apply card body when that entry is enabled, has no URL, and has no blurb. */
+  applyPendingLabel?: string;
+  /** Mentor card body when that entry is enabled, has no URL, and has no blurb. */
+  mentorPendingLabel?: string;
 }
 
 export type CourseCurriculumItemKind = 'lesson' | 'exercise';
@@ -262,12 +313,19 @@ export type CourseReviewItem = {
   createdAt?: string;
 };
 
+export type CourseInstructorPerson = {
+  name: string;
+  role?: string;
+  imgUrl?: string;
+};
+
 export type CourseInstructor = {
   name: string;
   role?: string;
   imgUrl?: string;
   description?: string;
   coursesNo?: number;
+  people?: CourseInstructorPerson[];
 };
 
 export type LandingPrimaryAction = {
@@ -361,6 +419,8 @@ export interface CourseLandingPageLabels {
   reviewsAverageLabel?: (count: number) => string;
   pricingEyebrow?: string;
   freeLabel?: string;
+  /** When true, the course page omits the pricing section, its nav tab, and the price. */
+  hidePrice?: boolean;
   pricingRewardLabel?: string;
   chipsSkillsEyebrow?: string;
   chipsSkillsHeading?: string;
@@ -446,6 +506,8 @@ export interface OrgLandingPageProps {
   hasMoreCourses?: boolean;
   /** When false, templates suppress the empty catalog state while courses are still loading. */
   coursesLoaded?: boolean;
+  /** When false, templates omit the catalog section. Omitted means the catalog is shown. */
+  showCourses?: boolean;
   disableCourseLinks?: boolean;
   /**
    * Optional — no `learning_path` API exists yet, so this is undefined on the real,
@@ -458,7 +520,21 @@ export interface OrgLandingPageProps {
   embed?: LandingPageEmbed;
   callout?: LandingPageCallout;
   links?: LandingPageLinks;
+  highlights?: LandingPageHighlights;
+  audiences?: LandingPageAudiences;
   footer: OrgLandingPageFooterConfig;
   /** Optional UI-chrome string overrides (eyebrows, CTA labels, plural-aware meta). */
   labels?: OrgLandingPageLabels;
+  /**
+   * When set, landing themes that render catalog chips use these tag groups
+   * instead of course type. Course type chips appear only when `showCourseTypeFilter` is true.
+   */
+  catalogFilters?: {
+    showCourseTypeFilter: boolean;
+    tagGroups: Array<{
+      id: string;
+      name: string;
+      tags: Array<{ id: string; name: string; slug: string }>;
+    }>;
+  };
 }

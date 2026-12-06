@@ -9,7 +9,8 @@ export type OrgLandingPageTheme =
   | 'terminal'
   | 'editorial'
   | 'vibrant'
-  | 'quartz';
+  | 'quartz'
+  | 'sankofa';
 
 export interface OrgLandingPageNavItem {
   label: string;
@@ -28,11 +29,12 @@ export type FooterSocialPlatform =
 
 export type FooterSocial = { platform: FooterSocialPlatform; href: string };
 
-export type FooterColumnLink = { id: string; label: string; href: string };
+export type FooterColumnLink = { id: string; label: string; href: string; image?: string };
 
 export type FooterColumn = {
   id: string;
   heading: string;
+  description?: string;
   links: FooterColumnLink[];
   cta?: { label: string; href: string };
 };
@@ -65,6 +67,8 @@ export interface OrgLandingPageCallout {
   enabled: boolean;
   heading: string;
   description: string;
+  quote?: string;
+  quoteAttribution?: string;
   action: {
     label: string;
     href: string;
@@ -88,6 +92,34 @@ export interface OrgLandingPageLinkCard {
   title: string;
   description: string;
   href: string;
+}
+
+export interface OrgLandingPageHighlight {
+  title: string;
+  description: string;
+}
+
+export interface OrgLandingPageHighlights {
+  enabled?: boolean;
+  heading: string;
+  description?: string;
+  items: OrgLandingPageHighlight[];
+}
+
+export interface OrgLandingPageAudienceEntry {
+  enabled?: boolean;
+  label: string;
+  href?: string;
+  heading?: string;
+  blurb?: string;
+  cta?: string;
+  pendingHeading?: string;
+  pendingBlurb?: string;
+}
+
+export interface OrgLandingPageAudiences {
+  apply?: OrgLandingPageAudienceEntry;
+  mentor?: OrgLandingPageAudienceEntry;
 }
 
 export interface OrgLandingPageLinks {
@@ -130,6 +162,8 @@ export interface OrgLandingPageJson {
   embed?: OrgLandingPageEmbed;
   callout?: OrgLandingPageCallout;
   links?: OrgLandingPageLinks;
+  highlights?: OrgLandingPageHighlights;
+  audiences?: OrgLandingPageAudiences;
 }
 
 export interface OrgTeamMember {
