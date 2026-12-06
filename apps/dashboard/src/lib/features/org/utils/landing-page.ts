@@ -536,13 +536,14 @@ function normalizeHighlights(raw: unknown): OrgLandingPageJson['highlights'] {
 
     return [{ title, description: normalizeText(item.description, '') }];
   });
+  const description = normalizeText(raw.description, '') || undefined;
 
-  if (items.length === 0) return undefined;
+  if (items.length === 0 && !description) return undefined;
 
   return {
     enabled: raw.enabled !== false,
     heading,
-    description: normalizeText(raw.description, '') || undefined,
+    description,
     items
   };
 }
