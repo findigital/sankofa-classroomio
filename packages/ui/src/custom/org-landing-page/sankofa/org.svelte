@@ -110,7 +110,7 @@
       apply,
       'apply',
       labels?.futureFellowsLabel || 'Future fellows',
-      labels?.applyPendingLabel || "Applications aren't open yet."
+      labels?.applyPendingLabel || "Applications aren't open yet. Check back soon."
     );
     const mentorCard = audienceCard(
       mentor,
@@ -331,16 +331,9 @@
                 </p>
               {/if}
               {#if callout.quote?.trim()}
-                <figure class="ui:mt-8 ui:border-l-2 ui:border-[var(--landing-accent)] ui:pl-5">
-                  <blockquote class="ui:m-0 ui:text-xl ui:leading-snug ui:font-medium" style={displayFont}>
-                    {callout.quote}
-                  </blockquote>
-                  {#if callout.quoteAttribution?.trim()}
-                    <figcaption class="ui:mt-3 ui:text-sm ui:text-[var(--landing-fg-muted)]">
-                      {callout.quoteAttribution}
-                    </figcaption>
-                  {/if}
-                </figure>
+                <p class="ui:mt-8 ui:mb-0 ui:text-xl ui:leading-snug ui:font-medium" style={displayFont}>
+                  {callout.quote}
+                </p>
               {/if}
               {#if showCalloutAction}
                 <div class="ui:mt-8">

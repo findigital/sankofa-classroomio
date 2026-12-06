@@ -21,7 +21,7 @@ export const applicationReceivedEmail = defineEmail({
     const content = `
       <p>Hi ${name},</p>
       <p>We received your ${formTitle}.</p>
-      <p>Your reference is <strong>${submissionId}</strong>. Keep it if you need to ask about your application.</p>
+      <p>Your reference number is <strong>${submissionId}</strong>. Keep it if you need to ask about your application.</p>
     `;
 
     return getDefaultTemplate(content, fields.branding);

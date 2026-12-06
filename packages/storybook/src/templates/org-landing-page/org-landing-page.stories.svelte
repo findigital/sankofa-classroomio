@@ -1,5 +1,6 @@
 <script module>
   import { defineMeta } from '@storybook/addon-svelte-csf';
+  import { eastRiverHeroSubheading } from '@cio/utils/constants/east-river-program';
   import {
     MinimalLandingPage,
     BoldLandingPage,
@@ -103,8 +104,7 @@
     hero={{
       eyebrow: 'Ward 7, Washington DC. Ages 16 to 24.',
       heading: 'Build a business that lifts Ward 7.',
-      subheading:
-        'An 18 month fellowship for young people in Ward 7. Fellows build a venture that serves their community, learn the money skills that give it staying power, and work toward a $10,000 investment portfolio. Certifications are part of the path.',
+      subheading: eastRiverHeroSubheading(),
       primaryAction: { label: 'See the path', href: '#path' },
       image: '',
       stats: [
@@ -125,7 +125,7 @@
           icon: 'book-open',
           title: 'Certifications',
           description:
-            'Industry credentials from partners like IBM SkillsBuild that you can put to work in your business.',
+            'Industry credentials from partners like IBM SkillsBuild, ready to put to work in your business.',
           href: '#partners'
         },
         {
@@ -152,9 +152,8 @@
       enabled: true,
       heading: 'Why East River',
       description:
-        'East River is a fellowship for young people in Ward 7. Fellows build community impact businesses, learn financial literacy with staying power, and grow through youth empowerment. Certifications are part of the path.',
-      quote: 'Build a business that stays in Ward 7.',
-      quoteAttribution: 'East River Entrepreneur Fellowship',
+        'East River is a fellowship for young people in Ward 7. Fellows build businesses that serve their community and learn the money skills that make them last. They earn industry certifications along the way.',
+      quote: 'Built in Ward 7. Built to last.',
       action: { label: 'Meet the partners', href: '#partners' }
     }}
     audiences={{
@@ -165,7 +164,7 @@
         blurb: 'For ages 16 to 24. Eighteen months, one Saturday a month at The Manifest Station.',
         cta: 'Start your application',
         pendingHeading: 'The next cohort opens soon',
-        pendingBlurb: "Applications aren't open yet."
+        pendingBlurb: "Applications aren't open yet. Check back soon."
       },
       mentor: {
         enabled: true,
@@ -187,6 +186,8 @@
         {
           id: 'partners',
           heading: 'Partners',
+          description:
+            'The fellowship is run by the East River Family Strengthening Collaborative (ERFSC). Our partners bring the training, the tools, and the network.',
           links: [
             {
               id: 'ibm',

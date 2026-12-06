@@ -10,3 +10,4 @@ export * from './b64-envelope';
 export * from './live-session-reminder';
 export * from './webhook';
 export * from './application';
+export * from './east-river-program';

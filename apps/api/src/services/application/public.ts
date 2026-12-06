@@ -125,8 +125,8 @@ export async function getPublicApplication(siteName: string, audience: Applicati
   return {
     phase,
     openLabel: opensAt ? applicationsOpenLabel(opensAt, form?.timezone) : '',
-    closedLabel: 'Applications closed',
-    unpublishedLabel: 'Applications are not open yet.',
+    closedLabel: 'Applications are closed for this cohort.',
+    unpublishedLabel: "Applications aren't open yet. Check back soon.",
     missingLabel: 'Applications are not available.',
     form: form
       ? {
@@ -345,7 +345,7 @@ export async function submitApplication(
   const consentRequired = requiresGuardianConsent(age);
   if (consentRequired && !body.consent) {
     throw new ApiAppError(
-      'A parent or guardian must consent before this application can be submitted.',
+      'Complete the parent or guardian consent to submit.',
       ErrorCodes.APPLICATION_CONSENT_REQUIRED,
       400
     );

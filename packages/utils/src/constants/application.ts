@@ -36,7 +36,7 @@ export const APPLICATION_FILE_MAX_BYTES = 10 * 1024 * 1024;
 export const APPLICATION_TIME_ZONE = 'America/New_York';
 
 export const DEFAULT_GUARDIAN_CONSENT_STATEMENT =
-  'I am the parent or guardian of this applicant. I consent to their participation in the East River Entrepreneur Fellowship application and to East River contacting me about this application. The information I provided is accurate.';
+  "I am this applicant's parent or guardian. I consent to them applying to the East River fellowship and to East River contacting me about this application. The information I provided is accurate.";
 
 export const FELLOW_APPLICATION_FORM_ID = 'c0e2f001-0000-4000-8000-000000000001';
 export const MENTOR_APPLICATION_FORM_ID = 'c0e2f001-0000-4000-8000-000000000002';
