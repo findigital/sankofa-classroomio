@@ -12,9 +12,17 @@
 
   const displayFont = 'font-family: var(--landing-mono-family); letter-spacing: -0.04em;';
 
-  const headingWords = $derived(hero.heading.trim().split(/\s+/).filter(Boolean));
-  const accentWord = $derived(headingWords.length > 1 ? headingWords[headingWords.length - 1] : '');
-  const headingLead = $derived(accentWord ? headingWords.slice(0, -1).join(' ') : hero.heading.trim());
+  const trimmedHeading = $derived(hero.heading.trim());
+  const headingWords = $derived(trimmedHeading.split(/\s+/).filter(Boolean));
+  const wardAccent = 'Ward 7.';
+  const accentWord = $derived(
+    trimmedHeading.endsWith(wardAccent) && trimmedHeading.length > wardAccent.length
+      ? wardAccent
+      : headingWords.length > 1
+        ? headingWords[headingWords.length - 1]
+        : ''
+  );
+  const headingLead = $derived(accentWord ? trimmedHeading.slice(0, -accentWord.length).trimEnd() : trimmedHeading);
 
   const subParts = $derived(hero.subheading.split(/\n\s*\n/));
   const displayLine = $derived(subParts.length > 1 ? subParts[0].trim() : '');
