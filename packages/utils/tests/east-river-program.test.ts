@@ -7,9 +7,13 @@ import {
   EAST_RIVER_MENTOR_FORM_TITLE,
   EAST_RIVER_PROGRAM,
   eastRiverApplicationReceivedSubject,
+  eastRiverCommitmentFitQuestion,
+  eastRiverCommitmentQuestion,
   eastRiverDossierStats,
+  eastRiverFellowFormDescription,
   eastRiverGuardianConsent,
   eastRiverHeroSubheading,
+  eastRiverParticipationObstacleQuestion,
   eastRiverPathDescription
 } from '../src/constants/east-river-program';
 
@@ -44,6 +48,9 @@ describe('East River program copy', () => {
     expect(eastRiverGuardianConsent()).toContain('applying to the East River Entrepreneur Fellowship');
     expect(EAST_RIVER_FELLOW_FORM_TITLE).toBe('East River Entrepreneur Fellowship Application, Cohort 2');
     expect(EAST_RIVER_MENTOR_FORM_TITLE).toBe('East River Entrepreneur Fellowship Mentor Application');
+    expect(eastRiverCommitmentQuestion()).toBe('Are you able to commit to the full 11-month fellowship if selected?');
+    expect(eastRiverFellowFormDescription()).toContain('commit to the full 11-month fellowship');
+    expect(eastRiverFellowFormDescription()).not.toMatch(/two years/);
   });
 
   it('keeps the seeded landing and forms on the same name and length', () => {
@@ -55,12 +62,17 @@ describe('East River program copy', () => {
     expect(followUp).toContain(EAST_RIVER_FELLOW_FORM_TITLE);
     expect(followUp).toContain(EAST_RIVER_MENTOR_FORM_TITLE);
     expect(followUp).toContain('"label":"Length","value":"11-month"');
-    expect(followUp).not.toMatch(/18-month|July 2026|Jul 2026|Six quarters|18 modules|"Quarters"/);
+    expect(followUp).toContain(eastRiverCommitmentQuestion());
+    expect(followUp).toContain(eastRiverCommitmentFitQuestion());
+    expect(followUp).toContain(eastRiverParticipationObstacleQuestion());
+    expect(followUp).toContain(eastRiverFellowFormDescription());
+    expect(followUp).not.toMatch(/18-month|July 2026|Jul 2026|Six quarters|18 modules|"Quarters"|two years|two year/);
 
     for (const migrationPath of migrationPaths) {
       const migration = readFileSync(migrationPath, 'utf8');
       expect(migration).toContain(hero);
-      expect(migration).not.toMatch(/18-month|July 2026 through December 2027|Jul 2026 to Dec 2027/);
+      expect(migration).toContain(eastRiverCommitmentQuestion());
+      expect(migration).not.toMatch(/18-month|July 2026 through December 2027|Jul 2026 to Dec 2027|two years|two year/);
     }
   });
 });

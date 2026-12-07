@@ -69,5 +69,21 @@ export function eastRiverGuardianConsent(program: EastRiverProgramCopy = EAST_RI
   return `I am this applicant's parent or guardian. I consent to them applying to the ${program.name} and to East River contacting me about this application. The information I provided is accurate.`;
 }
 
+export function eastRiverFellowFormDescription(program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {
+  return `Draft for review. Cohort 2 application to the ${program.name} for young people ages 16 to 24 who live in Ward 7 and can commit to the full ${program.length} fellowship. Some option lists are incomplete and marked for admin review.`;
+}
+
+export function eastRiverCommitmentQuestion(program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {
+  return `Are you able to commit to the full ${program.length} fellowship if selected?`;
+}
+
+export function eastRiverCommitmentFitQuestion(program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {
+  return `What makes you a strong fit for the full ${program.length} fellowship focused on learning, growth, and follow through?`;
+}
+
+export function eastRiverParticipationObstacleQuestion(program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {
+  return `Is there anything that could make it difficult to fully participate for the full ${program.length} fellowship?`;
+}
+
 export const EAST_RIVER_FELLOW_FORM_TITLE = `${EAST_RIVER_PROGRAM.name} Application, Cohort 2`;
 export const EAST_RIVER_MENTOR_FORM_TITLE = `${EAST_RIVER_PROGRAM.name} Mentor Application`;
