@@ -12,6 +12,7 @@ import {
   eastRiverDossierStats,
   eastRiverFellowFormDescription,
   eastRiverGuardianConsent,
+  eastRiverMentorFormDescription,
   eastRiverHeroSubheading,
   eastRiverParticipationObstacleQuestion,
   eastRiverPathDescription
@@ -49,8 +50,14 @@ describe('East River program copy', () => {
     expect(EAST_RIVER_FELLOW_FORM_TITLE).toBe('East River Entrepreneur Fellowship Application, Cohort 2');
     expect(EAST_RIVER_MENTOR_FORM_TITLE).toBe('East River Entrepreneur Fellowship Mentor Application');
     expect(eastRiverCommitmentQuestion()).toBe('Are you able to commit to the full 11-month fellowship if selected?');
-    expect(eastRiverFellowFormDescription()).toContain('commit to the full 11-month fellowship');
-    expect(eastRiverFellowFormDescription()).not.toMatch(/two years/);
+    expect(eastRiverFellowFormDescription()).toBe(
+      'Cohort 2 application to the East River Entrepreneur Fellowship for young people ages 16 to 24 who live in Ward 7 and can commit to the full 11-month fellowship.'
+    );
+    expect(eastRiverMentorFormDescription()).toBe(
+      'A starter mentor application for the East River Entrepreneur Fellowship.'
+    );
+    expect(eastRiverFellowFormDescription()).not.toMatch(/two years|Draft for review|admin review/);
+    expect(eastRiverMentorFormDescription()).not.toMatch(/Draft for review|Marcus can edit/);
   });
 
   it('keeps the seeded landing and forms on the same name and length', () => {
@@ -66,13 +73,30 @@ describe('East River program copy', () => {
     expect(followUp).toContain(eastRiverCommitmentFitQuestion());
     expect(followUp).toContain(eastRiverParticipationObstacleQuestion());
     expect(followUp).toContain(eastRiverFellowFormDescription());
+    expect(followUp).toContain(eastRiverMentorFormDescription());
     expect(followUp).not.toMatch(/18-month|July 2026|Jul 2026|Six quarters|18 modules|"Quarters"|two years|two year/);
 
     for (const migrationPath of migrationPaths) {
       const migration = readFileSync(migrationPath, 'utf8');
       expect(migration).toContain(hero);
       expect(migration).toContain(eastRiverCommitmentQuestion());
-      expect(migration).not.toMatch(/18-month|July 2026 through December 2027|Jul 2026 to Dec 2027|two years|two year/);
+      expect(migration).toContain(eastRiverFellowFormDescription());
+      expect(migration).toContain(eastRiverMentorFormDescription());
+      expect(migration).not.toMatch(
+        /18-month|July 2026 through December 2027|Jul 2026 to Dec 2027|two years|two year|Draft for review|Marcus can edit it before it opens|Admin review: this option list is incomplete|Some option lists are incomplete and marked for admin review|did not include a list of ways people hear about the program/
+      );
     }
+
+    const publicNotes = readFileSync(
+      new URL('../../db/src/migrations/0057_east_river_public_form_notes.sql', import.meta.url),
+      'utf8'
+    );
+    expect(publicNotes).toContain('Draft for review. ');
+    expect(publicNotes).toContain(' Some option lists are incomplete and marked for admin review.');
+    expect(publicNotes).toContain(' Marcus can edit it before it opens.');
+    expect(publicNotes).toContain('Admin review: this option list is incomplete.');
+    expect(publicNotes).toContain(
+      'Admin review: the source form did not include a list of ways people hear about the program.'
+    );
   });
 });

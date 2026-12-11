@@ -70,7 +70,11 @@ export function eastRiverGuardianConsent(program: EastRiverProgramCopy = EAST_RI
 }
 
 export function eastRiverFellowFormDescription(program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {
-  return `Draft for review. Cohort 2 application to the ${program.name} for young people ages 16 to 24 who live in Ward 7 and can commit to the full ${program.length} fellowship. Some option lists are incomplete and marked for admin review.`;
+  return `Cohort 2 application to the ${program.name} for young people ages 16 to 24 who live in Ward 7 and can commit to the full ${program.length} fellowship.`;
+}
+
+export function eastRiverMentorFormDescription(program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {
+  return `A starter mentor application for the ${program.name}.`;
 }
 
 export function eastRiverCommitmentQuestion(program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {
