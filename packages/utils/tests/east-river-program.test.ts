@@ -83,7 +83,7 @@ describe('East River program copy', () => {
       expect(migration).toContain(eastRiverFellowFormDescription());
       expect(migration).toContain(eastRiverMentorFormDescription());
       expect(migration).not.toMatch(
-        /18-month|July 2026 through December 2027|Jul 2026 to Dec 2027|two years|two year|Draft for review|Marcus can edit it before it opens|Admin review: this option list is incomplete|Some option lists are incomplete and marked for admin review|did not include a list of ways people hear about the program/
+        /18-month|July 2026 through December 2027|Jul 2026 to Dec 2027|two years|two year|Draft for review|Marcus can edit it before it opens|Admin review: this option list is incomplete|Some option lists are incomplete and marked for admin review|did not include a list of ways people hear about the program|did not include learning style options/
       );
     }
 
@@ -98,5 +98,6 @@ describe('East River program copy', () => {
     expect(publicNotes).toContain(
       'Admin review: the source form did not include a list of ways people hear about the program.'
     );
+    expect(publicNotes).toContain('Admin review: the source form did not include learning style options.');
   });
 });
