@@ -17,6 +17,7 @@ import WidgetsIcon from '@cio/ui/custom/moving-icons/widgets.svelte';
 import type { AccountOrg } from '$features/app/types';
 import BotIcon from '@lucide/svelte/icons/bot';
 import MessageSquareIcon from '@lucide/svelte/icons/message-square';
+import ClipboardListIcon from '@lucide/svelte/icons/clipboard-list';
 import type { Component } from 'svelte';
 import { isActive } from '$lib/utils/functions/app';
 import { IS_AI_ENABLED } from '$lib/utils/constants/ai';
@@ -203,6 +204,14 @@ export const baseNavConfig: NavItemConfig[] = [
     icon: PersonIcon,
     teamOnly: true,
     matchPattern: '^/org/[^/]+/pace(/.*)?$'
+  },
+  {
+    group: 'people',
+    titleKey: 'org_navigation.applications',
+    path: '/applications',
+    icon: ClipboardListIcon,
+    requiresAdmin: true,
+    matchPattern: '^/org/[^/]+/applications(/.*)?$'
   },
   {
     group: 'people',

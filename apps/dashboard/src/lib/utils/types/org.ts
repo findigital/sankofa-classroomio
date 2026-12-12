@@ -149,6 +149,8 @@ export interface OrgLandingPageHero {
     href: string;
   };
   image?: string;
+  videoUrl?: string;
+  photos?: Array<{ src: string; alt: string }>;
   stats?: OrgLandingPageHeroStat[];
   /** Small kicker above the heading. Used by templates that render one (e.g. Tech). */
   eyebrow?: string;

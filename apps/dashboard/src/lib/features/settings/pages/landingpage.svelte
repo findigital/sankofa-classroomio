@@ -118,7 +118,7 @@
     {
       value: 'sankofa',
       preview: `data:image/svg+xml,${encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect width="800" height="600" fill="#f4efe4"/><text x="56" y="220" font-family="Georgia" font-size="72" fill="#241c14">Sankofa</text><text x="56" y="300" font-family="Georgia" font-size="72" font-style="italic" fill="#1b6b45">Futures</text><rect x="500" y="120" width="230" height="280" rx="28" fill="#241c14"/></svg>'
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect width="800" height="600" fill="#f4efe4"/><text x="56" y="220" font-family="Georgia" font-size="72" fill="#241c14">East</text><text x="56" y="300" font-family="Georgia" font-size="72" font-style="italic" fill="#1b6b45">River</text><rect x="500" y="120" width="230" height="280" rx="28" fill="#241c14"/></svg>'
       )}`,
       titleKey: 'settings.landing_page.theme.cards.sankofa.title',
       descriptionKey: 'settings.landing_page.theme.cards.sankofa.description'

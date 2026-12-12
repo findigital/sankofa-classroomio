@@ -8,6 +8,14 @@ import { sendInstanceTelemetry } from '@cio/core/services/instance-telemetry';
 import { reconcileCourseRolesToOrgRole } from '@cio/core/services/organization/course-roles';
 import { pruneDeadLetterJobsOlderThan, reapStuckHlsEncodes, reapStuckMediaJobs } from '@cio/db/queries';
 import { deleteExpiredWebhookEvents, listWebhookIdsWithDueDeliveries } from '@cio/db/queries/webhook';
+import { deleteApplicationDocumentRow, listExpiredApplicationDocuments } from '@cio/db/queries/application';
+import { getStorageConfig } from '@cio/core/config/storage';
+import { deleteFromS3 } from '@cio/core/utils/s3';
+import {
+  applicationDocumentRetentionCutoff,
+  applicationDocumentRetentionDays,
+  retainApplicationDocuments
+} from '@cio/utils/functions/application-retention';
 import {
   listEarlyAdopterClaimsDueForReminder,
   markEarlyAdopterClaimReminded,
@@ -29,6 +37,7 @@ import {
   ZMemberActivityReconcilePayload,
   ZRetentionCompactPayload,
   ZWebhookRetentionPayload,
+  ZApplicationDocumentRetentionPayload,
   createRedisConnection,
   enqueueEmailSend,
   enqueueWebhookDelivery
@@ -190,6 +199,46 @@ const worker = new Worker(
       return { deleted };
     }
 
+    if (job.name === JOB_NAMES.maintenance.applicationDocumentRetention) {
+      const data = ZApplicationDocumentRetentionPayload.parse(job.data ?? {});
+      const days =
+        data.retentionDays ?? applicationDocumentRetentionDays(process.env.APPLICATION_DOCUMENT_RETENTION_DAYS);
+      const cutoff = applicationDocumentRetentionCutoff(new Date(), days);
+      const bucket = getStorageConfig().bucketDocuments;
+      let deleted = 0;
+      let failed = 0;
+
+      for (let batch = 0; batch < 20; batch += 1) {
+        const documents = await listExpiredApplicationDocuments(cutoff.toISOString());
+        if (documents.length === 0) break;
+
+        const result = await retainApplicationDocuments(documents, {
+          deleteObject: async (storageKey) => {
+            const removed = await deleteFromS3({ Bucket: bucket, Key: storageKey });
+            if (removed.success) return 'deleted';
+            if (/NotFound|NoSuchKey|404/i.test(removed.error ?? '')) return 'missing';
+
+            log.error('application-document-delete-failed', { storageKey, error: removed.error ?? 'unknown' });
+
+            return 'failed';
+          },
+          deleteRow: deleteApplicationDocumentRow
+        });
+        deleted += result.deleted;
+        failed += result.failed;
+        if (result.deleted === 0) break;
+      }
+
+      log.info('application-document-retention-done', {
+        deleted,
+        failed,
+        days,
+        cutoff: cutoff.toISOString()
+      });
+
+      return { deleted, failed, days };
+    }
+
     if (job.name === JOB_NAMES.maintenance.webhookSweep) {
       const webhookIds = await listWebhookIdsWithDueDeliveries();
       await Promise.all(webhookIds.map((webhookId) => enqueueWebhookDelivery({ webhookId })));
@@ -294,6 +343,16 @@ async function registerSchedulers(): Promise<void> {
     );
     log.info('webhook-retention-scheduler-registered', {
       name: JOB_NAMES.maintenance.webhookRetention,
+      everyMs: 86_400_000
+    });
+
+    await maintenanceQueue.upsertJobScheduler(
+      'application-document-retention-scheduler',
+      { every: 86_400_000 },
+      { name: JOB_NAMES.maintenance.applicationDocumentRetention, data: {} }
+    );
+    log.info('application-document-retention-scheduler-registered', {
+      name: JOB_NAMES.maintenance.applicationDocumentRetention,
       everyMs: 86_400_000
     });
 

@@ -20,6 +20,7 @@ import {
   resolveFooterSocialPlatform
 } from '@cio/ui/custom/org-landing-page/footer-social-platform';
 import { isAllowedHref } from '@cio/utils/validation/shared';
+import { landingAccentFromOrgTheme } from '@cio/utils/functions/application-eligibility';
 import {
   resolveCatalogPresentation,
   resolveCourseBannerImage,
@@ -535,13 +536,14 @@ function normalizeHighlights(raw: unknown): OrgLandingPageJson['highlights'] {
 
     return [{ title, description: normalizeText(item.description, '') }];
   });
+  const description = normalizeText(raw.description, '') || undefined;
 
-  if (items.length === 0) return undefined;
+  if (items.length === 0 && !description) return undefined;
 
   return {
     enabled: raw.enabled !== false,
     heading,
-    description: normalizeText(raw.description, '') || undefined,
+    description,
     items
   };
 }
@@ -586,7 +588,31 @@ function normalizeHero(hero: NonNullable<LegacyLandingPageJson['hero']>): OrgLan
       : undefined,
     image: normalizeText(hero.image, ''),
     stats: normalizeHeroStats((hero as { stats?: unknown }).stats),
-    eyebrow: normalizeHeroEyebrow(hero.eyebrow)
+    eyebrow: normalizeHeroEyebrow(hero.eyebrow),
+    ...normalizeHeroMedia(hero as { videoUrl?: unknown; photos?: unknown })
+  };
+}
+
+function normalizeHeroMedia(hero: { videoUrl?: unknown; photos?: unknown }): {
+  videoUrl?: string;
+  photos?: Array<{ src: string; alt: string }>;
+} {
+  const videoUrl = typeof hero.videoUrl === 'string' ? hero.videoUrl.trim() : '';
+  const photos = Array.isArray(hero.photos)
+    ? hero.photos.flatMap((entry) => {
+        if (!isRecord(entry)) return [];
+
+        const src = normalizeAssetSrc(entry.src);
+        const alt = normalizeText(entry.alt, '');
+        if (!src || !alt) return [];
+
+        return [{ src, alt }];
+      })
+    : [];
+
+  return {
+    ...(videoUrl ? { videoUrl } : {}),
+    ...(photos.length > 0 ? { photos } : {})
   };
 }
 
@@ -1115,7 +1141,8 @@ export function buildOrgLandingPageProps(
 
   return {
     orgName: org.name,
-    logoUrl: org.avatarUrl || undefined,
+    logoUrl: landing.theme === 'sankofa' ? '/landing/partners/erfsc.png' : org.avatarUrl || undefined,
+    accent: landingAccentFromOrgTheme(org.theme),
     authAction,
     learnerAccount: options?.learnerAccount,
     ...landing,

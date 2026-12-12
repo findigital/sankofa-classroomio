@@ -5,7 +5,6 @@
   import { authValidation } from '$lib/utils/functions/validator';
   import { currentOrg } from '$lib/utils/store/org';
   import { appBrandName } from '$lib/utils/functions/brand';
-  import SourceOffer from '$features/ui/source-offer.svelte';
   import { authClient } from '$lib/utils/services/auth/client';
   import { page } from '$app/state';
   import { resolve } from '$app/paths';
@@ -23,6 +22,11 @@
   import { isGoogleAuthConfigured } from '$features/auth/utils/google-auth';
   import { onMount } from 'svelte';
 
+  const eastRiverLogin = $derived(
+    $currentOrg.siteName === 'sankofa-futures' ||
+      $currentOrg.name === 'Sankofa Futures' ||
+      $currentOrg.name === 'East River'
+  );
   const emailFromUrl = page.url.searchParams.get('email') ?? '';
   const isEmailPrefilled = !!emailFromUrl;
 
@@ -147,7 +151,7 @@
 </script>
 
 <svelte:head>
-  <title>Welcome back to {$currentOrg.name || appBrandName()}</title>
+  <title>Welcome back to {eastRiverLogin ? 'East River' : $currentOrg.name || appBrandName()}</title>
 </svelte:head>
 
 {#snippet getPasswordAuthAlternative()}
@@ -174,6 +178,9 @@
   {handleSubmit}
   isLoading={loading}
   {hideGoogleAuth}
+  showLogo={eastRiverLogin}
+  logoUrl={eastRiverLogin ? '/landing/partners/erfsc.png' : undefined}
+  logoName={eastRiverLogin ? 'East River' : undefined}
   redirectPathname={oauthAuthorizeUrl ?? ''}
   getPasswordAuthAlternative={ssoState.available ? getPasswordAuthAlternative : undefined}
 >
@@ -243,8 +250,4 @@
       </div>
     {/if}
   </div>
-
-  {#snippet footer()}
-    <SourceOffer />
-  {/snippet}
 </AuthUI>

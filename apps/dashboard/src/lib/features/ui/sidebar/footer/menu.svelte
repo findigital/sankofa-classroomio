@@ -9,7 +9,6 @@
   import LogOutIcon from '@lucide/svelte/icons/log-out';
   import MessageSquarePlusIcon from '@lucide/svelte/icons/message-square-plus';
   import SettingsIcon from '@lucide/svelte/icons/settings';
-  import CodeIcon from '@lucide/svelte/icons/code';
   import * as Sidebar from '@cio/ui/base/sidebar';
   import { UserAvatar } from '@cio/ui/custom/user-avatar';
   import { useSidebar } from '@cio/ui/base/sidebar';
@@ -17,7 +16,7 @@
   import ThemeToggle from './theme-toggle.svelte';
 
   import { t } from '$lib/utils/functions/translations';
-  import { sourceOfferUrl, supportEmail } from '$lib/utils/functions/brand';
+  import { supportEmail } from '$lib/utils/functions/brand';
   import { profile } from '$lib/utils/store/user';
   import { currentOrg } from '$lib/utils/store/org';
   import { showUserJotWidget } from '$lib/utils/services/userjot';
@@ -116,13 +115,6 @@
           <a href={resolve(`${$basePath}/settings`, {})} class="flex w-full items-center gap-2">
             <SettingsIcon size={16} />
             <p class="text-sm">{$t('org_navigation.settings')}</p>
-          </a>
-        </DropdownMenu.Item>
-
-        <DropdownMenu.Item class="m-0">
-          <a href={sourceOfferUrl()} target="_blank" rel="noopener noreferrer" class="flex w-full items-center gap-2">
-            <CodeIcon size={16} />
-            <p class="text-sm">{$t('common.source_offer')}</p>
           </a>
         </DropdownMenu.Item>
 

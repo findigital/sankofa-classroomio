@@ -24,6 +24,12 @@ import {
 } from 'drizzle-orm/pg-core';
 
 import type { AnswerData } from '@cio/question-types';
+import {
+  APPLICATION_AUDIENCES,
+  APPLICATION_FORM_STATUSES,
+  APPLICATION_QUESTION_TYPES,
+  APPLICATION_SUBMISSION_STATUSES
+} from '@cio/utils/constants/application';
 import { COURSE_TYPE_VALUES } from '@cio/utils/constants/course-type';
 import type { CourseProgressionMode } from '@cio/utils/functions/course-progression';
 import { EMAIL_LOCALES } from '@cio/utils/email';
@@ -38,6 +44,12 @@ export const courseType = pgEnum('COURSE_TYPE', [...COURSE_TYPE_VALUES]);
 export const locale = pgEnum('LOCALE', [...EMAIL_LOCALES]);
 export const lessonVersionKind = pgEnum('LESSON_VERSION_KIND', [...LESSON_VERSION_KIND_VALUES]);
 export const plan = pgEnum('PLAN', ['EARLY_ADOPTER', 'ENTERPRISE', 'BASIC']);
+export const applicationAudience = pgEnum('application_audience', [...APPLICATION_AUDIENCES]);
+export const applicationFormStatus = pgEnum('application_form_status', [...APPLICATION_FORM_STATUSES]);
+export const applicationQuestionType = pgEnum('application_question_type', [...APPLICATION_QUESTION_TYPES]);
+export const applicationSubmissionStatus = pgEnum('application_submission_status', [
+  ...APPLICATION_SUBMISSION_STATUSES
+]);
 export const earlyAdopterClaimStatus = pgEnum('EARLY_ADOPTER_CLAIM_STATUS', ['pending', 'claimed', 'canceled']);
 export const courseImportSourceType = pgEnum('COURSE_IMPORT_SOURCE_TYPE', ['prompt', 'pdf', 'course']);
 export const courseImportDraftStatus = pgEnum('COURSE_IMPORT_DRAFT_STATUS', ['DRAFT', 'PUBLISHED', 'ARCHIVED']);
@@ -1899,6 +1911,250 @@ export const mentorAssignment = pgTable(
     check('mentor_assignment_distinct_profiles', sql`${table.mentorProfileId} <> ${table.fellowProfileId}`),
     index('idx_mentor_assignment_org_mentor').on(table.organizationId, table.mentorProfileId),
     index('idx_mentor_assignment_org_fellow').on(table.organizationId, table.fellowProfileId)
+  ]
+);
+
+export const applicationForm = pgTable(
+  'application_form',
+  {
+    id: uuid()
+      .default(sql`gen_random_uuid()`)
+      .primaryKey()
+      .notNull(),
+    organizationId: uuid('organization_id').notNull(),
+    audience: applicationAudience().notNull(),
+    title: text().notNull(),
+    description: text().default('').notNull(),
+    opensAt: timestamp('opens_at', { withTimezone: true, mode: 'string' }).notNull(),
+    closesAt: timestamp('closes_at', { withTimezone: true, mode: 'string' }).notNull(),
+    status: applicationFormStatus().default('draft').notNull(),
+    consentStatement: text('consent_statement').notNull(),
+    timezone: text().default('America/New_York').notNull(),
+    sections: jsonb().default([]).$type<{ key: string; title: string }[]>().notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .default(sql`timezone('utc'::text, now())`)
+      .notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' })
+      .default(sql`timezone('utc'::text, now())`)
+      .notNull()
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organization.id],
+      name: 'application_form_organization_id_fkey'
+    }).onDelete('cascade'),
+    uniqueIndex('application_form_one_published')
+      .on(table.organizationId, table.audience)
+      .where(sql`${table.status} = 'published'`),
+    index('idx_application_form_org_audience').on(table.organizationId, table.audience),
+    check('application_form_window_check', sql`${table.opensAt} < ${table.closesAt}`)
+  ]
+);
+
+export const applicationQuestion = pgTable(
+  'application_question',
+  {
+    id: uuid()
+      .default(sql`gen_random_uuid()`)
+      .primaryKey()
+      .notNull(),
+    formId: uuid('form_id').notNull(),
+    position: integer().notNull(),
+    type: applicationQuestionType().notNull(),
+    label: text().notNull(),
+    description: text().default('').notNull(),
+    required: boolean().default(false).notNull(),
+    options: jsonb().default([]).$type<string[]>().notNull(),
+    config: jsonb()
+      .default({})
+      .$type<{
+        role?: 'date_of_birth' | 'applicant_name' | 'applicant_email' | 'applicant_phone' | 'home_address';
+        section?: string;
+        maxSelections?: number;
+        maxBytes?: number;
+        adminNote?: string;
+      }>()
+      .notNull()
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.formId],
+      foreignColumns: [applicationForm.id],
+      name: 'application_question_form_id_fkey'
+    }).onDelete('cascade'),
+    index('idx_application_question_form_position').on(table.formId, table.position)
+  ]
+);
+
+export const applicationDraft = pgTable(
+  'application_draft',
+  {
+    id: uuid()
+      .default(sql`gen_random_uuid()`)
+      .primaryKey()
+      .notNull(),
+    formId: uuid('form_id').notNull(),
+    answers: jsonb().default({}).$type<Record<string, unknown>>().notNull(),
+    consent: jsonb().$type<Record<string, unknown> | null>(),
+    expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'string' }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .default(sql`timezone('utc'::text, now())`)
+      .notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'string' })
+      .default(sql`timezone('utc'::text, now())`)
+      .notNull()
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.formId],
+      foreignColumns: [applicationForm.id],
+      name: 'application_draft_form_id_fkey'
+    }).onDelete('cascade'),
+    index('idx_application_draft_form').on(table.formId)
+  ]
+);
+
+export const applicationSubmission = pgTable(
+  'application_submission',
+  {
+    id: uuid()
+      .default(sql`gen_random_uuid()`)
+      .primaryKey()
+      .notNull(),
+    formId: uuid('form_id').notNull(),
+    organizationId: uuid('organization_id').notNull(),
+    status: applicationSubmissionStatus().default('new').notNull(),
+    applicantName: text('applicant_name').default('').notNull(),
+    applicantEmail: text('applicant_email').default('').notNull(),
+    applicantPhone: text('applicant_phone').default('').notNull(),
+    applicantDateOfBirth: date('applicant_date_of_birth'),
+    applicantAgeYears: integer('applicant_age_years'),
+    consentRequired: boolean('consent_required').default(false).notNull(),
+    eligibilityDetail: text('eligibility_detail').default('').notNull(),
+    guardianPermissionSlipCompleted: boolean('guardian_permission_slip_completed').default(false).notNull(),
+    internalNotes: text('internal_notes').default('').notNull(),
+    submittedAt: timestamp('submitted_at', { withTimezone: true, mode: 'string' })
+      .default(sql`timezone('utc'::text, now())`)
+      .notNull()
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.formId],
+      foreignColumns: [applicationForm.id],
+      name: 'application_submission_form_id_fkey'
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organization.id],
+      name: 'application_submission_organization_id_fkey'
+    }).onDelete('cascade'),
+    index('idx_application_submission_form_status').on(table.formId, table.status, table.submittedAt)
+  ]
+);
+
+export const applicationAnswer = pgTable(
+  'application_answer',
+  {
+    id: uuid()
+      .default(sql`gen_random_uuid()`)
+      .primaryKey()
+      .notNull(),
+    submissionId: uuid('submission_id').notNull(),
+    questionId: uuid('question_id'),
+    questionLabel: text('question_label').notNull(),
+    questionType: applicationQuestionType('question_type').notNull(),
+    position: integer().notNull(),
+    value: jsonb().$type<Record<string, unknown>>().notNull()
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.submissionId],
+      foreignColumns: [applicationSubmission.id],
+      name: 'application_answer_submission_id_fkey'
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.questionId],
+      foreignColumns: [applicationQuestion.id],
+      name: 'application_answer_question_id_fkey'
+    }).onDelete('set null'),
+    index('idx_application_answer_submission').on(table.submissionId)
+  ]
+);
+
+export const applicationConsent = pgTable(
+  'application_consent',
+  {
+    submissionId: uuid('submission_id').primaryKey().notNull(),
+    guardianName: text('guardian_name').notNull(),
+    relationship: text().notNull(),
+    email: text().notNull(),
+    phone: text().notNull(),
+    statementText: text('statement_text').notNull(),
+    signatureName: text('signature_name').notNull(),
+    signedOn: date('signed_on').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .default(sql`timezone('utc'::text, now())`)
+      .notNull()
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.submissionId],
+      foreignColumns: [applicationSubmission.id],
+      name: 'application_consent_submission_id_fkey'
+    }).onDelete('cascade')
+  ]
+);
+
+export const applicationDocument = pgTable(
+  'application_document',
+  {
+    id: uuid()
+      .default(sql`gen_random_uuid()`)
+      .primaryKey()
+      .notNull(),
+    organizationId: uuid('organization_id').notNull(),
+    formId: uuid('form_id').notNull(),
+    questionId: uuid('question_id'),
+    draftId: uuid('draft_id'),
+    submissionId: uuid('submission_id'),
+    storageKey: text('storage_key').notNull(),
+    fileName: text('file_name').notNull(),
+    contentType: text('content_type').notNull(),
+    byteSize: integer('byte_size').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
+      .default(sql`timezone('utc'::text, now())`)
+      .notNull()
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.organizationId],
+      foreignColumns: [organization.id],
+      name: 'application_document_organization_id_fkey'
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.formId],
+      foreignColumns: [applicationForm.id],
+      name: 'application_document_form_id_fkey'
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.questionId],
+      foreignColumns: [applicationQuestion.id],
+      name: 'application_document_question_id_fkey'
+    }).onDelete('set null'),
+    foreignKey({
+      columns: [table.draftId],
+      foreignColumns: [applicationDraft.id],
+      name: 'application_document_draft_id_fkey'
+    }).onDelete('set null'),
+    foreignKey({
+      columns: [table.submissionId],
+      foreignColumns: [applicationSubmission.id],
+      name: 'application_document_submission_id_fkey'
+    }).onDelete('cascade'),
+    index('idx_application_document_draft').on(table.draftId),
+    index('idx_application_document_submission').on(table.submissionId),
+    check('application_document_owner_check', sql`${table.draftId} IS NOT NULL OR ${table.submissionId} IS NOT NULL`)
   ]
 );
 

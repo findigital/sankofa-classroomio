@@ -344,6 +344,8 @@ export type LandingPageHero = {
   primaryAction: LandingPrimaryAction;
   secondaryAction?: { label: string; href: string };
   image?: string;
+  videoUrl?: string;
+  photos?: Array<{ src: string; alt: string }>;
   stats?: Array<{ label: string; value: string }>;
   /** Small kicker above the heading. Used by templates that render one (e.g. Tech). */
   eyebrow?: string;
@@ -493,6 +495,7 @@ export interface CourseLandingPageProps {
   pricing: CoursePricing;
   footer: OrgLandingPageFooterConfig;
   labels?: CourseLandingPageLabels;
+  accent?: string;
 }
 
 export interface OrgLandingPageProps {
@@ -523,6 +526,7 @@ export interface OrgLandingPageProps {
   highlights?: LandingPageHighlights;
   audiences?: LandingPageAudiences;
   footer: OrgLandingPageFooterConfig;
+  accent?: string;
   /** Optional UI-chrome string overrides (eyebrows, CTA labels, plural-aware meta). */
   labels?: OrgLandingPageLabels;
   /**

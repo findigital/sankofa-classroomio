@@ -130,3 +130,8 @@ export const ZWebhookRetentionPayload = z.object({
   olderThanDays: z.number().int().positive().default(30)
 });
 export type TWebhookRetentionPayload = z.infer<typeof ZWebhookRetentionPayload>;
+
+export const ZApplicationDocumentRetentionPayload = z.object({
+  retentionDays: z.number().int().positive().optional()
+});
+export type TApplicationDocumentRetentionPayload = z.infer<typeof ZApplicationDocumentRetentionPayload>;

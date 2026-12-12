@@ -1,4 +1,4 @@
-import { db, organizationmember } from '@db/drizzle';
+import { db, eq, organization, organizationmember, profile } from '@db/drizzle';
 
 interface SeedOrganizationMember {
   testOrgId: string;
@@ -79,4 +79,23 @@ export async function seedOrganizationMember({
   } else {
     console.log('   ✓ Organization members already exist, skipping');
   }
+
+  const eastRiverOrgId = '2ef33d04-7131-47e4-a493-25729c2849aa';
+  const eastRiverKey = `${eastRiverOrgId}-${adminUserId}`;
+  if (existingOrgMemberKeys.includes(eastRiverKey)) return;
+
+  const orgs = await db
+    .select({ id: organization.id })
+    .from(organization)
+    .where(eq(organization.id, eastRiverOrgId))
+    .limit(1);
+  const profiles = await db.select({ id: profile.id }).from(profile).where(eq(profile.id, adminUserId)).limit(1);
+  if (!orgs[0] || !profiles[0]) return;
+
+  await db.insert(organizationmember).values({
+    organizationId: eastRiverOrgId,
+    roleId: 1,
+    profileId: adminUserId,
+    verified: false
+  });
 }

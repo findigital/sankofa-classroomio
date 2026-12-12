@@ -28,7 +28,7 @@
   const displayLine = $derived(subParts.length > 1 ? subParts[0].trim() : '');
   const bodyCopy = $derived((subParts.length > 1 ? subParts.slice(1).join('\n\n') : hero.subheading).trim());
 
-  const stats = $derived(hero.stats ?? []);
+  const stats = $derived((hero.stats ?? []).filter((stat) => stat.label.trim() && stat.value.trim()));
   const image = $derived(hero.image?.trim() ?? '');
   const featured = $derived(image ? undefined : stats[0]);
   const rowStats = $derived(image ? stats : stats.slice(1));

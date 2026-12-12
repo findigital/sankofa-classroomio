@@ -11,7 +11,6 @@
   import SidebarSkeleton from '$features/ui/sidebar/sidebar-skeleton.svelte';
   import AccountLoadNotice from '$features/app/account-load-notice.svelte';
   import { appInitApi } from '$features/app/init.svelte';
-  import SourceOffer from '$features/ui/source-offer.svelte';
   import { courseApi } from '$features/course/api';
   import { getCourseProgress } from '$features/course/utils/content';
   import { useSidebar } from '@cio/ui/base/sidebar';
@@ -159,7 +158,6 @@
       {#if showStudentFooterNav}
         <CourseSidebarFooterNav courseId={id} path={currentPath} class="ui:border-sidebar-border border-t" />
       {/if}
-      <SourceOffer />
     </Sidebar.Footer>
   </Sidebar.Root>
 {/if}

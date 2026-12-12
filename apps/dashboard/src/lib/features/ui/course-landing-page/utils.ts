@@ -10,6 +10,7 @@ import { normalizeLandingPageSettings } from '$features/org/utils/landing-page';
 import type { CourseLandingPageProps, OrgLandingPageTheme } from '@cio/ui/custom/org-landing-page';
 import { calcCourseCost, isCourseFree } from '$lib/utils/functions/course';
 import { resolveCatalogPresentation, toFiniteNumber, type CatalogPresentationSettings } from '@cio/utils/functions';
+import { landingAccentFromOrgTheme } from '@cio/utils/functions/application-eligibility';
 import { t } from '$lib/utils/functions/translations';
 import { processErrors } from '$lib/utils/functions/validator';
 import z from 'zod';
@@ -329,7 +330,8 @@ export function buildCourseLandingPageProps(
   return {
     theme: landing.theme as OrgLandingPageTheme,
     orgName: org.name ?? '',
-    logoUrl: org.avatarUrl ?? undefined,
+    logoUrl: landing.theme === 'sankofa' ? undefined : (org.avatarUrl ?? undefined),
+    accent: landingAccentFromOrgTheme(org.theme),
     navItems: landing.navItems.map((item) => ({ ...item, href: resolveCourseNavHref(item.href) })),
     authAction: options.authAction,
     learnerAccount: options.learnerAccount,
