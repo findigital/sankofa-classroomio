@@ -400,6 +400,13 @@
       "when": 1797003178030,
       "tag": "0057_east_river_public_form_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1797048596520,
+      "tag": "0058_east_river_eligibility",
+      "breakpoints": true
     }
   ]
 }

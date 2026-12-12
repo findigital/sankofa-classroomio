@@ -2,21 +2,26 @@
   import { onMount } from 'svelte';
 
   import { Button } from '@cio/ui/base/button';
-  import { Checkbox } from '@cio/ui/base/checkbox';
   import { Input } from '@cio/ui/base/input';
   import { Textarea } from '@cio/ui/base/textarea';
   import * as Field from '@cio/ui/base/field';
   import * as RadioGroup from '@cio/ui/base/radio-group';
+  import { Checkbox } from '@cio/ui/base/checkbox';
   import { ScrollToTop } from '@cio/ui/custom/scroll-to-top';
   import { Wordmark } from '@cio/ui/custom/wordmark';
   import { LandingThemeScope } from '@cio/ui/custom/org-landing-page';
   import { EAST_RIVER_PROGRAM } from '@cio/utils/constants/east-river-program';
-  import { ageAt, requiresGuardianConsent } from '@cio/utils/functions/application-eligibility';
-  import { validateApplicationAnswers } from '@cio/utils/functions/application-answers';
+  import { ageAt, fellowshipAgeDecision, requiresGuardianContact } from '@cio/utils/functions/application-eligibility';
+  import { displayApplicationAnswer, validateApplicationAnswers } from '@cio/utils/functions/application-answers';
   import { t } from '$lib/utils/functions/translations';
 
   import { applicationApi } from '../api/application.svelte';
-  import type { ApplicationAnswerMap, ApplicationConsentDraft, PublicApplication } from '../utils/types';
+  import type {
+    ApplicationAnswerMap,
+    ApplicationConsentDraft,
+    PublicApplication,
+    PublicApplicationQuestion
+  } from '../utils/types';
 
   interface Props {
     audience: 'fellow' | 'mentor';
@@ -28,7 +33,7 @@
 
   let { audience, siteName, orgName, accent, application }: Props = $props();
 
-  let step = $state<'questions' | 'consent' | 'done'>('questions');
+  let step = $state<'gate' | 'questions' | 'guardian' | 'review' | 'ineligible' | 'done'>('questions');
   let answers = $state<ApplicationAnswerMap>({});
   let consent = $state<ApplicationConsentDraft>({
     guardianName: '',
@@ -38,6 +43,7 @@
     accepted: false,
     signatureName: ''
   });
+  let interest = $state({ name: '', email: '', phone: '' });
   let draftId = $state('');
   let errors = $state<Record<string, string>>({});
   let formError = $state('');
@@ -46,6 +52,10 @@
   let emailSent = $state(false);
   let submittedOn = $state('');
   let fileNames = $state<Record<string, string>>({});
+  let eligibilityMessage = $state('');
+  let ineligibleReason = $state<'age' | 'ward'>('age');
+  let interestSaved = $state(false);
+  let started = $state(false);
 
   const form = $derived(application?.form ?? null);
   const pageTitle = $derived(
@@ -65,11 +75,35 @@
     }).format(new Date(form.opensAt));
   });
   const dateQuestion = $derived(form?.questions.find((question) => question.config?.role === 'date_of_birth'));
-  const consentRequired = $derived.by(() => {
-    const date = dateQuestion ? answers[dateQuestion.id]?.date : undefined;
-    if (!date || !form) return false;
+  const addressQuestion = $derived(form?.questions.find((question) => question.config?.role === 'home_address'));
+  const wardQuestion = $derived(form?.questions.find((question) => /ward 7/i.test(question.label)));
+  const gateQuestions = $derived.by(() => {
+    if (!form || audience !== 'fellow') return [];
 
-    return requiresGuardianConsent(ageAt(date, new Date(), form.timezone));
+    return [dateQuestion, wardQuestion, addressQuestion].filter((question): question is PublicApplicationQuestion =>
+      Boolean(question)
+    );
+  });
+  const laterQuestions = $derived.by(() => {
+    if (!form) return [];
+
+    const gateIds = new Set(gateQuestions.map((question) => question.id));
+
+    return form.questions.filter((question) => !gateIds.has(question.id));
+  });
+  const guardianRequired = $derived.by(() => {
+    const date = dateQuestion ? answers[dateQuestion.id]?.date : undefined;
+    if (!date || !form || audience !== 'fellow') return false;
+
+    return requiresGuardianContact(ageAt(date, new Date(), form.timezone));
+  });
+  const showDataUse = $derived(Boolean(form?.questions.some((question) => question.type === 'file')));
+
+  $effect(() => {
+    if (!form || started || phase !== 'open') return;
+
+    started = true;
+    step = gateQuestions.length > 0 ? 'gate' : 'questions';
   });
 
   function storageKey() {
@@ -83,7 +117,7 @@
 
     window.clearTimeout(saveTimer);
     saveTimer = window.setTimeout(() => {
-      void applicationApi.saveDraft(siteName, audience, draftId, answers, consentRequired ? consent : null);
+      void applicationApi.saveDraft(siteName, audience, draftId, answers, guardianRequired ? consent : null);
     }, 600);
   }
 
@@ -126,6 +160,7 @@
   function setText(questionId: string, text: string) {
     answers[questionId] = { ...answers[questionId], text };
     errors[questionId] = '';
+    if (addressQuestion && questionId === addressQuestion.id) eligibilityMessage = '';
     scheduleSave();
   }
 
@@ -181,15 +216,15 @@
     scheduleSave();
   }
 
-  function validateQuestions() {
+  function validateQuestions(questions: PublicApplicationQuestion[]) {
     if (!form) return false;
 
     const documentsByQuestion: Record<string, string[]> = {};
-    for (const question of form.questions) {
+    for (const question of questions) {
       documentsByQuestion[question.id] = answers[question.id]?.documentIds ?? [];
     }
     const result = validateApplicationAnswers({
-      questions: form.questions.map((question) => ({
+      questions: questions.map((question) => ({
         id: question.id,
         type: question.type,
         label: question.label,
@@ -205,25 +240,113 @@
     return result.errors.length === 0;
   }
 
-  function continueForm() {
+  function prefillInterest() {
+    if (!form) return;
+
+    const nameQuestion = form.questions.find((question) => question.config?.role === 'applicant_name');
+    const emailQuestion = form.questions.find((question) => question.config?.role === 'applicant_email');
+    const phoneQuestion = form.questions.find((question) => question.config?.role === 'applicant_phone');
+    interest.name = (nameQuestion && answers[nameQuestion.id]?.text) || interest.name;
+    interest.email = (emailQuestion && answers[emailQuestion.id]?.text) || interest.email;
+    interest.phone = (phoneQuestion && answers[phoneQuestion.id]?.text) || interest.phone;
+  }
+
+  function showIneligible(reason: 'age' | 'ward') {
+    ineligibleReason = reason;
+    interestSaved = false;
+    prefillInterest();
+    step = 'ineligible';
+  }
+
+  async function checkEligibility() {
+    if (!form || !dateQuestion) return;
+
     formError = '';
-    if (!validateQuestions()) {
+    eligibilityMessage = '';
+    if (!validateQuestions(gateQuestions)) {
       formError = $t('applications.public.check_form');
       return;
     }
 
-    if (consentRequired) {
-      step = 'consent';
+    const date = answers[dateQuestion.id]?.date ?? '';
+    const decision = fellowshipAgeDecision(ageAt(date, new Date(), form.timezone));
+    if (decision !== 'eligible') {
+      showIneligible('age');
       return;
     }
 
-    void submitForm();
+    if (wardQuestion && answers[wardQuestion.id]?.text === 'no') {
+      showIneligible('ward');
+      return;
+    }
+
+    const address = addressQuestion ? (answers[addressQuestion.id]?.text ?? '') : '';
+    if (!addressQuestion || !address.trim()) return;
+
+    saving = true;
+    const result = await applicationApi.checkWard(siteName, audience, address.trim());
+    saving = false;
+    if (!result) {
+      formError = applicationApi.error || $t('applications.public.submit_failed');
+      return;
+    }
+
+    if (result.data.status === 'eligible') {
+      eligibilityMessage = $t('applications.public.eligibility_pass');
+      step = 'questions';
+      return;
+    }
+
+    if (result.data.status === 'outside') {
+      showIneligible('ward');
+      return;
+    }
+
+    formError = result.data.message;
+  }
+
+  function continueQuestions() {
+    formError = '';
+    if (!form || !validateQuestions(form.questions)) {
+      formError = $t('applications.public.check_form');
+      return;
+    }
+
+    step = guardianRequired ? 'guardian' : 'review';
+  }
+
+  function continueGuardian() {
+    formError = '';
+    if (
+      !consent.guardianName.trim() ||
+      !consent.relationship.trim() ||
+      !consent.email.trim() ||
+      !consent.phone.trim()
+    ) {
+      formError = $t('applications.public.consent_required');
+      return;
+    }
+
+    step = 'review';
+  }
+
+  function reviewValue(question: PublicApplicationQuestion): string {
+    if (question.type === 'file') {
+      const names = (answers[question.id]?.documentIds ?? []).map((id) => fileNames[id]).filter(Boolean);
+      if (names.length > 0) return names.join(', ');
+    }
+
+    return displayApplicationAnswer(answers[question.id] ?? {});
   }
 
   async function submitForm() {
     if (!draftId || !form) return;
-    if (consentRequired && (!consent.accepted || !consent.guardianName.trim() || !consent.signatureName.trim())) {
+    if (
+      guardianRequired &&
+      (!consent.guardianName.trim() || !consent.relationship.trim() || !consent.email.trim() || !consent.phone.trim())
+    ) {
       formError = $t('applications.public.consent_required');
+      step = 'guardian';
       return;
     }
 
@@ -233,14 +356,12 @@
       audience,
       draftId,
       answers,
-      consentRequired
+      guardianRequired
         ? {
             guardianName: consent.guardianName.trim(),
             relationship: consent.relationship.trim(),
             email: consent.email.trim(),
-            phone: consent.phone.trim(),
-            accepted: true,
-            signatureName: consent.signatureName.trim()
+            phone: consent.phone.trim()
           }
         : undefined
     );
@@ -257,10 +378,139 @@
     step = 'done';
   }
 
+  async function saveInterest() {
+    if (!form || !dateQuestion) return;
+    if (!interest.name.trim() || !interest.email.trim()) {
+      formError = $t('applications.public.check_form');
+      return;
+    }
+
+    formError = '';
+    saving = true;
+    const saved = await applicationApi.recordInterest(siteName, audience, {
+      name: interest.name.trim(),
+      email: interest.email.trim(),
+      phone: interest.phone.trim(),
+      dateOfBirth: answers[dateQuestion.id]?.date,
+      address: addressQuestion ? answers[addressQuestion.id]?.text : undefined,
+      reason: ineligibleReason
+    });
+    saving = false;
+    if (!saved) {
+      formError = applicationApi.error || $t('applications.public.submit_failed');
+      return;
+    }
+
+    interestSaved = true;
+  }
+
   onMount(() => {
     void ensureDraft();
   });
 </script>
+
+{#snippet questionField(question: PublicApplicationQuestion)}
+  <Field.Field>
+    {#if question.type === 'certification'}
+      <div class="flex items-start gap-3">
+        <Checkbox
+          id={question.id}
+          checked={answers[question.id]?.checked === true}
+          onCheckedChange={(checked) => setChecked(question.id, checked === true)}
+          aria-invalid={Boolean(errors[question.id])}
+        />
+        <Field.Label for={question.id}>{question.label}</Field.Label>
+      </div>
+    {:else}
+      <Field.Label for={question.id}>
+        {question.label}{question.required ? '' : ` (${$t('applications.public.optional')})`}
+      </Field.Label>
+      {#if question.description}
+        <Field.Description id="{question.id}-help">{question.description}</Field.Description>
+      {/if}
+      {#if question.type === 'long_text'}
+        <Textarea
+          id={question.id}
+          value={answers[question.id]?.text ?? ''}
+          aria-describedby={question.description ? `${question.id}-help` : undefined}
+          aria-invalid={Boolean(errors[question.id])}
+          oninput={(event) => setText(question.id, event.currentTarget.value)}
+        />
+      {:else if question.type === 'yes_no'}
+        <RadioGroup.Root
+          value={answers[question.id]?.text ?? ''}
+          onValueChange={(value) => setText(question.id, value)}
+        >
+          <div class="flex items-center gap-2">
+            <RadioGroup.Item value="yes" id="{question.id}-yes" />
+            <Field.Label for="{question.id}-yes">{$t('applications.public.yes')}</Field.Label>
+          </div>
+          <div class="flex items-center gap-2">
+            <RadioGroup.Item value="no" id="{question.id}-no" />
+            <Field.Label for="{question.id}-no">{$t('applications.public.no')}</Field.Label>
+          </div>
+        </RadioGroup.Root>
+      {:else if question.type === 'single_choice'}
+        <RadioGroup.Root
+          value={answers[question.id]?.text ?? ''}
+          onValueChange={(value) => setText(question.id, value)}
+        >
+          {#each question.options as option (option)}
+            <div class="flex items-center gap-2">
+              <RadioGroup.Item value={option} id="{question.id}-{option}" />
+              <Field.Label for="{question.id}-{option}">{option}</Field.Label>
+            </div>
+          {/each}
+        </RadioGroup.Root>
+      {:else if question.type === 'multi_choice'}
+        {#each question.options as option (option)}
+          <div class="flex items-start gap-2">
+            <Checkbox
+              id="{question.id}-{option}"
+              checked={(answers[question.id]?.choices ?? []).includes(option)}
+              onCheckedChange={(checked) => toggleChoice(question.id, option, checked === true)}
+            />
+            <Field.Label for="{question.id}-{option}">{option}</Field.Label>
+          </div>
+        {/each}
+      {:else if question.type === 'date'}
+        <Input
+          id={question.id}
+          type="date"
+          value={answers[question.id]?.date ?? ''}
+          aria-invalid={Boolean(errors[question.id])}
+          oninput={(event) => setDate(question.id, event.currentTarget.value)}
+        />
+      {:else if question.type === 'file'}
+        <Input
+          id={question.id}
+          type="file"
+          accept="application/pdf,image/jpeg,image/png,image/webp"
+          aria-invalid={Boolean(errors[question.id])}
+          oninput={(event) => {
+            const file = event.currentTarget.files?.[0];
+            if (file) void uploadFile(question.id, file);
+          }}
+        />
+        {#each answers[question.id]?.documentIds ?? [] as documentId (documentId)}
+          <p class="text-sm">{fileNames[documentId] ?? $t('applications.public.file_ready')}</p>
+        {/each}
+      {:else}
+        <Input
+          id={question.id}
+          type={question.type === 'email' ? 'email' : question.type === 'phone' ? 'tel' : 'text'}
+          value={answers[question.id]?.text ?? ''}
+          aria-describedby={question.description ? `${question.id}-help` : undefined}
+          aria-invalid={Boolean(errors[question.id])}
+          oninput={(event) => setText(question.id, event.currentTarget.value)}
+        />
+      {/if}
+    {/if}
+    {#if errors[question.id]}
+      <p id="{question.id}-error" class="text-sm text-red-700" role="alert">{errors[question.id]}</p>
+    {/if}
+  </Field.Field>
+{/snippet}
 
 <svelte:head>
   <title>{pageTitle}</title>
@@ -272,17 +522,18 @@
 <LandingThemeScope theme="sankofa" {accent} class="ui:font-sans">
   <header class="border-b border-[var(--landing-border-soft)] px-5 py-4">
     <a href="/" class="text-[var(--landing-fg)] no-underline">
-      <Wordmark name={orgName} />
+      <Wordmark name={orgName || 'East River'} logoUrl="/landing/partners/erfsc.png" />
     </a>
   </header>
   <main class="mx-auto w-full max-w-2xl px-5 py-8 md:py-12">
     {#if phase === 'before_open'}
       {#if form?.title}<p class="text-sm font-medium text-[var(--landing-fg-muted)]">{form.title}</p>{/if}
       <h1 class="mt-2 text-3xl font-semibold tracking-tight">{$t('applications.public.open', { date: openDate })}</h1>
-      <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{form?.description}</p>
+      <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{$t('applications.public.closed_body')}</p>
     {:else if phase === 'closed'}
       <h1 class="text-3xl font-semibold tracking-tight">{$t('applications.public.closed')}</h1>
-      <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{form?.title}</p>
+      <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{$t('applications.public.closed_body')}</p>
+      {#if form?.title}<p class="mt-2 text-sm text-[var(--landing-fg-muted)]">{form.title}</p>{/if}
     {:else if phase !== 'open' || !form}
       {#if form?.title}<p class="text-sm font-medium text-[var(--landing-fg-muted)]">{form.title}</p>{/if}
       <h1 class="mt-2 text-3xl font-semibold tracking-tight">
@@ -298,9 +549,43 @@
       {#if emailSent}
         <p class="mt-4 text-base">{$t('applications.public.email_sent')}</p>
       {/if}
-    {:else if step === 'consent'}
-      <h1 class="text-3xl font-semibold tracking-tight">{$t('applications.public.consent_heading')}</h1>
-      <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{$t('applications.public.consent_intro')}</p>
+    {:else if step === 'ineligible'}
+      <h1 class="text-3xl font-semibold tracking-tight">
+        {ineligibleReason === 'age'
+          ? $t('applications.public.eligibility_age')
+          : $t('applications.public.eligibility_ward')}
+      </h1>
+      {#if interestSaved}
+        <p class="mt-4 text-base" role="status">{$t('applications.public.eligibility_saved')}</p>
+      {:else}
+        <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{$t('applications.public.eligibility_interest')}</p>
+        <Field.Group class="mt-8">
+          <Field.Field>
+            <Field.Label for="interest-name">{$t('applications.public.interest_name')}</Field.Label>
+            <Input id="interest-name" bind:value={interest.name} />
+          </Field.Field>
+          <Field.Field>
+            <Field.Label for="interest-email">{$t('applications.public.interest_email')}</Field.Label>
+            <Input id="interest-email" type="email" bind:value={interest.email} />
+          </Field.Field>
+          <Field.Field>
+            <Field.Label for="interest-phone">{$t('applications.public.interest_phone')}</Field.Label>
+            <Input id="interest-phone" type="tel" bind:value={interest.phone} />
+          </Field.Field>
+        </Field.Group>
+        {#if formError}<p class="mt-4 text-sm text-red-700" role="alert">{formError}</p>{/if}
+        <div class="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <Button type="button" variant="outline" size="sm" onclick={() => (step = 'gate')}>
+            {$t('applications.public.back')}
+          </Button>
+          <Button type="button" size="sm" disabled={saving} onclick={() => void saveInterest()}>
+            {$t('applications.public.save_interest')}
+          </Button>
+        </div>
+      {/if}
+    {:else if step === 'guardian'}
+      <h1 class="text-3xl font-semibold tracking-tight">{$t('applications.public.guardian_heading')}</h1>
+      <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{$t('applications.public.guardian_intro')}</p>
       <Field.Group class="mt-8">
         <Field.Field>
           <Field.Label for="guardian-name">{$t('applications.public.guardian_name')}</Field.Label>
@@ -318,152 +603,111 @@
           <Field.Label for="guardian-phone">{$t('applications.public.guardian_phone')}</Field.Label>
           <Input id="guardian-phone" type="tel" bind:value={consent.phone} oninput={scheduleSave} required />
         </Field.Field>
-        <Field.Field orientation="horizontal">
-          <Checkbox id="guardian-accepted" bind:checked={consent.accepted} onCheckedChange={scheduleSave} />
-          <Field.Label for="guardian-accepted">{form.consentStatement}</Field.Label>
-        </Field.Field>
-        <Field.Field>
-          <Field.Label for="guardian-signature">{$t('applications.public.signature')}</Field.Label>
-          <Input id="guardian-signature" bind:value={consent.signatureName} oninput={scheduleSave} required />
-          <Field.Description>{$t('applications.public.signature_help')}</Field.Description>
-        </Field.Field>
       </Field.Group>
       {#if formError}<p class="mt-4 text-sm text-red-700" role="alert">{formError}</p>{/if}
       <div class="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <Button type="button" variant="outline" size="sm" onclick={() => (step = 'questions')}>
           {$t('applications.public.back')}
         </Button>
+        <Button type="button" size="sm" onclick={continueGuardian}>{$t('applications.public.continue')}</Button>
+      </div>
+    {:else if step === 'review'}
+      <h1 class="text-3xl font-semibold tracking-tight">{$t('applications.public.review_heading')}</h1>
+      <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{$t('applications.public.review_intro')}</p>
+      <dl class="mt-8 flex flex-col gap-4">
+        {#each form.questions as question (question.id)}
+          <div>
+            <dt class="font-medium">{question.label}</dt>
+            <dd class="text-sm whitespace-pre-wrap text-[var(--landing-fg-muted)]">{reviewValue(question)}</dd>
+          </div>
+        {/each}
+        {#if guardianRequired}
+          <div>
+            <dt class="font-medium">{$t('applications.public.guardian_name')}</dt>
+            <dd class="text-sm">{consent.guardianName}</dd>
+          </div>
+          <div>
+            <dt class="font-medium">{$t('applications.public.guardian_relationship')}</dt>
+            <dd class="text-sm">{consent.relationship}</dd>
+          </div>
+          <div>
+            <dt class="font-medium">{$t('applications.public.guardian_email')}</dt>
+            <dd class="text-sm">{consent.email}</dd>
+          </div>
+          <div>
+            <dt class="font-medium">{$t('applications.public.guardian_phone')}</dt>
+            <dd class="text-sm">{consent.phone}</dd>
+          </div>
+        {/if}
+      </dl>
+      {#if formError}<p class="mt-4 text-sm text-red-700" role="alert">{formError}</p>{/if}
+      <div class="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <Button
           type="button"
+          variant="outline"
           size="sm"
-          disabled={saving}
-          style="background-color: var(--landing-fg); color: var(--landing-bg);"
-          onclick={() => void submitForm()}
+          onclick={() => (step = guardianRequired ? 'guardian' : 'questions')}
         >
+          {$t('applications.public.back')}
+        </Button>
+        <Button type="button" size="sm" disabled={saving} onclick={() => void submitForm()}>
           {$t('applications.public.submit')}
         </Button>
       </div>
+    {:else if step === 'gate'}
+      <h1 class="text-3xl font-semibold tracking-tight">{$t('applications.public.eligibility_heading')}</h1>
+      {#if form.description}<p class="mt-3 text-base text-[var(--landing-fg-muted)]">{form.description}</p>{/if}
+      {#if showDataUse}
+        <p class="mt-4 rounded-lg border border-[var(--landing-border-soft)] p-4 text-sm">
+          {$t('applications.public.data_use')}
+        </p>
+      {/if}
+      <form
+        class="mt-8 flex flex-col gap-6"
+        onsubmit={(event) => {
+          event.preventDefault();
+          void checkEligibility();
+        }}
+      >
+        {#each gateQuestions as question (question.id)}
+          {@render questionField(question)}
+        {/each}
+        {#if eligibilityMessage}<p class="text-sm" role="status">{eligibilityMessage}</p>{/if}
+        {#if formError}<p class="text-sm text-red-700" role="alert">{formError}</p>{/if}
+        <Button type="submit" disabled={saving} style="background-color: var(--landing-fg); color: var(--landing-bg);">
+          {$t('applications.public.check_address')}
+        </Button>
+      </form>
     {:else}
       <h1 class="text-3xl font-semibold tracking-tight">{form.title}</h1>
       {#if form.description}<p class="mt-3 text-base text-[var(--landing-fg-muted)]">{form.description}</p>{/if}
+      {#if showDataUse && gateQuestions.length === 0}
+        <p class="mt-4 rounded-lg border border-[var(--landing-border-soft)] p-4 text-sm">
+          {$t('applications.public.data_use')}
+        </p>
+      {/if}
       <p class="mt-2 text-sm text-[var(--landing-fg-muted)]">{$t('applications.public.progress')}</p>
       <form
         class="mt-8 flex flex-col gap-6"
         onsubmit={(event) => {
           event.preventDefault();
-          continueForm();
+          continueQuestions();
         }}
       >
-        {#each form.questions as question (question.id)}
-          <Field.Field>
-            {#if question.type === 'certification'}
-              <div class="flex items-start gap-3">
-                <Checkbox
-                  id={question.id}
-                  checked={answers[question.id]?.checked === true}
-                  onCheckedChange={(checked) => setChecked(question.id, checked === true)}
-                  aria-invalid={Boolean(errors[question.id])}
-                />
-                <Field.Label for={question.id}>{question.label}</Field.Label>
-              </div>
-            {:else}
-              <Field.Label for={question.id}>
-                {question.label}{question.required ? '' : ` (${$t('applications.public.optional')})`}
-              </Field.Label>
-              {#if question.description}
-                <Field.Description id="{question.id}-help">{question.description}</Field.Description>
-              {/if}
-              {#if question.type === 'long_text'}
-                <Textarea
-                  id={question.id}
-                  value={answers[question.id]?.text ?? ''}
-                  aria-describedby={question.description ? `${question.id}-help` : undefined}
-                  aria-invalid={Boolean(errors[question.id])}
-                  oninput={(event) => setText(question.id, event.currentTarget.value)}
-                />
-              {:else if question.type === 'yes_no'}
-                <RadioGroup.Root
-                  value={answers[question.id]?.text ?? ''}
-                  onValueChange={(value) => setText(question.id, value)}
-                >
-                  <div class="flex items-center gap-2">
-                    <RadioGroup.Item value="yes" id="{question.id}-yes" />
-                    <Field.Label for="{question.id}-yes">{$t('applications.public.yes')}</Field.Label>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <RadioGroup.Item value="no" id="{question.id}-no" />
-                    <Field.Label for="{question.id}-no">{$t('applications.public.no')}</Field.Label>
-                  </div>
-                </RadioGroup.Root>
-              {:else if question.type === 'single_choice'}
-                <RadioGroup.Root
-                  value={answers[question.id]?.text ?? ''}
-                  onValueChange={(value) => setText(question.id, value)}
-                >
-                  {#each question.options as option (option)}
-                    <div class="flex items-center gap-2">
-                      <RadioGroup.Item value={option} id="{question.id}-{option}" />
-                      <Field.Label for="{question.id}-{option}">{option}</Field.Label>
-                    </div>
-                  {/each}
-                </RadioGroup.Root>
-              {:else if question.type === 'multi_choice'}
-                {#each question.options as option (option)}
-                  <div class="flex items-start gap-2">
-                    <Checkbox
-                      id="{question.id}-{option}"
-                      checked={(answers[question.id]?.choices ?? []).includes(option)}
-                      onCheckedChange={(checked) => toggleChoice(question.id, option, checked === true)}
-                    />
-                    <Field.Label for="{question.id}-{option}">{option}</Field.Label>
-                  </div>
-                {/each}
-              {:else if question.type === 'date'}
-                <Input
-                  id={question.id}
-                  type="date"
-                  value={answers[question.id]?.date ?? ''}
-                  aria-invalid={Boolean(errors[question.id])}
-                  oninput={(event) => setDate(question.id, event.currentTarget.value)}
-                />
-              {:else if question.type === 'file'}
-                <Input
-                  id={question.id}
-                  type="file"
-                  accept="application/pdf,image/jpeg,image/png,image/webp"
-                  aria-invalid={Boolean(errors[question.id])}
-                  oninput={(event) => {
-                    const file = event.currentTarget.files?.[0];
-                    if (file) void uploadFile(question.id, file);
-                  }}
-                />
-                {#each answers[question.id]?.documentIds ?? [] as documentId (documentId)}
-                  <p class="text-sm">{fileNames[documentId] ?? $t('applications.public.file_ready')}</p>
-                {/each}
-              {:else}
-                <Input
-                  id={question.id}
-                  type={question.type === 'email' ? 'email' : question.type === 'phone' ? 'tel' : 'text'}
-                  value={answers[question.id]?.text ?? ''}
-                  aria-describedby={question.description ? `${question.id}-help` : undefined}
-                  aria-invalid={Boolean(errors[question.id])}
-                  oninput={(event) => setText(question.id, event.currentTarget.value)}
-                />
-              {/if}
-            {/if}
-            {#if errors[question.id]}
-              <p id="{question.id}-error" class="text-sm text-red-700" role="alert">{errors[question.id]}</p>
-            {/if}
-          </Field.Field>
+        {#each laterQuestions as question (question.id)}
+          {@render questionField(question)}
         {/each}
         {#if formError}<p class="text-sm text-red-700" role="alert">{formError}</p>{/if}
-        <Button
-          type="submit"
-          class="w-full sm:w-auto"
-          style="background-color: var(--landing-fg); color: var(--landing-bg);"
-        >
-          {consentRequired ? $t('applications.public.continue') : $t('applications.public.submit')}
-        </Button>
+        <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          {#if gateQuestions.length > 0}
+            <Button type="button" variant="outline" size="sm" onclick={() => (step = 'gate')}>
+              {$t('applications.public.back')}
+            </Button>
+          {/if}
+          <Button type="submit" style="background-color: var(--landing-fg); color: var(--landing-bg);">
+            {$t('applications.public.continue')}
+          </Button>
+        </div>
       </form>
     {/if}
   </main>

@@ -9,8 +9,10 @@ import type {
   ApplicationFormList,
   ApplicationSubmissionDetail,
   ApplicationSubmissionList,
+  CheckWardRequest,
   CreateApplicationDraftRequest,
   ReadApplicationDraftRequest,
+  RecordInterestRequest,
   CreateApplicationFormRequest,
   ExportApplicationSubmissionsRequest,
   GetApplicationFormRequest,
@@ -70,12 +72,16 @@ class ApplicationApi extends BaseApi {
     });
   }
 
-  async listSubmissions(formId: string, status?: string) {
+  async listSubmissions(formId: string, status?: string, q?: string) {
+    const query: { status?: string; q?: string } = {};
+    if (status) query.status = status;
+    if (q) query.q = q;
+
     return this.execute<ListApplicationSubmissionsRequest>({
       requestFn: () =>
         classroomio.organization.applications[':formId'].submissions.$get({
           param: { formId },
-          query: status ? { status } : {}
+          query
         }),
       logContext: 'listing applications',
       onSuccess: (response) => {
@@ -97,7 +103,11 @@ class ApplicationApi extends BaseApi {
     });
   }
 
-  async saveSubmission(formId: string, submissionId: string, body: { status?: string; internalNotes?: string }) {
+  async saveSubmission(
+    formId: string,
+    submissionId: string,
+    body: { status?: string; internalNotes?: string; guardianPermissionSlipCompleted?: boolean }
+  ) {
     return this.execute<SaveApplicationSubmissionRequest>({
       requestFn: () =>
         classroomio.organization.applications[':formId'].submissions[':submissionId'].$patch({
@@ -197,8 +207,8 @@ class ApplicationApi extends BaseApi {
       relationship: string;
       email: string;
       phone: string;
-      accepted: true;
-      signatureName: string;
+      accepted?: true;
+      signatureName?: string;
     }
   ) {
     return this.execute<SubmitApplicationRequest>({
@@ -208,6 +218,39 @@ class ApplicationApi extends BaseApi {
           json: { answers, consent }
         }),
       logContext: 'submitting application'
+    });
+  }
+
+  async checkWard(siteName: string, audience: 'fellow' | 'mentor', address: string) {
+    return this.execute<CheckWardRequest>({
+      requestFn: () =>
+        classroomio['org-site'].applications[':siteName'][':audience']['ward-check'].$post({
+          param: { siteName, audience },
+          json: { address }
+        }),
+      logContext: 'checking ward'
+    });
+  }
+
+  async recordInterest(
+    siteName: string,
+    audience: 'fellow' | 'mentor',
+    body: {
+      name: string;
+      email: string;
+      phone?: string;
+      dateOfBirth?: string;
+      address?: string;
+      reason: 'age' | 'ward';
+    }
+  ) {
+    return this.execute<RecordInterestRequest>({
+      requestFn: () =>
+        classroomio['org-site'].applications[':siteName'][':audience'].interest.$post({
+          param: { siteName, audience },
+          json: body
+        }),
+      logContext: 'saving application interest'
     });
   }
 

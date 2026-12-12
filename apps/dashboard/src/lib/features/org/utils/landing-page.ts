@@ -588,7 +588,31 @@ function normalizeHero(hero: NonNullable<LegacyLandingPageJson['hero']>): OrgLan
       : undefined,
     image: normalizeText(hero.image, ''),
     stats: normalizeHeroStats((hero as { stats?: unknown }).stats),
-    eyebrow: normalizeHeroEyebrow(hero.eyebrow)
+    eyebrow: normalizeHeroEyebrow(hero.eyebrow),
+    ...normalizeHeroMedia(hero as { videoUrl?: unknown; photos?: unknown })
+  };
+}
+
+function normalizeHeroMedia(hero: { videoUrl?: unknown; photos?: unknown }): {
+  videoUrl?: string;
+  photos?: Array<{ src: string; alt: string }>;
+} {
+  const videoUrl = typeof hero.videoUrl === 'string' ? hero.videoUrl.trim() : '';
+  const photos = Array.isArray(hero.photos)
+    ? hero.photos.flatMap((entry) => {
+        if (!isRecord(entry)) return [];
+
+        const src = normalizeAssetSrc(entry.src);
+        const alt = normalizeText(entry.alt, '');
+        if (!src || !alt) return [];
+
+        return [{ src, alt }];
+      })
+    : [];
+
+  return {
+    ...(videoUrl ? { videoUrl } : {}),
+    ...(photos.length > 0 ? { photos } : {})
   };
 }
 
@@ -1117,7 +1141,7 @@ export function buildOrgLandingPageProps(
 
   return {
     orgName: org.name,
-    logoUrl: landing.theme === 'sankofa' ? undefined : org.avatarUrl || undefined,
+    logoUrl: landing.theme === 'sankofa' ? '/landing/partners/erfsc.png' : org.avatarUrl || undefined,
     accent: landingAccentFromOrgTheme(org.theme),
     authAction,
     learnerAccount: options?.learnerAccount,

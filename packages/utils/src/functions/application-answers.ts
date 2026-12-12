@@ -40,6 +40,26 @@ function cleanText(value: string | undefined): string {
   return (value ?? '').trim();
 }
 
+export function displayYesNo(value: string): string {
+  const normalized = value.trim().toLowerCase();
+  if (normalized === 'yes') return 'Yes';
+  if (normalized === 'no') return 'No';
+
+  return value;
+}
+
+export function displayApplicationAnswer(value: ApplicationAnswerValue): string {
+  const text = cleanText(value.text);
+  if (text) return displayYesNo(text);
+  if (Array.isArray(value.choices) && value.choices.length > 0) return value.choices.join(', ');
+  if (value.checked === true) return 'Yes';
+  if (value.checked === false) return 'No';
+  if (value.date) return value.date;
+  if ((value.documentIds?.length ?? 0) > 0) return 'Document uploaded';
+
+  return '';
+}
+
 /**
  * Checks submitted answers against the form definition. Does not read the database.
  */

@@ -21,7 +21,6 @@
   import { resolveOrgLandingLearnerAccount } from '$features/org/utils/org-landing-learner-account';
   import { EAST_RIVER_PROGRAM, eastRiverHeroSubheading } from '@cio/utils/constants/east-river-program';
   import { appBrandName, defaultDocumentTitle, supportEmail } from '$lib/utils/functions/brand';
-  import SourceOffer from '$features/ui/source-offer.svelte';
 
   let { data } = $props();
 
@@ -106,7 +105,6 @@
 {#if data.isOrgSite && data.org}
   {#if ThemeComponent && landingPageProps}
     <ThemeComponent {...landingPageProps} />
-    <SourceOffer class="py-2 text-[11px] opacity-70" />
   {/if}
 {:else if hasSetupError}
   <Empty

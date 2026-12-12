@@ -25,6 +25,7 @@ import {
 import { ErrorCodes } from '@cio/utils/constants';
 import { isUniqueConstraintViolation } from '@cio/utils/errors';
 import { isApplicationDocumentKey, publicDocumentView } from '@cio/utils/functions/application-eligibility';
+import { displayYesNo } from '@cio/utils/functions/application-answers';
 import type { TCreateApplicationForm, TUpdateApplicationForm } from '@cio/utils/validation/application';
 
 import { AppError } from '@api/utils/errors';
@@ -228,7 +229,7 @@ function choiceOptions(question: TUpdateApplicationForm['questions'][number]): s
 export async function listSubmissions(
   organizationId: string,
   formId: string,
-  query: { status?: ApplicationSubmissionStatus; page?: number; limit?: number }
+  query: { status?: ApplicationSubmissionStatus; q?: string; page?: number; limit?: number }
 ) {
   const form = await getApplicationForm(organizationId, formId);
   if (!form) throw notFound('Application form not found');
@@ -237,6 +238,7 @@ export async function listSubmissions(
   const limit = query.limit ?? 50;
   const { rows, total } = await listApplicationSubmissions(organizationId, formId, {
     status: query.status,
+    q: query.q,
     limit,
     offset: (page - 1) * limit
   });
@@ -255,6 +257,8 @@ function submissionSummary(row: {
   applicantEmail: string;
   applicantAgeYears: number | null;
   consentRequired: boolean;
+  guardianPermissionSlipCompleted: boolean;
+  eligibilityDetail: string;
   submittedAt: string;
 }) {
   return {
@@ -264,6 +268,8 @@ function submissionSummary(row: {
     applicantEmail: row.applicantEmail,
     applicantAgeYears: row.applicantAgeYears,
     consentRequired: row.consentRequired,
+    guardianPermissionSlipCompleted: row.guardianPermissionSlipCompleted,
+    eligibilityDetail: row.eligibilityDetail,
     submittedAt: row.submittedAt
   };
 }
@@ -294,7 +300,7 @@ export async function saveSubmission(
   organizationId: string,
   formId: string,
   submissionId: string,
-  body: { status?: ApplicationSubmissionStatus; internalNotes?: string }
+  body: { status?: ApplicationSubmissionStatus; internalNotes?: string; guardianPermissionSlipCompleted?: boolean }
 ) {
   const updated = await updateApplicationSubmission(organizationId, formId, submissionId, body);
   if (!updated) throw notFound('Application not found');
@@ -303,9 +309,10 @@ export async function saveSubmission(
 }
 
 function answerCell(value: Record<string, unknown>, fileNames: string[]): string {
-  if (typeof value.text === 'string' && value.text.trim()) return value.text.trim();
+  if (typeof value.text === 'string' && value.text.trim()) return displayYesNo(value.text.trim());
   if (Array.isArray(value.choices)) return value.choices.map(String).join('; ');
   if (value.checked === true) return 'Yes';
+  if (value.checked === false) return 'No';
   if (typeof value.date === 'string') return value.date;
   if (fileNames.length > 0) return fileNames.join('; ');
 
@@ -332,10 +339,28 @@ export async function exportSubmissions(organizationId: string, formId: string, 
     }
   }
   const labels = [...questionLabels.keys()];
-  const header = ['Submitted at', 'Status', 'Name', 'Email', 'Phone', 'Age', 'Consent', 'Internal notes', ...labels];
+  const header = [
+    'Submitted at',
+    'Status',
+    'Name',
+    'Email',
+    'Phone',
+    'Age',
+    'Consent',
+    'Guardian permission slip',
+    'Eligibility detail',
+    'Internal notes',
+    ...labels
+  ];
   const lines = [header.map(csvCell).join(',')];
   for (const item of detailed) {
-    const consentLabel = item.row.consentRequired ? (item.consent ? 'Consent on file' : 'Missing') : 'Not required';
+    const consentLabel = item.row.consentRequired ? (item.consent ? 'Contact on file' : 'Missing') : 'Not required';
+    const slipLabel =
+      item.row.applicantAgeYears !== null && item.row.applicantAgeYears < 18
+        ? item.row.guardianPermissionSlipCompleted
+          ? 'Yes'
+          : 'No'
+        : '';
     const cells = [
       item.row.submittedAt,
       item.row.status,
@@ -344,6 +369,8 @@ export async function exportSubmissions(organizationId: string, formId: string, 
       item.row.applicantPhone,
       item.row.applicantAgeYears === null ? '' : String(item.row.applicantAgeYears),
       consentLabel,
+      slipLabel,
+      item.row.eligibilityDetail,
       item.row.internalNotes,
       ...labels.map((label) => {
         const answer = item.answers.find((entry) => entry.questionLabel === label);

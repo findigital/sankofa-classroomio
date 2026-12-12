@@ -344,6 +344,8 @@ export type LandingPageHero = {
   primaryAction: LandingPrimaryAction;
   secondaryAction?: { label: string; href: string };
   image?: string;
+  videoUrl?: string;
+  photos?: Array<{ src: string; alt: string }>;
   stats?: Array<{ label: string; value: string }>;
   /** Small kicker above the heading. Used by templates that render one (e.g. Tech). */
   eyebrow?: string;

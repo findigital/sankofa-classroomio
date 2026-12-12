@@ -2,6 +2,7 @@
   import { page } from '$app/state';
 
   import { Button } from '@cio/ui/base/button';
+  import { Checkbox } from '@cio/ui/base/checkbox';
   import { Textarea } from '@cio/ui/base/textarea';
   import * as Field from '@cio/ui/base/field';
   import * as Page from '@cio/ui/base/page';
@@ -9,6 +10,7 @@
   import { Skeleton } from '@cio/ui/base/skeleton';
   import { ScrollToTop } from '@cio/ui/custom/scroll-to-top';
   import { APPLICATION_SUBMISSION_STATUSES } from '@cio/utils/constants/application';
+  import { displayYesNo } from '@cio/utils/functions/application-answers';
   import { t } from '$lib/utils/functions/translations';
   import { currentOrg } from '$lib/utils/store/org';
 
@@ -17,6 +19,7 @@
   let loadedKey = '';
   let status = $state('new');
   let notes = $state('');
+  let permissionSlip = $state(false);
   let saving = $state(false);
 
   const formId = $derived(page.params.formId ?? '');
@@ -39,21 +42,23 @@
 
       status = submission.status;
       notes = submission.internalNotes;
+      permissionSlip = submission.guardianPermissionSlipCompleted;
     });
   });
 
   async function save() {
     saving = true;
     await applicationApi.saveSubmission(formId, submissionId, {
-      status: status as 'new' | 'reviewing' | 'accepted' | 'waitlisted' | 'declined',
-      internalNotes: notes
+      status: status as 'new' | 'reviewing' | 'accepted' | 'waitlisted' | 'declined' | 'not_eligible',
+      internalNotes: notes,
+      guardianPermissionSlipCompleted: permissionSlip
     });
     saving = false;
   }
 
   function answerText(value: Record<string, unknown> | null | undefined) {
     if (!value) return '';
-    if (typeof value.text === 'string' && value.text) return value.text;
+    if (typeof value.text === 'string' && value.text) return displayYesNo(value.text);
     if (Array.isArray(value.choices)) return value.choices.join(', ');
     if (value.checked === true) return $t('applications.public.yes');
     if (typeof value.date === 'string') return value.date;
@@ -86,9 +91,18 @@
                 ? `, ${detail.submission.applicantPhone}`
                 : ''}
             </p>
-            <p>
-              {$t('applications.admin.age')}: {detail.submission.applicantAgeYears ?? $t('applications.admin.unknown')}
-            </p>
+            {#if detail.submission.applicantAgeYears !== null}
+              <p>{$t('applications.admin.age')}: {detail.submission.applicantAgeYears}</p>
+            {/if}
+            {#if detail.submission.eligibilityDetail}
+              <p>{$t('applications.admin.eligibility_detail')}: {detail.submission.eligibilityDetail}</p>
+            {/if}
+            {#if detail.submission.applicantAgeYears !== null && detail.submission.applicantAgeYears < 18}
+              <Field.Field orientation="horizontal">
+                <Checkbox id="permission-slip" bind:checked={permissionSlip} />
+                <Field.Label for="permission-slip">{$t('applications.admin.permission_slip_completed')}</Field.Label>
+              </Field.Field>
+            {/if}
             <p>
               {$t('applications.admin.consent')}:
               {#if !detail.submission.consentRequired}
@@ -104,12 +118,14 @@
                 <p>{detail.consent.guardianName}, {detail.consent.relationship}</p>
                 <p>{detail.consent.email}, {detail.consent.phone}</p>
                 <p>{detail.consent.statementText}</p>
-                <p>
-                  {$t('applications.admin.signed', {
-                    name: detail.consent.signatureName,
-                    date: detail.consent.signedOn
-                  })}
-                </p>
+                {#if detail.consent.signatureName}
+                  <p>
+                    {$t('applications.admin.signed', {
+                      name: detail.consent.signatureName,
+                      date: detail.consent.signedOn
+                    })}
+                  </p>
+                {/if}
               </div>
             {/if}
             <Field.Field>

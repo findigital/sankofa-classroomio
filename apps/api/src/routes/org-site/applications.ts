@@ -3,17 +3,21 @@ import { zValidator } from '@hono/zod-validator';
 import { handleError } from '@api/utils/errors';
 import { Hono } from '@api/utils/hono';
 import {
+  checkWardAddress,
   createApplicationDraft,
   createApplicationUpload,
   getPublicApplication,
   readApplicationDraft,
+  recordApplicationInterest,
   submitApplication,
   updateApplicationDraft
 } from '@api/services/application/public';
 import {
   ZApplicationUploadRequest,
+  ZCheckWardAddress,
   ZPublicApplicationParams,
   ZPublicDraftParams,
+  ZRecordApplicationInterest,
   ZSaveApplicationDraft,
   ZSubmitApplication
 } from '@cio/utils/validation/application';
@@ -29,6 +33,37 @@ export const publicApplicationRouter = new Hono()
       return handleError(c, error, 'Failed to load application');
     }
   })
+  .post(
+    '/:siteName/:audience/ward-check',
+    zValidator('param', ZPublicApplicationParams),
+    zValidator('json', ZCheckWardAddress),
+    async (c) => {
+      try {
+        const { siteName, audience } = c.req.valid('param');
+        const { address } = c.req.valid('json');
+        const data = await checkWardAddress(siteName, audience, address);
+
+        return c.json({ success: true, data });
+      } catch (error) {
+        return handleError(c, error, 'Failed to check address');
+      }
+    }
+  )
+  .post(
+    '/:siteName/:audience/interest',
+    zValidator('param', ZPublicApplicationParams),
+    zValidator('json', ZRecordApplicationInterest),
+    async (c) => {
+      try {
+        const { siteName, audience } = c.req.valid('param');
+        const data = await recordApplicationInterest(siteName, audience, c.req.valid('json'));
+
+        return c.json({ success: true, data }, 201);
+      } catch (error) {
+        return handleError(c, error, 'Failed to save interest');
+      }
+    }
+  )
   .post('/:siteName/:audience/drafts', zValidator('param', ZPublicApplicationParams), async (c) => {
     try {
       const { siteName, audience } = c.req.valid('param');

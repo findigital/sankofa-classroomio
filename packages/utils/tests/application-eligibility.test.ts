@@ -10,6 +10,8 @@ import {
   landingAccentFromOrgTheme,
   publicApplicationPhase,
   publicDocumentView,
+  fellowshipAgeDecision,
+  requiresGuardianContact,
   requiresGuardianConsent
 } from '../src/functions/application-eligibility';
 import { validateApplicationAnswers, type ApplicationQuestionShape } from '../src/functions/application-answers';
@@ -112,6 +114,26 @@ describe('guardian consent age', () => {
     expect(ageAt('2008-12-18', submittedAt)).toBe(18);
     expect(requiresGuardianConsent(ageAt('2008-12-18', stillPreviousEvening))).toBe(true);
     expect(requiresGuardianConsent(ageAt('2008-12-18', submittedAt))).toBe(false);
+  });
+});
+
+describe('fellowship age gate', () => {
+  const submittedAt = new Date('2026-12-18T16:00:00.000Z');
+
+  it('accepts ages 16 through 24 and blocks everyone else', () => {
+    expect(fellowshipAgeDecision(ageAt('2010-12-18', submittedAt))).toBe('eligible');
+    expect(fellowshipAgeDecision(ageAt('2002-12-18', submittedAt))).toBe('eligible');
+    expect(fellowshipAgeDecision(ageAt('2010-12-19', submittedAt))).toBe('too_young');
+    expect(fellowshipAgeDecision(ageAt('2001-12-18', submittedAt))).toBe('too_old');
+    expect(fellowshipAgeDecision(null)).toBe('unknown');
+  });
+
+  it('requires a guardian contact for anyone under 18 and does not treat that as permission to apply', () => {
+    expect(requiresGuardianContact(16)).toBe(true);
+    expect(requiresGuardianContact(17)).toBe(true);
+    expect(requiresGuardianContact(15)).toBe(true);
+    expect(requiresGuardianContact(18)).toBe(false);
+    expect(requiresGuardianContact(null)).toBe(false);
   });
 });
 

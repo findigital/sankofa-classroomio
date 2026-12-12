@@ -1,6 +1,6 @@
 import * as schema from '@db/schema';
 
-import { and, asc, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, ilike, isNotNull, lt, or, sql } from 'drizzle-orm';
 
 import { type DbOrTxClient, db } from '@db/drizzle';
 import type { ApplicationSubmissionStatus } from '@cio/utils/constants/application';
@@ -108,6 +108,38 @@ export async function listSubmissionDocuments(submissionId: string, dbClient: Db
   }
 }
 
+export async function listExpiredApplicationDocuments(cutoffIso: string, limit = 200, dbClient: DbOrTxClient = db) {
+  try {
+    return await dbClient
+      .select({
+        id: schema.applicationDocument.id,
+        storageKey: schema.applicationDocument.storageKey,
+        submittedAt: schema.applicationSubmission.submittedAt
+      })
+      .from(schema.applicationDocument)
+      .innerJoin(
+        schema.applicationSubmission,
+        eq(schema.applicationDocument.submissionId, schema.applicationSubmission.id)
+      )
+      .where(
+        and(isNotNull(schema.applicationDocument.submissionId), lt(schema.applicationSubmission.submittedAt, cutoffIso))
+      )
+      .limit(limit);
+  } catch (error) {
+    console.error('listExpiredApplicationDocuments error:', error);
+    throw new Error('Failed to list expired application documents');
+  }
+}
+
+export async function deleteApplicationDocumentRow(documentId: string, dbClient: DbOrTxClient = db) {
+  try {
+    await dbClient.delete(schema.applicationDocument).where(eq(schema.applicationDocument.id, documentId));
+  } catch (error) {
+    console.error('deleteApplicationDocumentRow error:', error);
+    throw new Error('Failed to delete application document');
+  }
+}
+
 export async function getApplicationDocument(documentId: string, dbClient: DbOrTxClient = db) {
   try {
     const rows = await dbClient
@@ -175,17 +207,30 @@ export async function insertApplicationConsent(
   }
 }
 
+function submissionSearch(term: string | undefined) {
+  const query = term?.trim();
+  if (!query) return undefined;
+
+  const pattern = `%${query.replace(/[%_\\]/g, '')}%`;
+
+  return or(
+    ilike(schema.applicationSubmission.applicantName, pattern),
+    ilike(schema.applicationSubmission.applicantEmail, pattern)
+  );
+}
+
 export async function listApplicationSubmissions(
   organizationId: string,
   formId: string,
-  filters: { status?: ApplicationSubmissionStatus; limit: number; offset: number },
+  filters: { status?: ApplicationSubmissionStatus; q?: string; limit: number; offset: number },
   dbClient: DbOrTxClient = db
 ) {
   try {
     const where = and(
       eq(schema.applicationSubmission.organizationId, organizationId),
       eq(schema.applicationSubmission.formId, formId),
-      filters.status ? eq(schema.applicationSubmission.status, filters.status) : undefined
+      filters.status ? eq(schema.applicationSubmission.status, filters.status) : undefined,
+      submissionSearch(filters.q)
     );
     const rows = await dbClient
       .select()
@@ -264,7 +309,11 @@ export async function updateApplicationSubmission(
   organizationId: string,
   formId: string,
   submissionId: string,
-  values: { status?: ApplicationSubmissionStatus; internalNotes?: string },
+  values: {
+    status?: ApplicationSubmissionStatus;
+    internalNotes?: string;
+    guardianPermissionSlipCompleted?: boolean;
+  },
   dbClient: DbOrTxClient = db
 ) {
   try {

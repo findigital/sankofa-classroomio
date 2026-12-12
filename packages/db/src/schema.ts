@@ -1968,7 +1968,7 @@ export const applicationQuestion = pgTable(
     config: jsonb()
       .default({})
       .$type<{
-        role?: 'date_of_birth' | 'applicant_name' | 'applicant_email' | 'applicant_phone';
+        role?: 'date_of_birth' | 'applicant_name' | 'applicant_email' | 'applicant_phone' | 'home_address';
         maxSelections?: number;
         maxBytes?: number;
         adminNote?: string;
@@ -2029,6 +2029,8 @@ export const applicationSubmission = pgTable(
     applicantDateOfBirth: date('applicant_date_of_birth'),
     applicantAgeYears: integer('applicant_age_years'),
     consentRequired: boolean('consent_required').default(false).notNull(),
+    eligibilityDetail: text('eligibility_detail').default('').notNull(),
+    guardianPermissionSlipCompleted: boolean('guardian_permission_slip_completed').default(false).notNull(),
     internalNotes: text('internal_notes').default('').notNull(),
     submittedAt: timestamp('submitted_at', { withTimezone: true, mode: 'string' })
       .default(sql`timezone('utc'::text, now())`)

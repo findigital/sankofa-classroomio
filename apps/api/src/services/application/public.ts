@@ -28,25 +28,35 @@ import {
   ageAt,
   applicationsOpenLabel,
   calendarDateInTimeZone,
+  fellowshipAgeDecision,
   formatCalendarDate,
   isApplicationDocumentKey,
   publicApplicationPhase,
   publicDocumentView,
-  requiresGuardianConsent,
+  requiresGuardianContact,
   type PublicApplicationPhase
 } from '@cio/utils/functions/application-eligibility';
 import {
   answerText,
+  displayApplicationAnswer,
   validateApplicationAnswers,
   type ApplicationAnswerValue,
   type ApplicationQuestionShape
 } from '@cio/utils/functions/application-answers';
+import {
+  eastRiverAgeIneligibleMessage,
+  eastRiverApplicationAlertSubject,
+  eastRiverApplicationTimeline,
+  eastRiverWardOutsideMessage
+} from '@cio/utils/constants/east-river-program';
+import type { WardLookupResult } from '@cio/utils/functions/application-ward';
 import type { TApplicationConsentInput } from '@cio/utils/validation/application';
 
 import { AppError as ApiAppError } from '@api/utils/errors';
 import { enqueueTransactionalEmail } from '@api/services/jobs/email-jobs';
 
 import { headDocumentObject, isObjectStorageConfigured, presignApplicationUpload } from './storage';
+import { lookupDcWard } from './ward';
 
 const DRAFT_DAYS = 30;
 
@@ -280,27 +290,50 @@ function isSmtpConfigured(): boolean {
   return Boolean(process.env.SMTP_HOST?.trim() && process.env.SMTP_USER?.trim() && process.env.SMTP_PASSWORD?.trim());
 }
 
+function applicationFromAddress(orgName: string): string {
+  const sender = process.env.SMTP_SENDER?.trim();
+  if (sender) return sender;
+
+  return buildOrgEmailFromName(orgName);
+}
+
 async function sendConfirmation(input: {
   organization: { id: string; name: string; avatarUrl: string | null; theme: string | null };
   email: string;
   name: string;
   formTitle: string;
   submissionId: string;
+  answers: Array<{ label: string; value: string }>;
 }): Promise<boolean> {
   if (!input.email || !isSmtpConfigured()) return false;
+
+  const fields = {
+    applicantName: input.name || 'there',
+    formTitle: input.formTitle,
+    submissionId: input.submissionId,
+    answers: input.answers,
+    timeline: eastRiverApplicationTimeline(),
+    branding: buildEmailBranding(input.organization)
+  };
+  const from = applicationFromAddress(input.organization.name);
 
   try {
     const queued = await enqueueTransactionalEmail('applicationReceived', {
       to: input.email,
       organizationId: input.organization.id,
-      from: buildOrgEmailFromName(input.organization.name),
-      fields: {
-        applicantName: input.name || 'there',
-        formTitle: input.formTitle,
-        submissionId: input.submissionId,
-        branding: buildEmailBranding(input.organization)
-      }
+      from,
+      fields
     });
+    const alertEmail = process.env.APPLICATION_ALERT_EMAIL?.trim();
+    if (alertEmail) {
+      await enqueueTransactionalEmail('applicationReceived', {
+        to: alertEmail,
+        organizationId: input.organization.id,
+        from,
+        subject: eastRiverApplicationAlertSubject(),
+        fields
+      });
+    }
 
     return queued.jobIds.length > 0;
   } catch (error) {
@@ -310,12 +343,60 @@ async function sendConfirmation(input: {
   }
 }
 
+export async function checkWardAddress(
+  siteName: string,
+  audience: ApplicationAudience,
+  address: string,
+  lookup: (value: string) => Promise<WardLookupResult> = lookupDcWard
+) {
+  await openForm(siteName, audience);
+
+  return lookup(address);
+}
+
+export async function recordApplicationInterest(
+  siteName: string,
+  audience: ApplicationAudience,
+  body: {
+    name: string;
+    email: string;
+    phone?: string;
+    dateOfBirth?: string;
+    address?: string;
+    reason: 'age' | 'ward';
+  },
+  now = new Date()
+) {
+  const { organization, form } = await openForm(siteName, audience);
+  const age = body.dateOfBirth ? ageAt(body.dateOfBirth, now, form.timezone) : null;
+  const reason = body.reason === 'age' ? eastRiverAgeIneligibleMessage() : eastRiverWardOutsideMessage();
+  const addressNote = body.address?.trim() ? ` Address check: ${body.address.trim()}` : '';
+  const submittedAt = now.toISOString();
+  const created = await insertApplicationSubmission({
+    formId: form.id,
+    organizationId: organization.id,
+    status: 'not_eligible',
+    applicantName: body.name,
+    applicantEmail: body.email,
+    applicantPhone: body.phone?.trim() ?? '',
+    applicantDateOfBirth: body.dateOfBirth,
+    applicantAgeYears: age,
+    consentRequired: false,
+    eligibilityDetail: `${reason}${addressNote}`,
+    submittedAt
+  });
+  if (!created) throw new ApiAppError('Failed to save application', ErrorCodes.INTERNAL_ERROR, 500);
+
+  return { submissionId: created.id };
+}
+
 export async function submitApplication(
   siteName: string,
   audience: ApplicationAudience,
   draftId: string,
   body: { answers: Record<string, ApplicationAnswerValue>; consent?: TApplicationConsentInput },
-  now = new Date()
+  now = new Date(),
+  lookupWard: (value: string) => Promise<WardLookupResult> = lookupDcWard
 ) {
   const { organization, form, draft } = await ownedDraft(siteName, audience, draftId);
   const questions = await listApplicationQuestions(form.id);
@@ -342,10 +423,34 @@ export async function submitApplication(
   }
 
   const age = validation.dateOfBirth ? ageAt(validation.dateOfBirth, now, form.timezone) : null;
-  const consentRequired = requiresGuardianConsent(age);
-  if (consentRequired && !body.consent) {
+  if (audience === 'fellow') {
+    const ageDecision = fellowshipAgeDecision(age);
+    if (ageDecision !== 'eligible') {
+      throw new ApiAppError(eastRiverAgeIneligibleMessage(), ErrorCodes.APPLICATION_NOT_ELIGIBLE, 400);
+    }
+
+    const addressQuestion = questions.find((question) => question.config?.role === 'home_address');
+    if (addressQuestion) {
+      const address = answerText(body.answers[addressQuestion.id]);
+      const ward = await lookupWard(address);
+      if (ward.status === 'unavailable') {
+        throw new ApiAppError(ward.message, ErrorCodes.APPLICATION_ADDRESS_UNCONFIRMED, 400, addressQuestion.id);
+      }
+      if (ward.status !== 'eligible') {
+        throw new ApiAppError(ward.message, ErrorCodes.APPLICATION_NOT_ELIGIBLE, 400, addressQuestion.id);
+      }
+    }
+  }
+
+  const guardianContactRequired = audience === 'fellow' && requiresGuardianContact(age);
+  const consent = body.consent;
+  const guardianName = consent?.guardianName?.trim() ?? '';
+  const guardianRelationship = consent?.relationship?.trim() ?? '';
+  const guardianEmail = consent?.email?.trim() ?? '';
+  const guardianPhone = consent?.phone?.trim() ?? '';
+  if (guardianContactRequired && (!guardianName || !guardianRelationship || !guardianEmail || !guardianPhone)) {
     throw new ApiAppError(
-      'Complete the parent or guardian consent to submit.',
+      'A parent or guardian contact is required because this applicant is under 18.',
       ErrorCodes.APPLICATION_CONSENT_REQUIRED,
       400
     );
@@ -378,7 +483,6 @@ export async function submitApplication(
   const applicantEmail = profileValue(questions, body.answers, 'applicant_email');
   const applicantPhone = profileValue(questions, body.answers, 'applicant_phone');
   const submittedAt = now.toISOString();
-  const consent = body.consent;
 
   const submission = await db.transaction(async (tx) => {
     const created = await insertApplicationSubmission(
@@ -390,7 +494,7 @@ export async function submitApplication(
         applicantPhone,
         applicantDateOfBirth: validation.dateOfBirth,
         applicantAgeYears: age,
-        consentRequired,
+        consentRequired: guardianContactRequired,
         submittedAt
       },
       tx
@@ -407,16 +511,17 @@ export async function submitApplication(
     }));
     await insertApplicationAnswers(answerRows, tx);
 
-    if (consentRequired && consent) {
+    if (guardianContactRequired && consent) {
+      const signatureName = consent.signatureName?.trim() ?? '';
       await insertApplicationConsent(
         {
           submissionId: created.id,
-          guardianName: consent.guardianName,
-          relationship: consent.relationship,
-          email: consent.email,
-          phone: consent.phone,
+          guardianName,
+          relationship: guardianRelationship,
+          email: guardianEmail,
+          phone: guardianPhone,
           statementText: form.consentStatement,
-          signatureName: consent.signatureName,
+          signatureName,
           signedOn: signedOn(now, form.timezone)
         },
         tx
@@ -429,12 +534,30 @@ export async function submitApplication(
     return created;
   });
 
+  const emailAnswers = questions.flatMap((question) => {
+    if (question.type === 'file') return [];
+
+    const value = displayApplicationAnswer(body.answers[question.id] ?? {});
+    if (!value) return [];
+
+    return [{ label: question.label, value }];
+  });
+  if (guardianContactRequired && consent) {
+    emailAnswers.push(
+      { label: 'Parent or guardian name', value: guardianName },
+      { label: 'Parent or guardian relationship', value: guardianRelationship },
+      { label: 'Parent or guardian email', value: guardianEmail },
+      { label: 'Parent or guardian phone', value: guardianPhone }
+    );
+  }
+
   const emailSent = await sendConfirmation({
     organization,
     email: applicantEmail,
     name: applicantName,
     formTitle: form.title,
-    submissionId: submission.id
+    submissionId: submission.id,
+    answers: emailAnswers
   });
 
   return {

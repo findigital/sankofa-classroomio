@@ -16,6 +16,10 @@ export type UploadApplicationFileRequest =
   (typeof classroomio)['org-site']['applications'][':siteName'][':audience']['drafts'][':draftId']['files']['$post'];
 export type SubmitApplicationRequest =
   (typeof classroomio)['org-site']['applications'][':siteName'][':audience']['drafts'][':draftId']['submit']['$post'];
+export type CheckWardRequest =
+  (typeof classroomio)['org-site']['applications'][':siteName'][':audience']['ward-check']['$post'];
+export type RecordInterestRequest =
+  (typeof classroomio)['org-site']['applications'][':siteName'][':audience']['interest']['$post'];
 
 export type ListApplicationFormsRequest = typeof classroomio.organization.applications.$get;
 export type CreateApplicationFormRequest = typeof classroomio.organization.applications.$post;

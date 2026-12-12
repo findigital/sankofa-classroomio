@@ -22,8 +22,24 @@ export const ZApplicationConsentInput = z.object({
   relationship: z.string().trim().min(1).max(120),
   email: z.string().trim().email().max(320),
   phone: z.string().trim().min(7).max(40),
-  accepted: z.literal(true),
-  signatureName: z.string().trim().min(1).max(200)
+  accepted: z.literal(true).optional(),
+  signatureName: z.string().trim().max(200).optional()
+});
+
+export const ZCheckWardAddress = z.object({
+  address: z.string().trim().min(8).max(500)
+});
+
+export const ZRecordApplicationInterest = z.object({
+  name: z.string().trim().min(1).max(200),
+  email: z.string().trim().email().max(320),
+  phone: z.string().trim().max(40).optional(),
+  dateOfBirth: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+  address: z.string().trim().max(500).optional(),
+  reason: z.enum(['age', 'ward'])
 });
 
 export const ZPublicApplicationParams = z.object({
@@ -101,13 +117,15 @@ export const ZApplicationSubmissionParams = z.object({
 
 export const ZApplicationSubmissionListQuery = z.object({
   status: z.enum(APPLICATION_SUBMISSION_STATUSES).optional(),
+  q: z.string().trim().max(200).optional(),
   page: z.coerce.number().int().min(1).optional(),
   limit: z.coerce.number().int().min(1).max(100).optional()
 });
 
 export const ZUpdateApplicationSubmission = z.object({
   status: z.enum(APPLICATION_SUBMISSION_STATUSES).optional(),
-  internalNotes: z.string().max(8000).optional()
+  internalNotes: z.string().max(8000).optional(),
+  guardianPermissionSlipCompleted: z.boolean().optional()
 });
 
 export const ZApplicationDocumentParams = z.object({

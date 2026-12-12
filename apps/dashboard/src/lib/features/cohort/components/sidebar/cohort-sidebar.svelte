@@ -8,7 +8,6 @@
   import OrgLogo from '$features/ui/sidebar/org-sidebar/org-logo.svelte';
   import Navigation from './cohort-sidebar-navigation.svelte';
   import SidebarSkeleton from '$features/ui/sidebar/sidebar-skeleton.svelte';
-  import SourceOffer from '$features/ui/source-offer.svelte';
 
   const SIDEBAR_ITEM_SKELETON_COUNT = 4;
 
@@ -56,9 +55,5 @@
     </Sidebar.Content>
 
     <Sidebar.Rail />
-
-    <Sidebar.Footer>
-      <SourceOffer />
-    </Sidebar.Footer>
   </Sidebar.Root>
 {/if}

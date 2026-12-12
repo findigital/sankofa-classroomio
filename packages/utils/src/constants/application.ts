@@ -20,15 +20,28 @@ export const APPLICATION_QUESTION_TYPES = [
 ] as const;
 export type ApplicationQuestionType = (typeof APPLICATION_QUESTION_TYPES)[number];
 
-export const APPLICATION_SUBMISSION_STATUSES = ['new', 'reviewing', 'accepted', 'waitlisted', 'declined'] as const;
+export const APPLICATION_SUBMISSION_STATUSES = [
+  'new',
+  'reviewing',
+  'accepted',
+  'waitlisted',
+  'declined',
+  'not_eligible'
+] as const;
 export type ApplicationSubmissionStatus = (typeof APPLICATION_SUBMISSION_STATUSES)[number];
 
 export const APPLICATION_QUESTION_ROLES = [
   'date_of_birth',
   'applicant_name',
   'applicant_email',
-  'applicant_phone'
+  'applicant_phone',
+  'home_address'
 ] as const;
+
+export const FELLOWSHIP_MIN_AGE = 16;
+export const FELLOWSHIP_MAX_AGE = 24;
+
+export const DEFAULT_APPLICATION_DOCUMENT_RETENTION_DAYS = 90;
 export type ApplicationQuestionRole = (typeof APPLICATION_QUESTION_ROLES)[number];
 
 export const APPLICATION_FILE_MIME_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'] as const;

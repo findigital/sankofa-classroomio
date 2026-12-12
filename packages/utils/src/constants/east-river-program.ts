@@ -65,6 +65,34 @@ export function eastRiverApplicationReceivedSubject(program: EastRiverProgramCop
   return `We received your ${program.name} application`;
 }
 
+export function eastRiverApplicationAlertSubject(program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {
+  return `New ${program.name} application`;
+}
+
+export function eastRiverDataUseNotice(): string {
+  return 'The documents you upload are used only to verify this application. They are deleted automatically 90 days after you submit. Everything else you enter is kept so East River can review your application.';
+}
+
+export function eastRiverApplicationTimeline(): string {
+  return 'Applications close on January 19, 2027 at 11:59 PM Eastern Time.';
+}
+
+export function eastRiverAgeIneligibleMessage(): string {
+  return 'Thanks for your interest. This fellowship is for young people ages 16 to 24, so this application cannot be submitted. Leave your name and email if you would like East River to keep a record of your interest.';
+}
+
+export function eastRiverWardOutsideMessage(): string {
+  return 'Thanks for your interest. That address is outside Ward 7, the area this program serves, so this application cannot be submitted. Leave your name and email if you would like East River to keep a record of your interest.';
+}
+
+export function eastRiverWardEligibleMessage(): string {
+  return 'This address is in Ward 7. You can continue the application.';
+}
+
+export function eastRiverAddressUnavailableMessage(): string {
+  return 'We could not confirm that address. Check the full street address, including city and state, and try again.';
+}
+
 export function eastRiverGuardianConsent(program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {
   return `I am this applicant's parent or guardian. I consent to them applying to the ${program.name} and to East River contacting me about this application. The information I provided is accurate.`;
 }

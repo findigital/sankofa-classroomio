@@ -4865,7 +4865,8 @@
       "heading": "नया पासवर्ड",
       "description": "अपना नया पासवर्ड विवरण दर्ज करें"
     },
-    "continue_with": "या साथ जारी रखें"
+    "continue_with": "या साथ जारी रखें",
+    "fellowship": "Youth Entrepreneur Fellowship"
   },
   "app": {
     "search": {
@@ -6978,15 +6979,15 @@
       "received": "We received your application",
       "reference": "Your reference number is",
       "email_sent": "We also sent a confirmation to your email.",
-      "consent_heading": "Parent or guardian consent",
-      "consent_intro": "Because this applicant is 16 or 17, a parent or guardian must consent before the application can be submitted.",
+      "consent_heading": "Parent or guardian contact",
+      "consent_intro": "Because this applicant is under 18, we need a parent or guardian we can contact. You do not need their permission to apply.",
       "guardian_name": "Parent or guardian full name",
       "guardian_relationship": "Relationship to the applicant",
       "guardian_email": "Parent or guardian email",
       "guardian_phone": "Parent or guardian phone",
       "signature": "Type your full name to sign",
       "signature_help": "The date is added when you submit.",
-      "consent_required": "Complete the parent or guardian consent to submit.",
+      "consent_required": "A parent or guardian contact is required because this applicant is under 18.",
       "back": "Back",
       "submit": "Submit application",
       "continue": "Continue",
@@ -6997,7 +6998,24 @@
       "file_ready": "File uploaded",
       "upload_failed": "That file could not be uploaded. Try again.",
       "check_form": "Check the highlighted questions and try again.",
-      "submit_failed": "The application could not be submitted. Try again."
+      "submit_failed": "The application could not be submitted. Try again.",
+      "closed_body": "Thank you for your interest. The application form is not available right now.",
+      "data_use": "The documents you upload are used only to verify this application. They are deleted automatically 90 days after you submit. Everything else you enter is kept so East River can review your application.",
+      "eligibility_heading": "Check that you can apply",
+      "eligibility_pass": "This address is in Ward 7. You can continue the application.",
+      "eligibility_age": "Thanks for your interest. This fellowship is for young people ages 16 to 24, so this application cannot be submitted.",
+      "eligibility_ward": "Thanks for your interest. That address is outside Ward 7, the area this program serves, so this application cannot be submitted.",
+      "eligibility_interest": "Leave your name and email if you would like East River to keep a record of your interest.",
+      "eligibility_saved": "We saved your interest. Thank you.",
+      "check_address": "Check my address",
+      "guardian_heading": "Parent or guardian contact",
+      "guardian_intro": "Because this applicant is under 18, we need a parent or guardian we can contact. You do not need their permission to apply. East River records the permission slip separately.",
+      "review_heading": "Review your application",
+      "review_intro": "Check this copy before you submit. Uploaded documents stay on file and are not shown here.",
+      "interest_name": "Your name",
+      "interest_email": "Email",
+      "interest_phone": "Phone",
+      "save_interest": "Save my interest"
     },
     "admin": {
       "heading": "Applications",
@@ -7037,7 +7055,7 @@
       "applicant": "Applicant",
       "email": "Email",
       "age": "Age",
-      "consent": "Consent",
+      "consent": "Guardian contact",
       "submission_state": "Status",
       "unnamed": "Unnamed applicant",
       "consent_required": "Consent required",
@@ -7065,7 +7083,8 @@
         "reviewing": "Reviewing",
         "accepted": "Accepted",
         "waitlisted": "Waitlisted",
-        "declined": "Declined"
+        "declined": "Declined",
+        "not_eligible": "Not eligible"
       },
       "types": {
         "short_text": "Short text",
@@ -7078,7 +7097,11 @@
         "file": "File upload",
         "yes_no": "Yes or no",
         "certification": "Certification checkbox"
-      }
+      },
+      "search": "Search by name or email",
+      "permission_slip": "Guardian permission slip",
+      "permission_slip_completed": "Guardian permission slip completed",
+      "eligibility_detail": "Eligibility note"
     }
   }
 }

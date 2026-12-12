@@ -119,6 +119,10 @@
             </Avatar.Root>
           </a>
 
+          {#if logoName}
+            <p class="text-center text-sm font-medium">{logoName}</p>
+            <p class="ui:text-muted-foreground text-center text-xs">{$t('login.fellowship')}</p>
+          {/if}
           {#if !showOnlyContent}
             <a href="/">
               <Card.Title class="text-2xl font-normal!">

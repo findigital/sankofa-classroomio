@@ -13,6 +13,7 @@
   import Footer from './footer.svelte';
   import CourseCard from './course-card.svelte';
   import { isAuthEntryHref } from './auth-href';
+  import { embeddableVideo } from '@cio/utils/functions/embed-video';
 
   let {
     orgName,
@@ -125,6 +126,14 @@
   });
 
   const partnerColumn = $derived(footer.columns.find((column) => /^partners?$/i.test(column.heading.trim())));
+  const primaryPartners = $derived(
+    (partnerColumn?.links ?? []).filter((link) => /erfsc|wdcep/i.test(`${link.image ?? ''} ${link.href}`))
+  );
+  const backerPartners = $derived(
+    (partnerColumn?.links ?? []).filter((link) => !/erfsc|wdcep/i.test(`${link.image ?? ''} ${link.href}`))
+  );
+  const heroVideo = $derived(embeddableVideo(hero.videoUrl));
+  const heroPhotos = $derived(hero.photos ?? []);
   const footerForRender = $derived(
     partnerColumn ? { ...footer, columns: footer.columns.filter((column) => column.id !== partnerColumn.id) } : footer
   );
@@ -167,6 +176,46 @@
     <Nav {orgName} {logoUrl} navItems={headerNav} {authAction} {learnerAccount} {labels} />
     <main>
       <Hero {hero} markPath={!showPath} />
+      <section class="ui:px-5 ui:pb-6 ui:md:px-8" aria-label="Fellowship video and photos">
+        <div
+          class="ui:mx-auto ui:grid ui:max-w-[1180px] ui:gap-6 ui:lg:grid-cols-[minmax(0,1.4fr)_minmax(280px,0.8fr)]"
+        >
+          <div class="ui:overflow-hidden ui:rounded-2xl ui:bg-[var(--landing-card)]">
+            {#if heroVideo.kind === 'youtube'}
+              <iframe
+                class="ui:aspect-video ui:w-full"
+                src={heroVideo.src}
+                title="East River fellowship video"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+              ></iframe>
+            {:else if heroVideo.kind === 'file'}
+              <video class="ui:aspect-video ui:w-full" controls src={heroVideo.src}></video>
+            {:else}
+              <div class="ui:flex ui:aspect-video ui:items-center ui:justify-center ui:p-6 ui:text-center">
+                <p class="ui:m-0 ui:text-sm ui:text-[var(--landing-fg-muted)]">Hero video coming soon</p>
+              </div>
+            {/if}
+          </div>
+          <ul class="ui:m-0 ui:grid ui:list-none ui:gap-3 ui:p-0">
+            {#if heroPhotos.length > 0}
+              {#each heroPhotos as photo (photo.src)}
+                <li class="ui:overflow-hidden ui:rounded-2xl ui:bg-[var(--landing-card)]">
+                  <img src={photo.src} alt={photo.alt} class="ui:h-28 ui:w-full ui:object-cover" />
+                </li>
+              {/each}
+            {:else}
+              {#each ['Mentors working with fellows', 'A Saturday session', 'Fellows building in Ward 7'] as label (label)}
+                <li
+                  class="ui:flex ui:h-28 ui:items-center ui:justify-center ui:rounded-2xl ui:bg-[var(--landing-card)] ui:px-4 ui:text-center ui:text-sm ui:text-[var(--landing-fg-muted)]"
+                >
+                  {label}
+                </li>
+              {/each}
+            {/if}
+          </ul>
+        </div>
+      </section>
 
       {#if showLinks && links}
         <EditableLandingSection sectionKey="links">
@@ -235,8 +284,8 @@
                   {partnerColumn.description}
                 </p>
               {/if}
-              <ul class="ui:mt-8 ui:grid ui:list-none ui:gap-3 ui:p-0 ui:sm:grid-cols-2 ui:lg:grid-cols-5">
-                {#each partnerColumn.links as link (link.id)}
+              <ul class="ui:mt-8 ui:grid ui:list-none ui:gap-3 ui:p-0 ui:sm:grid-cols-2">
+                {#each primaryPartners.length > 0 ? primaryPartners : partnerColumn.links as link (link.id)}
                   {@const src = logoSrc(link.image)}
                   <li>
                     <a
@@ -259,6 +308,35 @@
                   </li>
                 {/each}
               </ul>
+              {#if primaryPartners.length > 0 && backerPartners.length > 0}
+                <h3
+                  class="ui:mt-8 ui:mb-3 ui:text-sm ui:font-medium ui:tracking-[0.14em] ui:text-[var(--landing-fg-muted)] ui:uppercase"
+                >
+                  Builders and backers
+                </h3>
+                <ul class="ui:grid ui:list-none ui:gap-3 ui:p-0 ui:sm:grid-cols-3">
+                  {#each backerPartners as link (link.id)}
+                    {@const src = logoSrc(link.image)}
+                    <li>
+                      <a
+                        href={safeHref(link.href)}
+                        class="ui:flex ui:h-20 ui:items-center ui:justify-center ui:rounded-2xl ui:bg-[var(--landing-card)] ui:px-4 ui:py-3 ui:text-[var(--landing-fg)] ui:no-underline {focus}"
+                      >
+                        {#if src && !brokenLogos.has(link.id)}
+                          <img
+                            {src}
+                            alt={link.label}
+                            class="ui:h-8 ui:w-auto ui:max-w-full ui:object-contain"
+                            onerror={() => brokenLogos.add(link.id)}
+                          />
+                        {:else}
+                          <span class="ui:text-center ui:text-sm ui:font-medium" style={displayFont}>{link.label}</span>
+                        {/if}
+                      </a>
+                    </li>
+                  {/each}
+                </ul>
+              {/if}
             </div>
           </section>
         </EditableLandingSection>

@@ -2,11 +2,13 @@
   import { page } from '$app/state';
 
   import { Button } from '@cio/ui/base/button';
+  import { Input } from '@cio/ui/base/input';
   import * as Page from '@cio/ui/base/page';
   import * as Select from '@cio/ui/base/select';
   import { Skeleton } from '@cio/ui/base/skeleton';
   import * as Table from '@cio/ui/base/table';
   import { APPLICATION_SUBMISSION_STATUSES } from '@cio/utils/constants/application';
+  import { DebouncedSearch } from '$lib/utils/functions/debounced-search.svelte';
   import { t } from '$lib/utils/functions/translations';
   import { currentOrg } from '$lib/utils/store/org';
 
@@ -14,19 +16,24 @@
 
   let loadedKey = '';
   let status = $state('all');
+  const search = new DebouncedSearch({
+    onApply: () => {
+      loadedKey = '';
+    }
+  });
 
   const formId = $derived(page.params.formId ?? '');
   const orgPath = $derived(`/org/${page.params.slug}`);
 
   async function load() {
-    await applicationApi.listSubmissions(formId, status === 'all' ? undefined : status);
+    await applicationApi.listSubmissions(formId, status === 'all' ? undefined : status, search.applied || undefined);
   }
 
   $effect(() => {
     const organizationId = $currentOrg.id;
     if (!organizationId || !formId) return;
 
-    const key = `${organizationId}:${formId}:${status}`;
+    const key = `${organizationId}:${formId}:${status}:${search.applied}`;
     if (key === loadedKey) return;
 
     loadedKey = key;
@@ -64,6 +71,15 @@
   </Page.Header>
   <Page.Body>
     {#snippet child()}
+      <div class="mb-4 flex flex-col gap-3 sm:flex-row">
+        <Input
+          class="w-full max-w-sm"
+          value={search.draft}
+          placeholder={$t('applications.admin.search')}
+          aria-label={$t('applications.admin.search')}
+          oninput={(event) => search.input(event.currentTarget.value)}
+        />
+      </div>
       <Select.Root
         type="single"
         value={status}
@@ -91,6 +107,7 @@
               <Table.Head>{$t('applications.admin.email')}</Table.Head>
               <Table.Head>{$t('applications.admin.age')}</Table.Head>
               <Table.Head>{$t('applications.admin.consent')}</Table.Head>
+              <Table.Head>{$t('applications.admin.permission_slip')}</Table.Head>
               <Table.Head>{$t('applications.admin.submission_state')}</Table.Head>
             </Table.Row>
           </Table.Header>
@@ -108,6 +125,13 @@
                   {submission.consentRequired
                     ? $t('applications.admin.consent_required')
                     : $t('applications.admin.consent_not_required')}
+                </Table.Cell>
+                <Table.Cell>
+                  {#if submission.applicantAgeYears !== null && submission.applicantAgeYears < 18}
+                    {submission.guardianPermissionSlipCompleted
+                      ? $t('applications.public.yes')
+                      : $t('applications.public.no')}
+                  {/if}
                 </Table.Cell>
                 <Table.Cell>{$t(`applications.admin.submission_status.${submission.status}`)}</Table.Cell>
               </Table.Row>

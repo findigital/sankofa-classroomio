@@ -1,4 +1,4 @@
-import { APPLICATION_TIME_ZONE } from '../constants/application';
+import { APPLICATION_TIME_ZONE, FELLOWSHIP_MAX_AGE, FELLOWSHIP_MIN_AGE } from '../constants/application';
 
 export type ApplicationWindow = 'before_open' | 'open' | 'closed';
 
@@ -118,6 +118,24 @@ export function ageAt(dateOfBirth: string, at: Date, timeZone = APPLICATION_TIME
  */
 export function requiresGuardianConsent(age: number | null): boolean {
   return age === 16 || age === 17;
+}
+
+export type FellowshipAgeDecision = 'eligible' | 'too_young' | 'too_old' | 'unknown';
+
+export function fellowshipAgeDecision(age: number | null): FellowshipAgeDecision {
+  if (age === null) return 'unknown';
+  if (age < FELLOWSHIP_MIN_AGE) return 'too_young';
+  if (age > FELLOWSHIP_MAX_AGE) return 'too_old';
+
+  return 'eligible';
+}
+
+/**
+ * A parent or guardian contact is required for anyone under 18.
+ * The permission slip is recorded later by East River and does not block the application.
+ */
+export function requiresGuardianContact(age: number | null): boolean {
+  return age !== null && age < 18;
 }
 
 export function applicationsOpenLabel(opensAt: Date, timeZone = APPLICATION_TIME_ZONE): string {
