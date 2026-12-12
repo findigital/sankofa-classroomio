@@ -73,6 +73,7 @@ export type ApplicationQuestionDraft = {
   required: boolean;
   optionsText: string;
   adminNote: string;
+  section: string;
   role?: ApplicationFormDetail['questions'][number]['config']['role'];
   maxSelections?: number;
   maxBytes?: number;

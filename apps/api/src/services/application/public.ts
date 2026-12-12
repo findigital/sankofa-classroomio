@@ -148,6 +148,7 @@ export async function getPublicApplication(siteName: string, audience: Applicati
           closesAt: form.closesAt,
           timezone: form.timezone,
           consentStatement: phase === 'open' ? form.consentStatement : '',
+          sections: form.sections ?? [],
           questions: questions.map(toPublicQuestion)
         }
       : null

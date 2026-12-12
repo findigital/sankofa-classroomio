@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
 
   import { Button } from '@cio/ui/base/button';
   import { Input } from '@cio/ui/base/input';
@@ -13,6 +13,11 @@
   import { EAST_RIVER_PROGRAM } from '@cio/utils/constants/east-river-program';
   import { ageAt, fellowshipAgeDecision, requiresGuardianContact } from '@cio/utils/functions/application-eligibility';
   import { displayApplicationAnswer, validateApplicationAnswers } from '@cio/utils/functions/application-answers';
+  import {
+    applicationWizardSteps,
+    firstIncompleteWizardStep,
+    type ApplicationWizardStep
+  } from '@cio/utils/functions/application-steps';
   import { t } from '$lib/utils/functions/translations';
 
   import { applicationApi } from '../api/application.svelte';
@@ -33,7 +38,9 @@
 
   let { audience, siteName, orgName, accent, application }: Props = $props();
 
-  let step = $state<'gate' | 'questions' | 'guardian' | 'review' | 'ineligible' | 'done'>('questions');
+  let stepKey = $state('');
+  let headingEl = $state<HTMLHeadingElement | null>(null);
+  let eligibilityPassed = $state(false);
   let answers = $state<ApplicationAnswerMap>({});
   let consent = $state<ApplicationConsentDraft>({
     guardianName: '',
@@ -55,7 +62,6 @@
   let eligibilityMessage = $state('');
   let ineligibleReason = $state<'age' | 'ward'>('age');
   let interestSaved = $state(false);
-  let started = $state(false);
 
   const form = $derived(application?.form ?? null);
   const pageTitle = $derived(
@@ -77,20 +83,6 @@
   const dateQuestion = $derived(form?.questions.find((question) => question.config?.role === 'date_of_birth'));
   const addressQuestion = $derived(form?.questions.find((question) => question.config?.role === 'home_address'));
   const wardQuestion = $derived(form?.questions.find((question) => /ward 7/i.test(question.label)));
-  const gateQuestions = $derived.by(() => {
-    if (!form || audience !== 'fellow') return [];
-
-    return [dateQuestion, wardQuestion, addressQuestion].filter((question): question is PublicApplicationQuestion =>
-      Boolean(question)
-    );
-  });
-  const laterQuestions = $derived.by(() => {
-    if (!form) return [];
-
-    const gateIds = new Set(gateQuestions.map((question) => question.id));
-
-    return form.questions.filter((question) => !gateIds.has(question.id));
-  });
   const guardianRequired = $derived.by(() => {
     const date = dateQuestion ? answers[dateQuestion.id]?.date : undefined;
     if (!date || !form || audience !== 'fellow') return false;
@@ -98,16 +90,111 @@
     return requiresGuardianContact(ageAt(date, new Date(), form.timezone));
   });
   const showDataUse = $derived(Boolean(form?.questions.some((question) => question.type === 'file')));
+  const steps = $derived.by(() => {
+    if (!form) return [];
 
-  $effect(() => {
-    if (!form || started || phase !== 'open') return;
-
-    started = true;
-    step = gateQuestions.length > 0 ? 'gate' : 'questions';
+    return applicationWizardSteps({
+      sections: form.sections,
+      questions: form.questions.map((question, index) => ({
+        id: question.id,
+        position: index,
+        config: { section: question.config?.section }
+      })),
+      includeGuardian: guardianRequired,
+      guardianTitle: $t('applications.public.guardian_heading'),
+      reviewTitle: $t('applications.public.review_heading'),
+      ungroupedTitle: $t('applications.public.ungrouped')
+    });
   });
+  const currentIndex = $derived(steps.findIndex((step) => step.key === stepKey));
+  const currentStep = $derived(currentIndex >= 0 ? steps[currentIndex] : undefined);
+
+  type StoredProgress = {
+    draftId: string;
+    stepKey?: string;
+    eligibilityToken?: string;
+  };
 
   function storageKey() {
     return form ? `east-river-application:${form.id}` : '';
+  }
+
+  function readStored(): StoredProgress | null {
+    const raw = localStorage.getItem(storageKey());
+    if (!raw) return null;
+    if (!raw.startsWith('{')) return { draftId: raw };
+
+    try {
+      const parsed = JSON.parse(raw) as StoredProgress;
+      if (typeof parsed.draftId !== 'string') return null;
+
+      return parsed;
+    } catch {
+      return null;
+    }
+  }
+
+  function eligibilityToken() {
+    const date = dateQuestion ? (answers[dateQuestion.id]?.date ?? '') : '';
+    const ward = wardQuestion ? (answers[wardQuestion.id]?.text ?? '') : '';
+    const address = addressQuestion ? (answers[addressQuestion.id]?.text ?? '') : '';
+
+    return `${date}|${ward}|${address}`;
+  }
+
+  function writeStored() {
+    if (!form || !draftId) return;
+
+    localStorage.setItem(
+      storageKey(),
+      JSON.stringify({
+        draftId,
+        stepKey,
+        eligibilityToken: eligibilityPassed ? eligibilityToken() : ''
+      })
+    );
+  }
+
+  function questionsFor(step: ApplicationWizardStep) {
+    if (!form) return [];
+
+    const ids = new Set(step.questionIds);
+
+    return form.questions.filter((question) => ids.has(question.id));
+  }
+
+  function stepComplete(step: ApplicationWizardStep) {
+    if (step.kind === 'guardian') {
+      return Boolean(
+        consent.guardianName.trim() && consent.relationship.trim() && consent.email.trim() && consent.phone.trim()
+      );
+    }
+
+    if (step.kind === 'review') return false;
+
+    const questions = questionsFor(step);
+    if (questionErrors(questions).length > 0) return false;
+
+    const checksAddress = questions.some(
+      (question) => question.config?.role === 'date_of_birth' || question.config?.role === 'home_address'
+    );
+
+    return checksAddress ? eligibilityPassed : true;
+  }
+
+  async function focusStep() {
+    await tick();
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    headingEl?.focus({ preventScroll: true });
+  }
+
+  async function goTo(key: string) {
+    formError = '';
+    errors = {};
+    stepKey = key;
+    writeStored();
+    await focusStep();
   }
 
   let saveTimer = 0;
@@ -124,11 +211,11 @@
   async function ensureDraft() {
     if (!form || phase !== 'open') return;
 
-    const stored = localStorage.getItem(storageKey());
+    const stored = readStored();
     if (stored) {
-      const loaded = await applicationApi.loadDraft(siteName, audience, stored);
+      const loaded = await applicationApi.loadDraft(siteName, audience, stored.draftId);
       if (loaded) {
-        draftId = stored;
+        draftId = stored.draftId;
         answers = (loaded.data.answers ?? {}) as ApplicationAnswerMap;
         const savedConsent = loaded.data.consent;
         if (savedConsent && typeof savedConsent === 'object') {
@@ -143,6 +230,7 @@
         for (const document of loaded.data.documents) {
           fileNames[document.id] = document.fileName;
         }
+        await resume(stored);
         return;
       }
 
@@ -154,19 +242,34 @@
     if (!nextId) return;
 
     draftId = nextId;
-    localStorage.setItem(storageKey(), nextId);
+    stepKey = steps[0]?.key ?? '';
+    writeStored();
+    await focusStep();
+  }
+
+  async function resume(stored: StoredProgress) {
+    await tick();
+    eligibilityPassed = Boolean(stored.eligibilityToken) && stored.eligibilityToken === eligibilityToken();
+    const index = firstIncompleteWizardStep(steps, stepComplete);
+    stepKey = steps[index]?.key ?? steps[0]?.key ?? '';
+    writeStored();
+    await focusStep();
   }
 
   function setText(questionId: string, text: string) {
     answers[questionId] = { ...answers[questionId], text };
     errors[questionId] = '';
-    if (addressQuestion && questionId === addressQuestion.id) eligibilityMessage = '';
+    if ((addressQuestion && questionId === addressQuestion.id) || (wardQuestion && questionId === wardQuestion.id)) {
+      eligibilityMessage = '';
+      eligibilityPassed = false;
+    }
     scheduleSave();
   }
 
   function setDate(questionId: string, date: string) {
     answers[questionId] = { ...answers[questionId], date };
     errors[questionId] = '';
+    if (dateQuestion && questionId === dateQuestion.id) eligibilityPassed = false;
     scheduleSave();
   }
 
@@ -216,8 +319,8 @@
     scheduleSave();
   }
 
-  function validateQuestions(questions: PublicApplicationQuestion[]) {
-    if (!form) return false;
+  function questionErrors(questions: PublicApplicationQuestion[]) {
+    if (!form) return [];
 
     const documentsByQuestion: Record<string, string[]> = {};
     for (const question of questions) {
@@ -235,9 +338,16 @@
       answers,
       documentsByQuestion
     });
-    errors = Object.fromEntries(result.errors.map((error) => [error.questionId, error.message]));
 
-    return result.errors.length === 0;
+    return result.errors;
+  }
+
+  function validateQuestions(questions: PublicApplicationQuestion[]) {
+    const next = questionErrors(questions);
+    errors = Object.fromEntries(next.map((error) => [error.questionId, error.message]));
+    if (next[0]) document.getElementById(next[0].questionId)?.focus();
+
+    return next.length === 0;
   }
 
   function prefillInterest() {
@@ -255,7 +365,7 @@
     ineligibleReason = reason;
     interestSaved = false;
     prefillInterest();
-    step = 'ineligible';
+    void goTo('ineligible');
   }
 
   async function checkEligibility() {
@@ -263,7 +373,8 @@
 
     formError = '';
     eligibilityMessage = '';
-    if (!validateQuestions(gateQuestions)) {
+    const gate = currentStep ? questionsFor(currentStep) : [];
+    if (!validateQuestions(gate)) {
       formError = $t('applications.public.check_form');
       return;
     }
@@ -292,8 +403,9 @@
     }
 
     if (result.data.status === 'eligible') {
+      eligibilityPassed = true;
       eligibilityMessage = $t('applications.public.eligibility_pass');
-      step = 'questions';
+      advance();
       return;
     }
 
@@ -305,29 +417,72 @@
     formError = result.data.message;
   }
 
-  function continueQuestions() {
+  function advance() {
+    const next = steps[currentIndex + 1];
+    if (!next) return;
+
+    void goTo(next.key);
+  }
+
+  function goBack() {
+    if (stepKey === 'ineligible') {
+      const eligibility = steps.find((step) => step.questionIds.some((id) => id === dateQuestion?.id));
+      void goTo(eligibility?.key ?? steps[0]?.key ?? '');
+      return;
+    }
+
+    const previous = steps[currentIndex - 1];
+    if (!previous) return;
+
+    void goTo(previous.key);
+  }
+
+  function continueStep() {
+    if (!currentStep || !form) return;
+
     formError = '';
-    if (!form || !validateQuestions(form.questions)) {
+    if (currentStep.kind === 'review') {
+      const reviewQuestions = questionsFor(currentStep);
+      if (!validateQuestions(reviewQuestions)) {
+        formError = $t('applications.public.check_form');
+        return;
+      }
+
+      void submitForm();
+      return;
+    }
+
+    if (currentStep.kind === 'guardian') {
+      if (
+        !consent.guardianName.trim() ||
+        !consent.relationship.trim() ||
+        !consent.email.trim() ||
+        !consent.phone.trim()
+      ) {
+        formError = $t('applications.public.consent_required');
+        document.getElementById('guardian-name')?.focus();
+        return;
+      }
+
+      advance();
+      return;
+    }
+
+    const questions = questionsFor(currentStep);
+    if (!validateQuestions(questions)) {
       formError = $t('applications.public.check_form');
       return;
     }
 
-    step = guardianRequired ? 'guardian' : 'review';
-  }
-
-  function continueGuardian() {
-    formError = '';
-    if (
-      !consent.guardianName.trim() ||
-      !consent.relationship.trim() ||
-      !consent.email.trim() ||
-      !consent.phone.trim()
-    ) {
-      formError = $t('applications.public.consent_required');
+    const checksEligibility = questions.some(
+      (question) => question.config?.role === 'date_of_birth' || question.config?.role === 'home_address'
+    );
+    if (checksEligibility && audience === 'fellow') {
+      void checkEligibility();
       return;
     }
 
-    step = 'review';
+    advance();
   }
 
   function reviewValue(question: PublicApplicationQuestion): string {
@@ -346,7 +501,8 @@
       (!consent.guardianName.trim() || !consent.relationship.trim() || !consent.email.trim() || !consent.phone.trim())
     ) {
       formError = $t('applications.public.consent_required');
-      step = 'guardian';
+      const guardian = steps.find((step) => step.kind === 'guardian');
+      if (guardian) void goTo(guardian.key);
       return;
     }
 
@@ -375,7 +531,8 @@
     reference = result.data.submissionId;
     emailSent = result.data.emailSent;
     submittedOn = result.data.submittedOn;
-    step = 'done';
+    stepKey = 'done';
+    await focusStep();
   }
 
   async function saveInterest() {
@@ -406,6 +563,14 @@
 
   onMount(() => {
     void ensureDraft();
+  });
+
+  $effect(() => {
+    if (!form || phase !== 'open' || !stepKey || stepKey === 'done' || stepKey === 'ineligible') return;
+    if (steps.some((step) => step.key === stepKey)) return;
+
+    const index = firstIncompleteWizardStep(steps, stepComplete);
+    stepKey = steps[index]?.key ?? steps[0]?.key ?? '';
   });
 </script>
 
@@ -539,8 +704,10 @@
       <h1 class="mt-2 text-3xl font-semibold tracking-tight">
         {phase === 'unpublished' ? $t('applications.public.unpublished') : $t('applications.public.missing')}
       </h1>
-    {:else if step === 'done'}
-      <h1 class="text-3xl font-semibold tracking-tight">{$t('applications.public.received')}</h1>
+    {:else if stepKey === 'done'}
+      <h1 bind:this={headingEl} tabindex="-1" class="text-3xl font-semibold tracking-tight">
+        {$t('applications.public.received')}
+      </h1>
       <p class="mt-3 text-base">{form.title}</p>
       <p class="mt-4 text-base">
         {$t('applications.public.reference')} <strong>{reference}</strong>
@@ -549,8 +716,8 @@
       {#if emailSent}
         <p class="mt-4 text-base">{$t('applications.public.email_sent')}</p>
       {/if}
-    {:else if step === 'ineligible'}
-      <h1 class="text-3xl font-semibold tracking-tight">
+    {:else if stepKey === 'ineligible'}
+      <h1 bind:this={headingEl} tabindex="-1" class="text-3xl font-semibold tracking-tight">
         {ineligibleReason === 'age'
           ? $t('applications.public.eligibility_age')
           : $t('applications.public.eligibility_ward')}
@@ -575,7 +742,7 @@
         </Field.Group>
         {#if formError}<p class="mt-4 text-sm text-red-700" role="alert">{formError}</p>{/if}
         <div class="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          <Button type="button" variant="outline" size="sm" onclick={() => (step = 'gate')}>
+          <Button type="button" variant="outline" size="sm" onclick={goBack}>
             {$t('applications.public.back')}
           </Button>
           <Button type="button" size="sm" disabled={saving} onclick={() => void saveInterest()}>
@@ -583,132 +750,160 @@
           </Button>
         </div>
       {/if}
-    {:else if step === 'guardian'}
-      <h1 class="text-3xl font-semibold tracking-tight">{$t('applications.public.guardian_heading')}</h1>
-      <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{$t('applications.public.guardian_intro')}</p>
-      <Field.Group class="mt-8">
-        <Field.Field>
-          <Field.Label for="guardian-name">{$t('applications.public.guardian_name')}</Field.Label>
-          <Input id="guardian-name" bind:value={consent.guardianName} oninput={scheduleSave} required />
-        </Field.Field>
-        <Field.Field>
-          <Field.Label for="guardian-relationship">{$t('applications.public.guardian_relationship')}</Field.Label>
-          <Input id="guardian-relationship" bind:value={consent.relationship} oninput={scheduleSave} required />
-        </Field.Field>
-        <Field.Field>
-          <Field.Label for="guardian-email">{$t('applications.public.guardian_email')}</Field.Label>
-          <Input id="guardian-email" type="email" bind:value={consent.email} oninput={scheduleSave} required />
-        </Field.Field>
-        <Field.Field>
-          <Field.Label for="guardian-phone">{$t('applications.public.guardian_phone')}</Field.Label>
-          <Input id="guardian-phone" type="tel" bind:value={consent.phone} oninput={scheduleSave} required />
-        </Field.Field>
-      </Field.Group>
-      {#if formError}<p class="mt-4 text-sm text-red-700" role="alert">{formError}</p>{/if}
-      <div class="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Button type="button" variant="outline" size="sm" onclick={() => (step = 'questions')}>
-          {$t('applications.public.back')}
-        </Button>
-        <Button type="button" size="sm" onclick={continueGuardian}>{$t('applications.public.continue')}</Button>
-      </div>
-    {:else if step === 'review'}
-      <h1 class="text-3xl font-semibold tracking-tight">{$t('applications.public.review_heading')}</h1>
-      <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{$t('applications.public.review_intro')}</p>
-      <dl class="mt-8 flex flex-col gap-4">
-        {#each form.questions as question (question.id)}
-          <div>
-            <dt class="font-medium">{question.label}</dt>
-            <dd class="text-sm whitespace-pre-wrap text-[var(--landing-fg-muted)]">{reviewValue(question)}</dd>
-          </div>
+    {:else if currentStep}
+      <p class="text-sm font-medium text-[var(--landing-fg-muted)]">
+        {$t('applications.public.step_progress', {
+          current: currentIndex + 1,
+          total: steps.length,
+          name: currentStep.title
+        })}
+      </p>
+      <p class="mt-1 text-sm text-[var(--landing-fg-muted)]">{$t('applications.public.progress')}</p>
+      <ol class="mt-3 flex gap-1" aria-label={$t('applications.public.steps')}>
+        {#each steps as step, index (step.key)}
+          <li class="min-w-0 flex-1">
+            {#if index < currentIndex}
+              <button
+                type="button"
+                class="flex h-8 w-full items-center border-0 bg-transparent p-0"
+                aria-label={step.title}
+                onclick={() => goTo(step.key)}
+              >
+                <span class="h-1.5 w-full rounded-full bg-[var(--landing-fg)]"></span>
+              </button>
+            {:else}
+              <span class="flex h-8 w-full items-center">
+                <span
+                  class="block h-1.5 w-full rounded-full {index === currentIndex
+                    ? 'bg-[var(--landing-fg)]'
+                    : 'bg-[var(--landing-border-soft)]'}"
+                ></span>
+              </span>
+            {/if}
+          </li>
         {/each}
-        {#if guardianRequired}
-          <div>
-            <dt class="font-medium">{$t('applications.public.guardian_name')}</dt>
-            <dd class="text-sm">{consent.guardianName}</dd>
-          </div>
-          <div>
-            <dt class="font-medium">{$t('applications.public.guardian_relationship')}</dt>
-            <dd class="text-sm">{consent.relationship}</dd>
-          </div>
-          <div>
-            <dt class="font-medium">{$t('applications.public.guardian_email')}</dt>
-            <dd class="text-sm">{consent.email}</dd>
-          </div>
-          <div>
-            <dt class="font-medium">{$t('applications.public.guardian_phone')}</dt>
-            <dd class="text-sm">{consent.phone}</dd>
-          </div>
+      </ol>
+      <h1
+        bind:this={headingEl}
+        tabindex="-1"
+        class="mt-6 text-3xl font-semibold tracking-tight outline-none"
+        aria-label={$t('applications.public.step_progress', {
+          current: currentIndex + 1,
+          total: steps.length,
+          name: currentStep.title
+        })}
+      >
+        {currentStep.title}
+      </h1>
+      {#if currentIndex === 0 && form.description}
+        <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{form.description}</p>
+      {/if}
+      {#if currentIndex === 0 && showDataUse}
+        <p class="mt-4 rounded-lg border border-[var(--landing-border-soft)] p-4 text-sm">
+          {$t('applications.public.data_use')}
+        </p>
+      {/if}
+      {#if currentStep.kind === 'review'}
+        <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{$t('applications.public.review_intro')}</p>
+        <div class="mt-8 flex flex-col gap-8">
+          {#each steps.filter((step) => step.kind !== 'review') as step (step.key)}
+            <section>
+              <div class="flex items-center justify-between gap-3">
+                <h2 class="text-lg font-medium">{step.title}</h2>
+                <Button type="button" variant="outline" size="sm" onclick={() => goTo(step.key)}>
+                  {$t('applications.public.edit_step')}
+                </Button>
+              </div>
+              {#if step.kind === 'guardian'}
+                <dl class="mt-3 flex flex-col gap-3">
+                  <div>
+                    <dt class="font-medium">{$t('applications.public.guardian_name')}</dt>
+                    <dd class="text-sm">{consent.guardianName}</dd>
+                  </div>
+                  <div>
+                    <dt class="font-medium">{$t('applications.public.guardian_relationship')}</dt>
+                    <dd class="text-sm">{consent.relationship}</dd>
+                  </div>
+                  <div>
+                    <dt class="font-medium">{$t('applications.public.guardian_email')}</dt>
+                    <dd class="text-sm">{consent.email}</dd>
+                  </div>
+                  <div>
+                    <dt class="font-medium">{$t('applications.public.guardian_phone')}</dt>
+                    <dd class="text-sm">{consent.phone}</dd>
+                  </div>
+                </dl>
+              {:else}
+                <dl class="mt-3 flex flex-col gap-3">
+                  {#each questionsFor(step) as question (question.id)}
+                    <div>
+                      <dt class="font-medium">{question.label}</dt>
+                      <dd class="text-sm whitespace-pre-wrap text-[var(--landing-fg-muted)]">
+                        {reviewValue(question)}
+                      </dd>
+                    </div>
+                  {/each}
+                </dl>
+              {/if}
+            </section>
+          {/each}
+        </div>
+      {:else if currentStep.kind === 'guardian'}
+        <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{$t('applications.public.guardian_intro')}</p>
+      {/if}
+      <form
+        class="mt-8 flex flex-col gap-6"
+        onsubmit={(event) => {
+          event.preventDefault();
+          continueStep();
+        }}
+      >
+        {#if currentStep.kind === 'guardian'}
+          <Field.Group>
+            <Field.Field>
+              <Field.Label for="guardian-name">{$t('applications.public.guardian_name')}</Field.Label>
+              <Input id="guardian-name" bind:value={consent.guardianName} oninput={scheduleSave} required />
+            </Field.Field>
+            <Field.Field>
+              <Field.Label for="guardian-relationship">{$t('applications.public.guardian_relationship')}</Field.Label>
+              <Input id="guardian-relationship" bind:value={consent.relationship} oninput={scheduleSave} required />
+            </Field.Field>
+            <Field.Field>
+              <Field.Label for="guardian-email">{$t('applications.public.guardian_email')}</Field.Label>
+              <Input id="guardian-email" type="email" bind:value={consent.email} oninput={scheduleSave} required />
+            </Field.Field>
+            <Field.Field>
+              <Field.Label for="guardian-phone">{$t('applications.public.guardian_phone')}</Field.Label>
+              <Input id="guardian-phone" type="tel" bind:value={consent.phone} oninput={scheduleSave} required />
+            </Field.Field>
+          </Field.Group>
+        {:else}
+          {#each questionsFor(currentStep) as question (question.id)}
+            {@render questionField(question)}
+          {/each}
         {/if}
-      </dl>
-      {#if formError}<p class="mt-4 text-sm text-red-700" role="alert">{formError}</p>{/if}
-      <div class="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onclick={() => (step = guardianRequired ? 'guardian' : 'questions')}
-        >
-          {$t('applications.public.back')}
-        </Button>
-        <Button type="button" size="sm" disabled={saving} onclick={() => void submitForm()}>
-          {$t('applications.public.submit')}
-        </Button>
-      </div>
-    {:else if step === 'gate'}
-      <h1 class="text-3xl font-semibold tracking-tight">{$t('applications.public.eligibility_heading')}</h1>
-      {#if form.description}<p class="mt-3 text-base text-[var(--landing-fg-muted)]">{form.description}</p>{/if}
-      {#if showDataUse}
-        <p class="mt-4 rounded-lg border border-[var(--landing-border-soft)] p-4 text-sm">
-          {$t('applications.public.data_use')}
-        </p>
-      {/if}
-      <form
-        class="mt-8 flex flex-col gap-6"
-        onsubmit={(event) => {
-          event.preventDefault();
-          void checkEligibility();
-        }}
-      >
-        {#each gateQuestions as question (question.id)}
-          {@render questionField(question)}
-        {/each}
-        {#if eligibilityMessage}<p class="text-sm" role="status">{eligibilityMessage}</p>{/if}
-        {#if formError}<p class="text-sm text-red-700" role="alert">{formError}</p>{/if}
-        <Button type="submit" disabled={saving} style="background-color: var(--landing-fg); color: var(--landing-bg);">
-          {$t('applications.public.check_address')}
-        </Button>
-      </form>
-    {:else}
-      <h1 class="text-3xl font-semibold tracking-tight">{form.title}</h1>
-      {#if form.description}<p class="mt-3 text-base text-[var(--landing-fg-muted)]">{form.description}</p>{/if}
-      {#if showDataUse && gateQuestions.length === 0}
-        <p class="mt-4 rounded-lg border border-[var(--landing-border-soft)] p-4 text-sm">
-          {$t('applications.public.data_use')}
-        </p>
-      {/if}
-      <p class="mt-2 text-sm text-[var(--landing-fg-muted)]">{$t('applications.public.progress')}</p>
-      <form
-        class="mt-8 flex flex-col gap-6"
-        onsubmit={(event) => {
-          event.preventDefault();
-          continueQuestions();
-        }}
-      >
-        {#each laterQuestions as question (question.id)}
-          {@render questionField(question)}
-        {/each}
+        {#if eligibilityMessage && currentStep.questionIds.some((id) => id === addressQuestion?.id)}
+          <p class="text-sm" role="status">{eligibilityMessage}</p>
+        {/if}
         {#if formError}<p class="text-sm text-red-700" role="alert">{formError}</p>{/if}
         <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          {#if gateQuestions.length > 0}
-            <Button type="button" variant="outline" size="sm" onclick={() => (step = 'gate')}>
+          {#if currentIndex > 0}
+            <Button type="button" variant="outline" size="sm" onclick={goBack}>
               {$t('applications.public.back')}
             </Button>
           {/if}
-          <Button type="submit" style="background-color: var(--landing-fg); color: var(--landing-bg);">
-            {$t('applications.public.continue')}
+          <Button
+            type="submit"
+            size="sm"
+            disabled={saving}
+            style="background-color: var(--landing-fg); color: var(--landing-bg);"
+          >
+            {currentStep.kind === 'review' ? $t('applications.public.submit') : $t('applications.public.next')}
           </Button>
         </div>
       </form>
+    {:else}
+      <p class="text-sm text-[var(--landing-fg-muted)]">{$t('applications.public.progress')}</p>
     {/if}
   </main>
   <ScrollToTop label={$t('common.scroll_to_top')} />

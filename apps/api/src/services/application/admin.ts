@@ -26,6 +26,7 @@ import { ErrorCodes } from '@cio/utils/constants';
 import { isUniqueConstraintViolation } from '@cio/utils/errors';
 import { isApplicationDocumentKey, publicDocumentView } from '@cio/utils/functions/application-eligibility';
 import { displayYesNo } from '@cio/utils/functions/application-answers';
+import { normalizeApplicationSections } from '@cio/utils/functions/application-steps';
 import type { TCreateApplicationForm, TUpdateApplicationForm } from '@cio/utils/validation/application';
 
 import { AppError } from '@api/utils/errors';
@@ -139,7 +140,8 @@ export async function saveForm(organizationId: string, formId: string, body: TUp
           status: body.status,
           consentStatement: body.consentStatement,
           timezone: body.timezone,
-          updatedAt: new Date().toISOString()
+          updatedAt: new Date().toISOString(),
+          ...(body.sections !== undefined ? { sections: body.sections } : {})
         },
         tx
       );
@@ -193,6 +195,8 @@ async function replaceQuestions(formId: string, questions: TUpdateApplicationFor
     const question = questions[index];
     if (!question) continue;
 
+    const previous = question.id ? existing.find((item) => item.id === question.id) : undefined;
+    const section = question.config?.section ?? previous?.config?.section;
     const values = {
       position: index + 1,
       type: question.type,
@@ -200,9 +204,11 @@ async function replaceQuestions(formId: string, questions: TUpdateApplicationFor
       description: question.description?.trim() ?? '',
       required: question.required,
       options: choiceOptions(question),
-      config: question.config ?? {}
+      config: {
+        ...(question.config ?? {}),
+        ...(section ? { section } : {})
+      }
     };
-    const previous = question.id ? existing.find((item) => item.id === question.id) : undefined;
     if (previous && answered.has(previous.id) && previous.type !== question.type) {
       throw new AppError(
         'A question that already has answers cannot change type.',
@@ -278,15 +284,29 @@ export async function getSubmission(organizationId: string, formId: string, subm
   const submission = await getApplicationSubmission(organizationId, formId, submissionId);
   if (!submission) throw notFound('Application not found');
 
-  const [answers, consent, documents] = await Promise.all([
+  const [form, questions, answers, consent, documents] = await Promise.all([
+    getApplicationForm(organizationId, formId),
+    listApplicationQuestions(formId),
     listApplicationAnswers(submission.id),
     getApplicationConsent(submission.id),
     listSubmissionDocuments(submission.id)
   ]);
+  const sections = normalizeApplicationSections(form?.sections);
+  const sectionTitle = new Map(sections.map((section) => [section.key, section.title]));
+  const sectionKey = new Map(questions.map((question) => [question.id, question.config?.section ?? '']));
 
   return {
     submission,
-    answers,
+    sections,
+    answers: answers.map((answer) => {
+      const key = answer.questionId ? (sectionKey.get(answer.questionId) ?? '') : '';
+
+      return {
+        ...answer,
+        sectionKey: key,
+        sectionTitle: key ? (sectionTitle.get(key) ?? '') : ''
+      };
+    }),
     consent,
     documents: documents.map((document) => ({
       ...publicDocumentView(document),

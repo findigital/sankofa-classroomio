@@ -6990,7 +6990,6 @@
       "consent_required": "A parent or guardian contact is required because this applicant is under 18.",
       "back": "Back",
       "submit": "Submit application",
-      "continue": "Continue",
       "progress": "Your answers are saved on this device while the application is open.",
       "optional": "optional",
       "yes": "Yes",
@@ -7001,13 +7000,11 @@
       "submit_failed": "The application could not be submitted. Try again.",
       "closed_body": "Thank you for your interest. The application form is not available right now.",
       "data_use": "The documents you upload are used only to verify this application. They are deleted automatically 90 days after you submit. Everything else you enter is kept so East River can review your application.",
-      "eligibility_heading": "Check that you can apply",
       "eligibility_pass": "This address is in Ward 7. You can continue the application.",
       "eligibility_age": "Thanks for your interest. This fellowship is for young people ages 16 to 24, so this application cannot be submitted.",
       "eligibility_ward": "Thanks for your interest. That address is outside Ward 7, the area this program serves, so this application cannot be submitted.",
       "eligibility_interest": "Leave your name and email if you would like East River to keep a record of your interest.",
       "eligibility_saved": "We saved your interest. Thank you.",
-      "check_address": "Check my address",
       "guardian_heading": "Parent or guardian contact",
       "guardian_intro": "Because this applicant is under 18, we need a parent or guardian we can contact. You do not need their permission to apply. East River records the permission slip separately.",
       "review_heading": "Review your application",
@@ -7015,7 +7012,12 @@
       "interest_name": "Your name",
       "interest_email": "Email",
       "interest_phone": "Phone",
-      "save_interest": "Save my interest"
+      "save_interest": "Save my interest",
+      "next": "Next",
+      "step_progress": "Step {current} of {total}: {name}",
+      "steps": "Application steps",
+      "edit_step": "Edit",
+      "ungrouped": "Application"
     },
     "admin": {
       "heading": "Applications",
@@ -7101,7 +7103,11 @@
       "search": "Search by name or email",
       "permission_slip": "Guardian permission slip",
       "permission_slip_completed": "Guardian permission slip completed",
-      "eligibility_detail": "Eligibility note"
+      "eligibility_detail": "Eligibility note",
+      "sections": "Sections",
+      "section": "Section",
+      "section_title": "Section name",
+      "other_answers": "Other answers"
     }
   }
 }

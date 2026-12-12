@@ -1930,6 +1930,7 @@ export const applicationForm = pgTable(
     status: applicationFormStatus().default('draft').notNull(),
     consentStatement: text('consent_statement').notNull(),
     timezone: text().default('America/New_York').notNull(),
+    sections: jsonb().default([]).$type<{ key: string; title: string }[]>().notNull(),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
       .default(sql`timezone('utc'::text, now())`)
       .notNull(),
@@ -1969,6 +1970,7 @@ export const applicationQuestion = pgTable(
       .default({})
       .$type<{
         role?: 'date_of_birth' | 'applicant_name' | 'applicant_email' | 'applicant_phone' | 'home_address';
+        section?: string;
         maxSelections?: number;
         maxBytes?: number;
         adminNote?: string;

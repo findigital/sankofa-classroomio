@@ -68,8 +68,25 @@ export const ZApplicationUploadRequest = z.object({
   byteSize: z.number().int().positive()
 });
 
+export const ZApplicationSection = z.object({
+  key: z
+    .string()
+    .trim()
+    .min(1)
+    .max(40)
+    .regex(/^[a-z0-9_-]+$/),
+  title: z.string().trim().min(1).max(80)
+});
+
 export const ZApplicationQuestionConfig = z.object({
   role: z.enum(APPLICATION_QUESTION_ROLES).optional(),
+  section: z
+    .string()
+    .trim()
+    .min(1)
+    .max(40)
+    .regex(/^[a-z0-9_-]+$/)
+    .optional(),
   maxSelections: z.number().int().min(1).max(20).optional(),
   maxBytes: z.number().int().positive().optional(),
   adminNote: z.string().max(500).optional()
@@ -103,6 +120,7 @@ export const ZUpdateApplicationForm = z.object({
   timezone: z.string().trim().min(1).max(80),
   status: z.enum(APPLICATION_FORM_STATUSES),
   consentStatement: z.string().trim().min(1).max(4000),
+  sections: z.array(ZApplicationSection).max(20).optional(),
   questions: z.array(ZApplicationQuestionWrite).max(80)
 });
 

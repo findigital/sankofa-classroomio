@@ -407,6 +407,13 @@
       "when": 1797048596520,
       "tag": "0058_east_river_eligibility",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1797050087682,
+      "tag": "0059_application_sections",
+      "breakpoints": true
     }
   ]
 }

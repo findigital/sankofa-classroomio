@@ -11,6 +11,7 @@
   import { ScrollToTop } from '@cio/ui/custom/scroll-to-top';
   import { APPLICATION_SUBMISSION_STATUSES } from '@cio/utils/constants/application';
   import { displayYesNo } from '@cio/utils/functions/application-answers';
+  import { groupBySections } from '@cio/utils/functions/application-steps';
   import { t } from '$lib/utils/functions/translations';
   import { currentOrg } from '$lib/utils/store/org';
 
@@ -26,6 +27,9 @@
   const submissionId = $derived(page.params.submissionId ?? '');
   const orgPath = $derived(`/org/${page.params.slug}`);
   const detail = $derived(applicationApi.submission);
+  const answerGroups = $derived(
+    detail ? groupBySections(detail.sections ?? [], detail.answers, $t('applications.admin.other_answers')) : []
+  );
 
   $effect(() => {
     const organizationId = $currentOrg.id;
@@ -115,6 +119,7 @@
             </p>
             {#if detail.consent}
               <div class="rounded-lg border p-4 text-sm">
+                <p class="font-medium">{$t('applications.public.guardian_heading')}</p>
                 <p>{detail.consent.guardianName}, {detail.consent.relationship}</p>
                 <p>{detail.consent.email}, {detail.consent.phone}</p>
                 <p>{detail.consent.statementText}</p>
@@ -150,16 +155,21 @@
           <Field.Separator />
           <Field.Set>
             <Field.Legend>{$t('applications.admin.answers')}</Field.Legend>
-            {#each detail.answers as answer (answer.id)}
-              <div>
-                <p class="font-medium">{answer.questionLabel}</p>
-                <p class="text-sm whitespace-pre-wrap">
-                  {answerText(answer.value as Record<string, unknown>) ||
-                    detail.documents
-                      .filter((document) => document.questionId === answer.questionId)
-                      .map((document) => document.fileName)
-                      .join(', ')}
-                </p>
+            {#each answerGroups as group (group.key || group.title)}
+              <div class="flex flex-col gap-3">
+                <h2 class="text-base font-semibold">{group.title}</h2>
+                {#each group.items as answer (answer.id)}
+                  <div>
+                    <p class="font-medium">{answer.questionLabel}</p>
+                    <p class="text-sm whitespace-pre-wrap">
+                      {answerText(answer.value as Record<string, unknown>) ||
+                        detail.documents
+                          .filter((document) => document.questionId === answer.questionId)
+                          .map((document) => document.fileName)
+                          .join(', ')}
+                    </p>
+                  </div>
+                {/each}
               </div>
             {/each}
             {#each detail.documents as document (document.id)}

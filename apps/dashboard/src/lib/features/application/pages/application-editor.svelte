@@ -26,6 +26,7 @@
   let timezone = $state('America/New_York');
   let status = $state<'draft' | 'published'>('draft');
   let consentStatement = $state('');
+  let sections = $state<{ key: string; title: string }[]>([]);
   let questions = $state<ApplicationQuestionDraft[]>([]);
   let saved = $state('');
   let saving = $state(false);
@@ -33,7 +34,7 @@
   const formId = $derived(page.params.formId ?? '');
   const orgPath = $derived(`/org/${page.params.slug}`);
   const current = $derived(
-    JSON.stringify({ title, description, opensAt, closesAt, timezone, status, consentStatement, questions })
+    JSON.stringify({ title, description, opensAt, closesAt, timezone, status, consentStatement, sections, questions })
   );
   const hasChanges = $derived(saved !== '' && current !== saved);
 
@@ -46,6 +47,7 @@
     timezone = form.timezone;
     status = form.status;
     consentStatement = form.consentStatement;
+    sections = (form.sections ?? []).map((section) => ({ key: section.key, title: section.title }));
     opensAt = instantToDateTimeLocal(new Date(form.opensAt), form.timezone);
     closesAt = instantToDateTimeLocal(new Date(form.closesAt), form.timezone);
     questions = form.questions.map((question) => ({
@@ -56,11 +58,22 @@
       required: question.required,
       optionsText: (question.options ?? []).join('\n'),
       adminNote: question.config?.adminNote ?? '',
+      section: question.config?.section ?? '',
       role: question.config?.role,
       maxSelections: question.config?.maxSelections,
       maxBytes: question.config?.maxBytes
     }));
-    saved = JSON.stringify({ title, description, opensAt, closesAt, timezone, status, consentStatement, questions });
+    saved = JSON.stringify({
+      title,
+      description,
+      opensAt,
+      closesAt,
+      timezone,
+      status,
+      consentStatement,
+      sections,
+      questions
+    });
   }
 
   $effect(() => {
@@ -82,7 +95,8 @@
       description: '',
       required: false,
       optionsText: '',
-      adminNote: ''
+      adminNote: '',
+      section: ''
     });
   }
 
@@ -114,6 +128,7 @@
       timezone,
       status,
       consentStatement,
+      sections,
       questions: questions.map((question) => ({
         id: question.id,
         type: question.type,
@@ -128,7 +143,8 @@
           ...(question.role ? { role: question.role } : {}),
           ...(question.maxSelections ? { maxSelections: question.maxSelections } : {}),
           ...(question.maxBytes ? { maxBytes: question.maxBytes } : {}),
-          ...(question.adminNote ? { adminNote: question.adminNote } : {})
+          ...(question.adminNote ? { adminNote: question.adminNote } : {}),
+          ...(question.section ? { section: question.section } : {})
         }
       }))
     });
@@ -196,6 +212,16 @@
           </Field.Set>
           <Field.Separator />
           <Field.Set>
+            <Field.Legend>{$t('applications.admin.sections')}</Field.Legend>
+            {#each sections as section, index (section.key)}
+              <Field.Field>
+                <Field.Label for="section-{index}">{$t('applications.admin.section_title')}</Field.Label>
+                <Input id="section-{index}" bind:value={section.title} />
+              </Field.Field>
+            {/each}
+          </Field.Set>
+          <Field.Separator />
+          <Field.Set>
             <Field.Legend>{$t('applications.admin.questions')}</Field.Legend>
             {#each questions as question, index (question.id ?? index)}
               <div class="rounded-lg border p-4">
@@ -236,6 +262,22 @@
                     <Field.Field>
                       <Field.Label for="question-{index}-options">{$t('applications.admin.options')}</Field.Label>
                       <Textarea id="question-{index}-options" bind:value={question.optionsText} />
+                    </Field.Field>
+                  {/if}
+                  {#if sections.length > 0}
+                    <Field.Field>
+                      <Field.Label>{$t('applications.admin.section')}</Field.Label>
+                      <Select.Root type="single" bind:value={question.section}>
+                        <Select.Trigger class="w-full">
+                          {sections.find((section) => section.key === question.section)?.title ||
+                            $t('applications.admin.section')}
+                        </Select.Trigger>
+                        <Select.Content>
+                          {#each sections as section (section.key)}
+                            <Select.Item value={section.key}>{section.title}</Select.Item>
+                          {/each}
+                        </Select.Content>
+                      </Select.Root>
                     </Field.Field>
                   {/if}
                   <Field.Field>

@@ -3,6 +3,7 @@ import { parseCalendarDate } from './application-eligibility';
 
 export type ApplicationQuestionConfig = {
   role?: ApplicationQuestionRole;
+  section?: string;
   maxSelections?: number;
   maxBytes?: number;
   adminNote?: string;

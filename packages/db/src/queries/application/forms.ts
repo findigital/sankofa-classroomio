@@ -121,6 +121,7 @@ export async function updateApplicationForm(
     consentStatement: string;
     timezone: string;
     updatedAt: string;
+    sections?: { key: string; title: string }[];
   },
   dbClient: DbOrTxClient = db
 ) {
