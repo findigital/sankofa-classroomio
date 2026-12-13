@@ -198,14 +198,22 @@
   }
 
   let saveTimer = 0;
+  let autosaveOpen = true;
 
   function scheduleSave() {
-    if (!draftId || !form) return;
+    if (!autosaveOpen || !draftId || !form) return;
 
     window.clearTimeout(saveTimer);
     saveTimer = window.setTimeout(() => {
+      if (!autosaveOpen || !draftId) return;
+
       void applicationApi.saveDraft(siteName, audience, draftId, answers, guardianRequired ? consent : null);
     }, 600);
+  }
+
+  function stopAutosave() {
+    autosaveOpen = false;
+    window.clearTimeout(saveTimer);
   }
 
   async function ensureDraft() {
@@ -506,6 +514,7 @@
       return;
     }
 
+    stopAutosave();
     saving = true;
     const result = await applicationApi.submit(
       siteName,
@@ -523,6 +532,7 @@
     );
     saving = false;
     if (!result) {
+      autosaveOpen = true;
       formError = applicationApi.error || $t('applications.public.submit_failed');
       return;
     }

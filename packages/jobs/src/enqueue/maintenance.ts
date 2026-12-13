@@ -35,6 +35,10 @@ export async function enqueueCourseRoleReconcile(payload: TCourseRoleReconcilePa
   return job.id ?? '';
 }
 
+export function applicationDocumentAddressCheckJobId(documentId: string): string {
+  return `application-document-address-check-${documentId}`;
+}
+
 export async function enqueueApplicationDocumentAddressCheck(
   payload: TApplicationDocumentAddressCheckPayload
 ): Promise<string> {
@@ -45,7 +49,7 @@ export async function enqueueApplicationDocumentAddressCheck(
       ...QUEUE_DEFAULTS[QUEUE_NAMES.maintenance],
       attempts: 2,
       backoff: { type: 'exponential', delay: 15_000 },
-      jobId: `application-document-address-check:${payload.documentId}`
+      jobId: applicationDocumentAddressCheckJobId(payload.documentId)
     }
   );
 

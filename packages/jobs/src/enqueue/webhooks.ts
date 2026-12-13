@@ -7,6 +7,10 @@ import { QUEUE_DEFAULTS } from '../queues/defaults';
 import { getQueue } from '../queues/factories';
 import type { TDeliverWebhookPayload } from '../payloads/webhooks';
 
+export function webhookDeliveryJobId(webhookId: string, nonce = randomUUID()): string {
+  return `webhook-${webhookId}-${nonce}`;
+}
+
 /**
  * Enqueue a `webhooks:deliver` job that drains every due delivery for one endpoint.
  * Every enqueue gets its own job id so a request made while a run is active is never dropped.
@@ -18,7 +22,7 @@ export async function enqueueWebhookDelivery(
   const { delayMs = 0, ...jobOptions } = options;
   const job = await getQueue(QUEUE_NAMES.webhooks).add(JOB_NAMES.webhooks.deliver, payload, {
     ...QUEUE_DEFAULTS[QUEUE_NAMES.webhooks],
-    jobId: `webhook-${payload.webhookId}-${randomUUID()}`,
+    jobId: webhookDeliveryJobId(payload.webhookId),
     delay: delayMs,
     ...jobOptions
   });

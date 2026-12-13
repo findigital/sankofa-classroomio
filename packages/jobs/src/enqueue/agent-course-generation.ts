@@ -5,7 +5,7 @@ import { QUEUE_DEFAULTS } from '../queues/defaults';
 import { getQueue } from '../queues/factories';
 import type { TAgentCourseGenerationPayload } from '../payloads/agent-course-generation';
 
-function toJobId(runId: string, attempt: number): string {
+export function agentCourseGenerationJobId(runId: string, attempt: number): string {
   return `agent-course-generation-${runId}-${attempt}`;
 }
 
@@ -17,7 +17,7 @@ export async function enqueueAgentCourseGenerationRun(
 
   const job = await getQueue(QUEUE_NAMES.agentCourseGeneration).add(JOB_NAMES.agentCourseGeneration.run, payload, {
     ...QUEUE_DEFAULTS[QUEUE_NAMES.agentCourseGeneration],
-    jobId: toJobId(payload.runId, attempt),
+    jobId: agentCourseGenerationJobId(payload.runId, attempt),
     ...jobOptions
   });
 

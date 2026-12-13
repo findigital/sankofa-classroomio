@@ -188,6 +188,10 @@ export async function enqueueTranscriptionOnly(input: {
   };
 }
 
+export function hlsEncodeJobId(assetId: string): string {
+  return `hls-encode-${assetId}`;
+}
+
 /**
  * Queue a server-side HLS encode. The job id is derived from the asset so a
  * duplicate enqueue is dropped rather than encoding the same source twice.
@@ -199,7 +203,7 @@ export async function enqueueHlsEncode(input: {
 }): Promise<string> {
   const job = await getQueue(QUEUE_NAMES.mediaHls).add(JOB_NAMES.mediaHls.hlsEncode, input, {
     ...QUEUE_DEFAULTS[QUEUE_NAMES.mediaHls],
-    jobId: `hls-encode-${input.assetId}`
+    jobId: hlsEncodeJobId(input.assetId)
   });
 
   return job.id ?? '';
