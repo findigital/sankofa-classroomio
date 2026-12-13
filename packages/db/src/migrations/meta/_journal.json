@@ -414,6 +414,13 @@
       "when": 1797050087682,
       "tag": "0059_application_sections",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1797051200000,
+      "tag": "0060_document_address_check",
+      "breakpoints": true
     }
   ]
 }

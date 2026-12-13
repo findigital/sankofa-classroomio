@@ -51,7 +51,7 @@ through this worker.
 | `emails`           | `send`                                                  | `enqueueTransactionalEmail` / `enqueueRawEmail` in `apps/api/src/services/jobs/email-jobs.ts` |
 | `media`            | `probe-metadata`, `generate-thumbnail`, `extract-audio` | `startMediaJob` after a video asset upload                                                    |
 | `media-transcribe` | `transcribe-audio`                                      | Same flow; only enqueued when `OPENAI_API_KEY` is set on the API                               |
-| `maintenance`      | `retention-compact`, `dead-letter-cleanup`, `application-document-retention` | Repeatable scheduled jobs. `application-document-retention` runs daily and deletes uploaded application documents after `APPLICATION_DOCUMENT_RETENTION_DAYS` (default 90) |
+| `maintenance`      | `retention-compact`, `dead-letter-cleanup`, `application-document-retention`, `application-document-address-check` | Repeatable scheduled jobs, plus on-demand proof-of-address checks. `application-document-retention` runs daily and deletes uploaded application documents after `APPLICATION_DOCUMENT_RETENTION_DAYS` (default 90). `application-document-address-check` is enqueued after a fellowship application with a proof-of-address file is submitted. The payload is `{ documentId }`. |
 | `audience`         | `bulk-action`                                           | `enqueueAudienceBulkAction` when a bulk lifecycle action exceeds the synchronous ceiling      |
 
 ### Persisted state (Postgres)
@@ -72,12 +72,13 @@ email send?", and `dead_letter_job` captures final failures.
 
 1. Redis on `localhost:6379` (e.g. `docker run --rm -d -p 6379:6379 redis:7-alpine`)
 2. Postgres reachable via `DATABASE_URL`
-3. `ffmpeg` + `ffprobe` on `$PATH` (only required for the media worker —
-   emails and maintenance workers boot fine without them; the worker logs a
-   warning at startup if missing and media jobs will fail until it's installed)
+3. `ffmpeg` + `ffprobe` on `$PATH`. Required for the media worker, and for JPEG, PNG, and WebP proof-of-address checks on the maintenance worker. Emails and maintenance still boot without them. The worker logs a warning at startup if missing, and media jobs and image address checks fail until ffmpeg is installed.
    - macOS: `brew install ffmpeg`
    - Debian/Ubuntu: `apt install ffmpeg`
    - Override with `FFMPEG_PATH` / `FFPROBE_PATH` for non-standard locations.
+4. `tesseract` and `pdftotext` / `pdftoppm` on `$PATH` for proof-of-address checks. The jobs image installs `tesseract-ocr`, `tesseract-ocr-eng`, and `poppler-utils`.
+   - macOS: `brew install tesseract poppler`
+   - Debian/Ubuntu: `apt install tesseract-ocr tesseract-ocr-eng poppler-utils`
 
 ### Env
 
@@ -90,7 +91,9 @@ ln -s ../api/.env .env
 
 Or copy `.env.example` and fill in the values. The bare minimum to boot is
 `REDIS_URL`. Add `DATABASE_URL` + `SMTP_*` for emails to actually send, and
-`OBJECT_STORAGE_*` for media jobs to read source video files.
+`OBJECT_STORAGE_*` for media jobs to read source video files. Proof-of-address
+checks also need `DATABASE_URL` and the documents object-storage bucket. They
+do not need an OCR API key.
 
 See [`.env.example`](./.env.example) for the full list with comments.
 

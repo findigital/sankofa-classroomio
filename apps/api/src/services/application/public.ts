@@ -56,6 +56,7 @@ import { AppError as ApiAppError } from '@api/utils/errors';
 import { enqueueTransactionalEmail } from '@api/services/jobs/email-jobs';
 
 import { headDocumentObject, isObjectStorageConfigured, presignApplicationUpload } from './storage';
+import { scheduleProofAddressChecks } from './address-check';
 import { lookupDcWard } from './ward';
 
 const DRAFT_DAYS = 30;
@@ -534,6 +535,16 @@ export async function submitApplication(
 
     return created;
   });
+
+  try {
+    await scheduleProofAddressChecks(questions, referenced);
+  } catch (error) {
+    console.error(
+      'application document address check schedule failed:',
+      submission.id,
+      error instanceof Error ? error.name : 'error'
+    );
+  }
 
   const emailAnswers = questions.flatMap((question) => {
     if (question.type === 'file') return [];

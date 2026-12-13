@@ -22,6 +22,7 @@
   let notes = $state('');
   let permissionSlip = $state(false);
   let saving = $state(false);
+  let verifyingId = $state('');
 
   const formId = $derived(page.params.formId ?? '');
   const submissionId = $derived(page.params.submissionId ?? '');
@@ -49,6 +50,12 @@
       permissionSlip = submission.guardianPermissionSlipCompleted;
     });
   });
+
+  async function verify(documentId: string) {
+    verifyingId = documentId;
+    await applicationApi.verifyDocument(formId, submissionId, documentId);
+    verifyingId = '';
+  }
 
   async function save() {
     saving = true;
@@ -172,15 +179,57 @@
                 {/each}
               </div>
             {/each}
+          </Field.Set>
+          <Field.Separator />
+          <Field.Set>
+            <Field.Legend>{$t('applications.admin.documents')}</Field.Legend>
             {#each detail.documents as document (document.id)}
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onclick={() => void applicationApi.downloadDocument(document.id, document.fileName)}
-              >
-                {$t('applications.admin.download', { name: document.fileName })}
-              </Button>
+              <div class="flex flex-col gap-2 rounded-lg border p-3">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onclick={() => void applicationApi.downloadDocument(document.id, document.fileName)}
+                >
+                  {$t('applications.admin.download', { name: document.fileName })}
+                </Button>
+                {#if document.addressCheckStatus}
+                  <p data-testid="application-document-address-status">
+                    {$t(`applications.admin.address_check.${document.addressCheckStatus}`)}
+                  </p>
+                  {#if document.extractedAddress}
+                    <p>{$t('applications.admin.address_check.extracted')}: {document.extractedAddress}</p>
+                  {/if}
+                  {#if document.addressWard}
+                    <p>{$t('applications.admin.address_check.ward', { ward: document.addressWard })}</p>
+                  {/if}
+                  {#if document.addressConfidence !== null}
+                    <p>
+                      {$t('applications.admin.address_check.confidence', {
+                        confidence: document.addressConfidence
+                      })}
+                    </p>
+                  {/if}
+                  {#if document.addressVerifiedAt}
+                    <p>
+                      {$t('applications.admin.address_check.verified', {
+                        date: document.addressVerifiedAt.slice(0, 10)
+                      })}
+                    </p>
+                  {:else}
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      testId="application-document-verify"
+                      disabled={verifyingId === document.id}
+                      onclick={() => void verify(document.id)}
+                    >
+                      {$t('applications.admin.address_check.mark_verified')}
+                    </Button>
+                  {/if}
+                {/if}
+              </div>
             {/each}
           </Field.Set>
         </Field.Group>

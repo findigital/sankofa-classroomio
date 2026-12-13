@@ -23,6 +23,7 @@ import type {
   SaveApplicationFormRequest,
   SaveApplicationSubmissionRequest,
   SubmitApplicationRequest,
+  VerifyApplicationDocumentRequest,
   UploadApplicationFileRequest
 } from '../utils/types';
 
@@ -251,6 +252,21 @@ class ApplicationApi extends BaseApi {
           json: body
         }),
       logContext: 'saving application interest'
+    });
+  }
+
+  async verifyDocument(formId: string, submissionId: string, documentId: string) {
+    return this.execute<VerifyApplicationDocumentRequest>({
+      requestFn: () =>
+        classroomio.organization.applications[':formId'].submissions[':submissionId'].documents[
+          ':documentId'
+        ].verify.$post({
+          param: { formId, submissionId, documentId }
+        }),
+      logContext: 'verifying application document',
+      onSuccess: () => {
+        void this.loadSubmission(formId, submissionId);
+      }
     });
   }
 

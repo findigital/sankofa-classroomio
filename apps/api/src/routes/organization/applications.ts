@@ -11,7 +11,8 @@ import {
   listSubmissions,
   readAdminApplicationDocument,
   saveForm,
-  saveSubmission
+  saveSubmission,
+  verifySubmissionDocument
 } from '@api/services/application/admin';
 import { handleError } from '@api/utils/errors';
 import { Hono } from '@api/utils/hono';
@@ -22,7 +23,8 @@ import {
   ZApplicationSubmissionParams,
   ZCreateApplicationForm,
   ZUpdateApplicationForm,
-  ZUpdateApplicationSubmission
+  ZUpdateApplicationSubmission,
+  ZVerifyApplicationDocumentParams
 } from '@cio/utils/validation/application';
 
 const guard = [authMiddleware, orgAdminMiddleware] as const;
@@ -109,6 +111,28 @@ export const applicationAdminRouter = new Hono()
       return handleError(c, error, 'Failed to load application');
     }
   })
+  .post(
+    '/:formId/submissions/:submissionId/documents/:documentId/verify',
+    ...guard,
+    zValidator('param', ZVerifyApplicationDocumentParams),
+    async (c) => {
+      try {
+        const user = c.get('user')!;
+        const { formId, submissionId, documentId } = c.req.valid('param');
+        const data = await verifySubmissionDocument(
+          orgId(c.req.header('cio-org-id')),
+          formId,
+          submissionId,
+          documentId,
+          user.id
+        );
+
+        return c.json({ success: true, data });
+      } catch (error) {
+        return handleError(c, error, 'Failed to verify application document');
+      }
+    }
+  )
   .patch(
     '/:formId/submissions/:submissionId',
     ...guard,

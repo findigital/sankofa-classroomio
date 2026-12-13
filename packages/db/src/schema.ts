@@ -28,7 +28,9 @@ import {
   APPLICATION_AUDIENCES,
   APPLICATION_FORM_STATUSES,
   APPLICATION_QUESTION_TYPES,
-  APPLICATION_SUBMISSION_STATUSES
+  APPLICATION_SUBMISSION_STATUSES,
+  type DocumentAddressCheckStatus,
+  type DocumentAddressTextSource
 } from '@cio/utils/constants/application';
 import { COURSE_TYPE_VALUES } from '@cio/utils/constants/course-type';
 import type { CourseProgressionMode } from '@cio/utils/functions/course-progression';
@@ -1969,7 +1971,13 @@ export const applicationQuestion = pgTable(
     config: jsonb()
       .default({})
       .$type<{
-        role?: 'date_of_birth' | 'applicant_name' | 'applicant_email' | 'applicant_phone' | 'home_address';
+        role?:
+          | 'date_of_birth'
+          | 'applicant_name'
+          | 'applicant_email'
+          | 'applicant_phone'
+          | 'home_address'
+          | 'proof_of_address';
         section?: string;
         maxSelections?: number;
         maxBytes?: number;
@@ -2122,6 +2130,14 @@ export const applicationDocument = pgTable(
     fileName: text('file_name').notNull(),
     contentType: text('content_type').notNull(),
     byteSize: integer('byte_size').notNull(),
+    addressCheckStatus: text('address_check_status').$type<DocumentAddressCheckStatus>(),
+    extractedAddress: text('extracted_address'),
+    addressWard: text('address_ward'),
+    addressConfidence: integer('address_confidence'),
+    addressTextSource: text('address_text_source').$type<DocumentAddressTextSource>(),
+    addressCheckedAt: timestamp('address_checked_at', { withTimezone: true, mode: 'string' }),
+    addressVerifiedBy: uuid('address_verified_by'),
+    addressVerifiedAt: timestamp('address_verified_at', { withTimezone: true, mode: 'string' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
       .default(sql`timezone('utc'::text, now())`)
       .notNull()
@@ -2154,7 +2170,24 @@ export const applicationDocument = pgTable(
     }).onDelete('cascade'),
     index('idx_application_document_draft').on(table.draftId),
     index('idx_application_document_submission').on(table.submissionId),
-    check('application_document_owner_check', sql`${table.draftId} IS NOT NULL OR ${table.submissionId} IS NOT NULL`)
+    foreignKey({
+      columns: [table.addressVerifiedBy],
+      foreignColumns: [profile.id],
+      name: 'application_document_address_verified_by_fkey'
+    }).onDelete('set null'),
+    check('application_document_owner_check', sql`${table.draftId} IS NOT NULL OR ${table.submissionId} IS NOT NULL`),
+    check(
+      'application_document_address_check_status_check',
+      sql`${table.addressCheckStatus} IS NULL OR ${table.addressCheckStatus} IN ('checking', 'match', 'different', 'not_ward_7', 'unreadable', 'unavailable')`
+    ),
+    check(
+      'application_document_address_text_source_check',
+      sql`${table.addressTextSource} IS NULL OR ${table.addressTextSource} IN ('pdf_text', 'ocr')`
+    ),
+    check(
+      'application_document_address_confidence_check',
+      sql`${table.addressConfidence} IS NULL OR (${table.addressConfidence} >= 0 AND ${table.addressConfidence} <= 100)`
+    )
   ]
 );
 

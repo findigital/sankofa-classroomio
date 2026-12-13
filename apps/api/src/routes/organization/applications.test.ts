@@ -9,7 +9,8 @@ import { ROLE } from '@cio/utils/constants';
 import { applicationAdminRouter } from './applications';
 
 const mocks = vi.hoisted(() => ({
-  readAdminApplicationDocument: vi.fn()
+  readAdminApplicationDocument: vi.fn(),
+  verifySubmissionDocument: vi.fn()
 }));
 
 vi.mock('@api/services/application/admin', () => ({
@@ -21,7 +22,8 @@ vi.mock('@api/services/application/admin', () => ({
   listSubmissions: vi.fn(),
   getSubmission: vi.fn(),
   saveSubmission: vi.fn(),
-  exportSubmissions: vi.fn()
+  exportSubmissions: vi.fn(),
+  verifySubmissionDocument: mocks.verifySubmissionDocument
 }));
 
 const ORG_ID = '2ef33d04-7131-47e4-a493-25729c2849aa';
@@ -87,5 +89,41 @@ describe('application document downloads are admin only', () => {
     expect(response.headers.get('cache-control')).toContain('private');
     expect(await response.text()).not.toContain('storageKey');
     expect(mocks.readAdminApplicationDocument).toHaveBeenCalledWith(ORG_ID, DOCUMENT_ID);
+  });
+});
+
+const FORM_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const SUBMISSION_ID = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+
+describe('marking a document verified is admin only', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('rejects a student before recording a verification', async () => {
+    const response = await buildApp(ROLE.STUDENT).request(
+      `/organization/applications/${FORM_ID}/submissions/${SUBMISSION_ID}/documents/${DOCUMENT_ID}/verify`,
+      { method: 'POST', headers: { 'cio-org-id': ORG_ID } }
+    );
+
+    expect(response.status).toBe(403);
+    expect(mocks.verifySubmissionDocument).not.toHaveBeenCalled();
+  });
+
+  it('records the signed-in admin', async () => {
+    mocks.verifySubmissionDocument.mockResolvedValue({
+      documentId: DOCUMENT_ID,
+      addressVerifiedAt: '2026-12-13T12:00:00.000Z'
+    });
+
+    const response = await buildApp(ROLE.ADMIN).request(
+      `/organization/applications/${FORM_ID}/submissions/${SUBMISSION_ID}/documents/${DOCUMENT_ID}/verify`,
+      { method: 'POST', headers: { 'cio-org-id': ORG_ID } }
+    );
+    const body = (await response.json()) as { success?: boolean };
+
+    expect(response.status).toBe(200);
+    expect(body.success).toBe(true);
+    expect(mocks.verifySubmissionDocument).toHaveBeenCalledWith(ORG_ID, FORM_ID, SUBMISSION_ID, DOCUMENT_ID, 'user');
   });
 });

@@ -7047,6 +7047,21 @@
       "notes": "Internal notes",
       "save_review": "Save review",
       "answers": "Answers",
+      "documents": "Documents",
+      "address_check_column": "Address check",
+      "address_check": {
+        "checking": "Checking",
+        "match": "Document address matches",
+        "different": "Different address",
+        "not_ward_7": "Not Ward 7",
+        "unreadable": "Couldn't read document",
+        "unavailable": "Check unavailable",
+        "extracted": "Extracted address",
+        "ward": "Ward {ward}",
+        "confidence": "Confidence {confidence}",
+        "mark_verified": "Mark verified",
+        "verified": "Verified {date}"
+      },
       "download": "Download {name}",
       "signed": "Signed by {name} on {date}",
       "audience": {

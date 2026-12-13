@@ -31,6 +31,8 @@ export type GetApplicationSubmissionRequest =
   (typeof classroomio.organization.applications)[':formId']['submissions'][':submissionId']['$get'];
 export type SaveApplicationSubmissionRequest =
   (typeof classroomio.organization.applications)[':formId']['submissions'][':submissionId']['$patch'];
+export type VerifyApplicationDocumentRequest =
+  (typeof classroomio.organization.applications)[':formId']['submissions'][':submissionId']['documents'][':documentId']['verify']['$post'];
 export type ExportApplicationSubmissionsRequest =
   (typeof classroomio.organization.applications)[':formId']['submissions']['export']['$get'];
 

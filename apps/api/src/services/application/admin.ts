@@ -11,8 +11,10 @@ import {
   listApplicationForms,
   listApplicationQuestions,
   listApplicationSubmissions,
+  listSubmissionAddressCheckStatuses,
   listSubmissionDocuments,
   questionIdsWithAnswers,
+  verifyApplicationDocument,
   updateApplicationForm,
   updateApplicationQuestion,
   updateApplicationSubmission
@@ -248,10 +250,20 @@ export async function listSubmissions(
     limit,
     offset: (page - 1) * limit
   });
+  const checks = await listSubmissionAddressCheckStatuses(rows.map((row) => row.id));
+  const addressCheckBySubmission = new Map<string, string>();
+  for (const check of checks) {
+    if (!check.submissionId || !check.addressCheckStatus || addressCheckBySubmission.has(check.submissionId)) continue;
+
+    addressCheckBySubmission.set(check.submissionId, check.addressCheckStatus);
+  }
 
   return {
     form: { id: form.id, title: form.title, audience: form.audience },
-    submissions: rows.map(submissionSummary),
+    submissions: rows.map((row) => ({
+      ...submissionSummary(row),
+      addressCheckStatus: addressCheckBySubmission.get(row.id) ?? null
+    })),
     pagination: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) }
   };
 }
@@ -311,8 +323,35 @@ export async function getSubmission(organizationId: string, formId: string, subm
     documents: documents.map((document) => ({
       ...publicDocumentView(document),
       contentType: document.contentType,
-      byteSize: document.byteSize
+      byteSize: document.byteSize,
+      addressCheckStatus: document.addressCheckStatus,
+      extractedAddress: document.extractedAddress,
+      addressWard: document.addressWard,
+      addressConfidence: document.addressConfidence,
+      addressTextSource: document.addressTextSource,
+      addressCheckedAt: document.addressCheckedAt,
+      addressVerifiedAt: document.addressVerifiedAt
     }))
+  };
+}
+
+export async function verifySubmissionDocument(
+  organizationId: string,
+  formId: string,
+  submissionId: string,
+  documentId: string,
+  verifiedBy: string
+) {
+  const submission = await getApplicationSubmission(organizationId, formId, submissionId);
+  if (!submission) throw notFound('Application not found');
+
+  const verifiedAt = new Date().toISOString();
+  const updated = await verifyApplicationDocument(documentId, organizationId, submissionId, verifiedBy, verifiedAt);
+  if (!updated) throw notFound('Document not found');
+
+  return {
+    documentId: updated.id,
+    addressVerifiedAt: updated.addressVerifiedAt
   };
 }
 

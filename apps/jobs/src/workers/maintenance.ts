@@ -16,6 +16,8 @@ import {
   applicationDocumentRetentionDays,
   retainApplicationDocuments
 } from '@cio/utils/functions/application-retention';
+import { isLastAddressCheckAttempt, runDocumentAddressCheck } from '../utils/document-address-check';
+import { createDocumentAddressCheckDeps } from '../utils/document-address-runtime';
 import {
   listEarlyAdopterClaimsDueForReminder,
   markEarlyAdopterClaimReminded,
@@ -38,6 +40,7 @@ import {
   ZRetentionCompactPayload,
   ZWebhookRetentionPayload,
   ZApplicationDocumentRetentionPayload,
+  ZApplicationDocumentAddressCheckPayload,
   createRedisConnection,
   enqueueEmailSend,
   enqueueWebhookDelivery
@@ -237,6 +240,18 @@ const worker = new Worker(
       });
 
       return { deleted, failed, days };
+    }
+
+    if (job.name === JOB_NAMES.maintenance.applicationDocumentAddressCheck) {
+      const data = ZApplicationDocumentAddressCheckPayload.parse(job.data ?? {});
+      const attempts = job.opts.attempts ?? 2;
+      // BullMQ increments attemptsMade only after the processor returns.
+      const lastAttempt = isLastAddressCheckAttempt(job.attemptsMade, attempts);
+      const deps = createDocumentAddressCheckDeps();
+      const status = await runDocumentAddressCheck(data.documentId, { lastAttempt }, deps);
+      log.info('application-document-address-check-done', { documentId: data.documentId, status });
+
+      return { documentId: data.documentId, status };
     }
 
     if (job.name === JOB_NAMES.maintenance.webhookSweep) {

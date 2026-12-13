@@ -1,7 +1,11 @@
 import { JOB_NAMES, QUEUE_NAMES } from '../queues/names';
 import { QUEUE_DEFAULTS } from '../queues/defaults';
 import { getQueue } from '../queues/factories';
-import type { TAssetStorageCleanupPayload, TCourseRoleReconcilePayload } from '../payloads/maintenance';
+import type {
+  TAssetStorageCleanupPayload,
+  TCourseRoleReconcilePayload,
+  TApplicationDocumentAddressCheckPayload
+} from '../payloads/maintenance';
 
 /**
  * Enqueue a background sweep of a deleted asset's object-storage files. The
@@ -26,6 +30,23 @@ export async function enqueueCourseRoleReconcile(payload: TCourseRoleReconcilePa
     JOB_NAMES.maintenance.courseRoleReconcile,
     payload,
     QUEUE_DEFAULTS[QUEUE_NAMES.maintenance]
+  );
+
+  return job.id ?? '';
+}
+
+export async function enqueueApplicationDocumentAddressCheck(
+  payload: TApplicationDocumentAddressCheckPayload
+): Promise<string> {
+  const job = await getQueue(QUEUE_NAMES.maintenance).add(
+    JOB_NAMES.maintenance.applicationDocumentAddressCheck,
+    payload,
+    {
+      ...QUEUE_DEFAULTS[QUEUE_NAMES.maintenance],
+      attempts: 2,
+      backoff: { type: 'exponential', delay: 15_000 },
+      jobId: `application-document-address-check:${payload.documentId}`
+    }
   );
 
   return job.id ?? '';

@@ -1,9 +1,13 @@
 import * as schema from '@db/schema';
 
-import { and, asc, desc, eq, ilike, isNotNull, lt, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, ilike, inArray, isNotNull, lt, or, sql } from 'drizzle-orm';
 
 import { type DbOrTxClient, db } from '@db/drizzle';
-import type { ApplicationSubmissionStatus } from '@cio/utils/constants/application';
+import type {
+  ApplicationSubmissionStatus,
+  DocumentAddressCheckStatus,
+  DocumentAddressTextSource
+} from '@cio/utils/constants/application';
 
 export type ApplicationDraftRow = typeof schema.applicationDraft.$inferSelect;
 export type ApplicationSubmissionRow = typeof schema.applicationSubmission.$inferSelect;
@@ -152,6 +156,82 @@ export async function getApplicationDocument(documentId: string, dbClient: DbOrT
   } catch (error) {
     console.error('getApplicationDocument error:', error);
     throw new Error('Failed to load application document');
+  }
+}
+
+export async function updateApplicationDocumentAddressCheck(
+  documentId: string,
+  values: {
+    addressCheckStatus: DocumentAddressCheckStatus;
+    extractedAddress: string;
+    addressWard: string;
+    addressConfidence: number | null;
+    addressTextSource: DocumentAddressTextSource | null;
+    addressCheckedAt: string | null;
+  },
+  dbClient: DbOrTxClient = db
+) {
+  try {
+    const rows = await dbClient
+      .update(schema.applicationDocument)
+      .set(values)
+      .where(eq(schema.applicationDocument.id, documentId))
+      .returning();
+
+    return rows[0] ?? null;
+  } catch (error) {
+    console.error('updateApplicationDocumentAddressCheck error:', error instanceof Error ? error.name : 'error');
+    throw new Error('Failed to store application document address check');
+  }
+}
+
+export async function verifyApplicationDocument(
+  documentId: string,
+  organizationId: string,
+  submissionId: string,
+  verifiedBy: string,
+  verifiedAt: string,
+  dbClient: DbOrTxClient = db
+) {
+  try {
+    const rows = await dbClient
+      .update(schema.applicationDocument)
+      .set({ addressVerifiedBy: verifiedBy, addressVerifiedAt: verifiedAt })
+      .where(
+        and(
+          eq(schema.applicationDocument.id, documentId),
+          eq(schema.applicationDocument.organizationId, organizationId),
+          eq(schema.applicationDocument.submissionId, submissionId)
+        )
+      )
+      .returning();
+
+    return rows[0] ?? null;
+  } catch (error) {
+    console.error('verifyApplicationDocument error:', error instanceof Error ? error.name : 'error');
+    throw new Error('Failed to verify application document');
+  }
+}
+
+export async function listSubmissionAddressCheckStatuses(submissionIds: string[], dbClient: DbOrTxClient = db) {
+  if (submissionIds.length === 0) return [];
+
+  try {
+    return await dbClient
+      .select({
+        submissionId: schema.applicationDocument.submissionId,
+        addressCheckStatus: schema.applicationDocument.addressCheckStatus
+      })
+      .from(schema.applicationDocument)
+      .where(
+        and(
+          inArray(schema.applicationDocument.submissionId, submissionIds),
+          isNotNull(schema.applicationDocument.addressCheckStatus)
+        )
+      );
+  } catch (error) {
+    console.error('listSubmissionAddressCheckStatuses error:', error);
+    throw new Error('Failed to load application document address checks');
   }
 }
 

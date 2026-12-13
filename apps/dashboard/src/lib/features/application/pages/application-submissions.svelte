@@ -109,6 +109,7 @@
               <Table.Head>{$t('applications.admin.consent')}</Table.Head>
               <Table.Head>{$t('applications.admin.permission_slip')}</Table.Head>
               <Table.Head>{$t('applications.admin.submission_state')}</Table.Head>
+              <Table.Head>{$t('applications.admin.address_check_column')}</Table.Head>
             </Table.Row>
           </Table.Header>
           <Table.Body>
@@ -134,6 +135,11 @@
                   {/if}
                 </Table.Cell>
                 <Table.Cell>{$t(`applications.admin.submission_status.${submission.status}`)}</Table.Cell>
+                <Table.Cell>
+                  {#if submission.addressCheckStatus}
+                    {$t(`applications.admin.address_check.${submission.addressCheckStatus}`)}
+                  {/if}
+                </Table.Cell>
               </Table.Row>
             {/each}
           </Table.Body>

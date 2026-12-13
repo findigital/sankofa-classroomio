@@ -150,6 +150,12 @@ export const ZApplicationDocumentParams = z.object({
   documentId: z.string().uuid()
 });
 
+export const ZVerifyApplicationDocumentParams = z.object({
+  formId: z.string().uuid(),
+  submissionId: z.string().uuid(),
+  documentId: z.string().uuid()
+});
+
 export type TApplicationAnswerValue = z.infer<typeof ZApplicationAnswerValue>;
 export type TApplicationConsentInput = z.infer<typeof ZApplicationConsentInput>;
 export type TUpdateApplicationForm = z.infer<typeof ZUpdateApplicationForm>;

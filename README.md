@@ -157,7 +157,7 @@ The repository also contains shared packages under `packages/` (for example `pac
      ```
 
    - `apps/jobs/.env`:
-      The jobs service handles background tasks (emails, media processing, analytics rollups, etc.).
+      The jobs service handles background tasks (emails, media processing, analytics rollups, application document retention, and proof-of-address checks).
 
       **Recommended setup** (simplest):
 

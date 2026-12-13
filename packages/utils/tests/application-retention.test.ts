@@ -44,4 +44,26 @@ describe('application document retention', () => {
     expect(result).toEqual({ deleted: 2, failed: 1 });
     expect(deletedRows).toEqual(['gone', 'removed']);
   });
+
+  it('deletes the document row, which removes the address check stored on that row', async () => {
+    const deletedRows: string[] = [];
+    await retainApplicationDocuments(
+      [
+        {
+          id: 'doc-1',
+          storageKey: 'proof.pdf',
+          addressCheckStatus: 'match',
+          extractedAddress: '4800 Nannie Helen Burroughs Avenue NE'
+        }
+      ],
+      {
+        deleteObject: async () => 'deleted',
+        deleteRow: async (id) => {
+          deletedRows.push(id);
+        }
+      }
+    );
+
+    expect(deletedRows).toEqual(['doc-1']);
+  });
 });

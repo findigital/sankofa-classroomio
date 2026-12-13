@@ -35,8 +35,22 @@ export const APPLICATION_QUESTION_ROLES = [
   'applicant_name',
   'applicant_email',
   'applicant_phone',
-  'home_address'
+  'home_address',
+  'proof_of_address'
 ] as const;
+
+export const DOCUMENT_ADDRESS_CHECK_STATUSES = [
+  'checking',
+  'match',
+  'different',
+  'not_ward_7',
+  'unreadable',
+  'unavailable'
+] as const;
+export type DocumentAddressCheckStatus = (typeof DOCUMENT_ADDRESS_CHECK_STATUSES)[number];
+
+export const DOCUMENT_ADDRESS_TEXT_SOURCES = ['pdf_text', 'ocr'] as const;
+export type DocumentAddressTextSource = (typeof DOCUMENT_ADDRESS_TEXT_SOURCES)[number];
 
 export const FELLOWSHIP_MIN_AGE = 16;
 export const FELLOWSHIP_MAX_AGE = 24;
