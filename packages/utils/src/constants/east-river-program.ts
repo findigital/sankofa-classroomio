@@ -90,7 +90,7 @@ export function eastRiverWardEligibleMessage(): string {
 }
 
 export function eastRiverAddressUnavailableMessage(): string {
-  return 'We could not confirm that address. Check the full street address, including city and state, and try again.';
+  return "We couldn't verify your address right now. Please check it and try again.";
 }
 
 export function eastRiverGuardianConsent(program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {

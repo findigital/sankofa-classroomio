@@ -14,5 +14,8 @@ describe('Ward 7 address decision', () => {
     expect(decideWard('6', true).status).toBe('outside');
     expect(decideWard('6', true).message).toContain('outside Ward 7');
     expect(decideWard('', false).status).toBe('unavailable');
+    expect(decideWard('', false).message).toBe(
+      "We couldn't verify your address right now. Please check it and try again."
+    );
   });
 });
