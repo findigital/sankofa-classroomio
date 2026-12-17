@@ -16,9 +16,13 @@ import type { TFetchYoutubeCaptionsPayload } from '../payloads/youtube-captions'
  * is what we want for a prefetch; a future "refresh captions" action would need
  * `mediaJobId` appended to this key.
  */
+export function youtubeCaptionsJobId(assetId: string, language: string): string {
+  return `yt-captions-${assetId}-${language}`;
+}
+
 export async function enqueueYoutubeCaptionsFetch(input: TFetchYoutubeCaptionsPayload): Promise<void> {
   const language = normalizeJobIdLanguage(input.preferredLanguages?.[0]);
-  const jobId = `yt-captions:${input.assetId}:${language}`;
+  const jobId = youtubeCaptionsJobId(input.assetId, language);
 
   await getQueue(QUEUE_NAMES.youtubeCaptions).add(JOB_NAMES.youtubeCaptions.fetchCaptions, input, {
     ...QUEUE_DEFAULTS[QUEUE_NAMES.youtubeCaptions],

@@ -7,7 +7,6 @@
   import NavMain from './nav-main.svelte';
   import { orgNavCountsApi } from './org-nav-counts.svelte';
   import { SidebarFooterMenu } from '../footer';
-  import SourceOffer from '$features/ui/source-offer.svelte';
   import UpgradeTrigger from './upgrade-trigger.svelte';
   import { WhatsNewCard, WhatsNewModal } from '$features/whats-new/components';
   import { HIDE_UPSTREAM_PROMOS } from '$lib/utils/constants/promos';
@@ -47,7 +46,6 @@
       {/if}
       <UpgradeTrigger />
       <SidebarFooterMenu />
-      <SourceOffer class="px-2 py-1" />
     </Sidebar.Footer>
 
     <Sidebar.Rail />

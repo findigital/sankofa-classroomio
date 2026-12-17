@@ -30,7 +30,8 @@
     pricing,
     footer,
     labels,
-    learnerAccount
+    learnerAccount,
+    accent
   }: CourseLandingPageProps = $props();
 
   const heroProps = $derived(alignHeroCtaWithPricing(hero, pricing));
@@ -41,7 +42,7 @@
 
 <Fonts />
 
-<LandingThemeScope theme="sankofa" class="ui:font-sans">
+<LandingThemeScope theme="sankofa" {accent} class="ui:font-sans">
   <div style="font-family: Inter, ui-sans-serif, system-ui, sans-serif;">
     <Nav {orgName} {logoUrl} {navItems} {authAction} {learnerAccount} />
     <main>

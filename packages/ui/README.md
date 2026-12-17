@@ -776,6 +776,8 @@ export { IconButton } from './custom/icon-button';
 </script>
 ```
 
+`Wordmark` (`@cio/ui/custom/wordmark`) renders an organization name as text. Pass `logoUrl` when an image wordmark should replace the text. `ScrollToTop` (`@cio/ui/custom/scroll-to-top`) is the shared back to top control. Pass `label` from the host. It stays hidden until the page overflows and the reader has scrolled one viewport.
+
 ### Component Index Files
 
 Each component directory contains an `index.ts` file that exports the component and its types:

@@ -1,6 +1,16 @@
 <script module>
   import { defineMeta } from '@storybook/addon-svelte-csf';
   import {
+    eastRiverApplyBlurb,
+    eastRiverCalloutBody,
+    eastRiverCalloutHeading,
+    eastRiverDossierStats,
+    eastRiverHeroSubheading,
+    eastRiverLeaveWith,
+    eastRiverPathDescription,
+    eastRiverPortfolioCard
+  } from '@cio/utils/constants/east-river-program';
+  import {
     MinimalLandingPage,
     BoldLandingPage,
     ClassicLandingPage,
@@ -88,70 +98,57 @@
   <EditorialLandingPage {...mockProps} />
 </Story>
 
-<Story name="Sankofa">
+<Story name="East River">
   <SankofaLandingPage
     {...mockProps}
     showCourses={false}
-    orgName="Sankofa Futures"
+    orgName="East River"
     logoUrl=""
     navItems={[
       { label: 'The fellowship', href: '#about' },
       { label: 'The path', href: '#path' },
       { label: 'Partners', href: '#partners' }
     ]}
-    authAction={{ label: 'Log in', href: '/login' }}
+    authAction={{ label: 'Fellow log in', href: '/login' }}
     hero={{
-      eyebrow: 'Ward 7, DC · The Manifest Station',
-      heading: 'Sankofa Futures',
-      subheading: 'A fellowship for what comes next.\n\nAn 18-month Afrofuturist AI and business incubator fellowship.',
-      primaryAction: { label: 'Learn about the fellowship', href: '#about' },
+      eyebrow: 'Ward 7, Washington DC. Ages 16 to 24.',
+      heading: 'Build a business that lifts Ward 7.',
+      subheading: eastRiverHeroSubheading(),
+      primaryAction: { label: 'See the path', href: '#path' },
       image: '',
-      stats: [
-        { label: 'Investment portfolio', value: '$10,000' },
-        { label: 'Quarters', value: '6' },
-        { label: 'Modules', value: '18' },
-        { label: 'Saturday sessions', value: 'Monthly' },
-        { label: 'The Manifest Station', value: 'Jul 2026 – Dec 2027' }
-      ]
+      stats: eastRiverDossierStats()
     }}
     links={{
       enabled: true,
       heading: 'What fellows leave with',
-      description: 'Certifications, money skills, a venture, and a portfolio.',
+      description: eastRiverLeaveWith(),
       cards: [
         {
           icon: 'book-open',
-          title: 'AI certifications',
-          description: 'Core AI courses and digital credentials.',
+          title: 'Certifications',
+          description:
+            'Industry credentials from partners like IBM SkillsBuild, ready to put to work in your business.',
           href: '#partners'
         },
         {
           icon: 'life-buoy',
           title: 'Financial literacy',
-          description: 'Money, banking, and credit.',
+          description: 'Money skills that give a venture staying power.',
           href: '#partners'
         }
       ]
     }}
     highlights={{
       enabled: true,
-      heading: 'Six quarters. Eighteen modules.',
-      description: 'Monthly Saturday sessions from July 2026 through December 2027.',
-      items: [
-        {
-          title: 'Q1, Jul to Sep 2026. Gathering at The Station',
-          description: 'Identity, foundations, and the Sankofa principle.'
-        },
-        { title: 'Q2, Oct to Dec 2026. Seeds and systems', description: 'Credit, ethics, and the first pitch.' }
-      ]
+      heading: 'The path',
+      description: eastRiverPathDescription(),
+      items: []
     }}
     callout={{
       enabled: true,
-      heading: 'Why Sankofa',
-      description:
-        'Sankofa is an Akan word that means "go back and get it." The idea is that you build the future best when you know where you come from.',
-      quote: 'It is not wrong to go back for what you forgot.',
-      quoteAttribution: 'Akan proverb',
+      heading: eastRiverCalloutHeading(),
+      description: eastRiverCalloutBody(),
+      quote: 'Built in Ward 7. Built to last.',
       action: { label: 'Meet the partners', href: '#partners' }
     }}
     audiences={{
@@ -159,10 +156,10 @@
         enabled: true,
         label: 'Apply',
         heading: 'Apply for the next cohort',
-        blurb: 'For ages 16 to 24. Eighteen months, one Saturday a month at The Manifest Station.',
+        blurb: eastRiverApplyBlurb(),
         cta: 'Start your application',
         pendingHeading: 'The next cohort opens soon',
-        pendingBlurb: "Applications aren't open yet."
+        pendingBlurb: "Applications aren't open yet. Check back soon."
       },
       mentor: {
         enabled: true,
@@ -177,13 +174,15 @@
     footer={{
       brand: {
         tagline: "Rooted in Ward 7. Building what's next.",
-        copyright: 'Sankofa Futures is operated by the East River Family Strengthening Collaborative.',
+        copyright: 'Operated by the East River Family Strengthening Collaborative.',
         socials: []
       },
       columns: [
         {
           id: 'partners',
           heading: 'Partners',
+          description:
+            'The fellowship is run by the East River Family Strengthening Collaborative (ERFSC). Our partners bring the training, the tools, and the network.',
           links: [
             {
               id: 'ibm',
