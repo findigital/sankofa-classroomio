@@ -6960,7 +6960,7 @@
       "consent_required": "A parent or guardian contact is required because this applicant is under 18.",
       "back": "Back",
       "submit": "Submit application",
-      "progress": "Your answers are saved on this device while the application is open.",
+      "progress": "Your answers are saved as you fill out the form. You can close this tab and continue later in the same browser.",
       "optional": "optional",
       "yes": "Yes",
       "no": "No",

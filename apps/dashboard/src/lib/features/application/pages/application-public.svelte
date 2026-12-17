@@ -12,7 +12,11 @@
   import { LandingThemeScope } from '@cio/ui/custom/org-landing-page';
   import { EAST_RIVER_PROGRAM } from '@cio/utils/constants/east-river-program';
   import { ageAt, fellowshipAgeDecision, requiresGuardianContact } from '@cio/utils/functions/application-eligibility';
-  import { displayApplicationAnswer, validateApplicationAnswers } from '@cio/utils/functions/application-answers';
+  import {
+    applicationDraftHasContent,
+    displayApplicationAnswer,
+    validateApplicationAnswers
+  } from '@cio/utils/functions/application-answers';
   import {
     applicationWizardSteps,
     firstIncompleteWizardStep,
@@ -192,6 +196,7 @@
   async function goTo(key: string) {
     formError = '';
     errors = {};
+    await flushDraft();
     stepKey = key;
     writeStored();
     await focusStep();
@@ -199,15 +204,18 @@
 
   let saveTimer = 0;
   let autosaveOpen = true;
+  let creatingDraft: Promise<boolean> | null = null;
+
+  function draftHasContent() {
+    return applicationDraftHasContent(answers, consent);
+  }
 
   function scheduleSave() {
-    if (!autosaveOpen || !draftId || !form) return;
+    if (!autosaveOpen || !form || phase !== 'open' || !draftHasContent()) return;
 
     window.clearTimeout(saveTimer);
     saveTimer = window.setTimeout(() => {
-      if (!autosaveOpen || !draftId) return;
-
-      void applicationApi.saveDraft(siteName, audience, draftId, answers, guardianRequired ? consent : null);
+      void flushDraft();
     }, 600);
   }
 
@@ -216,43 +224,73 @@
     window.clearTimeout(saveTimer);
   }
 
-  async function ensureDraft() {
+  async function ensureServerDraft() {
+    if (draftId) return true;
+    if (!form || phase !== 'open') return false;
+    if (creatingDraft) return creatingDraft;
+
+    creatingDraft = createServerDraft().finally(() => {
+      creatingDraft = null;
+    });
+
+    return creatingDraft;
+  }
+
+  async function createServerDraft() {
+    const created = await applicationApi.createDraft(siteName, audience);
+    const nextId = created?.data.draftId;
+    if (!nextId) return false;
+
+    draftId = nextId;
+    writeStored();
+
+    return true;
+  }
+
+  async function flushDraft() {
+    window.clearTimeout(saveTimer);
+    if (!autosaveOpen || !form || phase !== 'open' || !draftHasContent()) return;
+
+    const ready = await ensureServerDraft();
+    if (!ready || !draftId) return;
+
+    await applicationApi.saveDraft(siteName, audience, draftId, answers, guardianRequired ? consent : null);
+  }
+
+  async function resumeDraft() {
     if (!form || phase !== 'open') return;
 
     const stored = readStored();
-    if (stored) {
-      const loaded = await applicationApi.loadDraft(siteName, audience, stored.draftId);
-      if (loaded) {
-        draftId = stored.draftId;
-        answers = (loaded.data.answers ?? {}) as ApplicationAnswerMap;
-        const savedConsent = loaded.data.consent;
-        if (savedConsent && typeof savedConsent === 'object') {
-          const record = savedConsent as Record<string, unknown>;
-          consent.guardianName = typeof record.guardianName === 'string' ? record.guardianName : '';
-          consent.relationship = typeof record.relationship === 'string' ? record.relationship : '';
-          consent.email = typeof record.email === 'string' ? record.email : '';
-          consent.phone = typeof record.phone === 'string' ? record.phone : '';
-          consent.signatureName = typeof record.signatureName === 'string' ? record.signatureName : '';
-          consent.accepted = record.accepted === true;
-        }
-        for (const document of loaded.data.documents) {
-          fileNames[document.id] = document.fileName;
-        }
-        await resume(stored);
-        return;
-      }
-
-      localStorage.removeItem(storageKey());
+    if (!stored) {
+      stepKey = steps[0]?.key ?? '';
+      await focusStep();
+      return;
     }
 
-    const created = await applicationApi.createDraft(siteName, audience);
-    const nextId = created?.data.draftId;
-    if (!nextId) return;
+    const loaded = await applicationApi.loadDraft(siteName, audience, stored.draftId);
+    if (!loaded) {
+      localStorage.removeItem(storageKey());
+      stepKey = steps[0]?.key ?? '';
+      await focusStep();
+      return;
+    }
 
-    draftId = nextId;
-    stepKey = steps[0]?.key ?? '';
-    writeStored();
-    await focusStep();
+    draftId = stored.draftId;
+    answers = (loaded.data.answers ?? {}) as ApplicationAnswerMap;
+    const savedConsent = loaded.data.consent;
+    if (savedConsent && typeof savedConsent === 'object') {
+      const record = savedConsent as Record<string, unknown>;
+      consent.guardianName = typeof record.guardianName === 'string' ? record.guardianName : '';
+      consent.relationship = typeof record.relationship === 'string' ? record.relationship : '';
+      consent.email = typeof record.email === 'string' ? record.email : '';
+      consent.phone = typeof record.phone === 'string' ? record.phone : '';
+      consent.signatureName = typeof record.signatureName === 'string' ? record.signatureName : '';
+      consent.accepted = record.accepted === true;
+    }
+    for (const document of loaded.data.documents) {
+      fileNames[document.id] = document.fileName;
+    }
+    await resume(stored);
   }
 
   async function resume(stored: StoredProgress) {
@@ -296,9 +334,13 @@
   }
 
   async function uploadFile(questionId: string, file: File) {
-    if (!draftId) return;
-
     formError = '';
+    const ready = await ensureServerDraft();
+    if (!ready || !draftId) {
+      formError = $t('applications.public.upload_failed');
+      return;
+    }
+
     const prepared = await applicationApi.prepareUpload(siteName, audience, draftId, {
       questionId,
       fileName: file.name,
@@ -503,7 +545,7 @@
   }
 
   async function submitForm() {
-    if (!draftId || !form) return;
+    if (!form) return;
     if (
       guardianRequired &&
       (!consent.guardianName.trim() || !consent.relationship.trim() || !consent.email.trim() || !consent.phone.trim())
@@ -511,6 +553,13 @@
       formError = $t('applications.public.consent_required');
       const guardian = steps.find((step) => step.kind === 'guardian');
       if (guardian) void goTo(guardian.key);
+      return;
+    }
+
+    await flushDraft();
+    const ready = await ensureServerDraft();
+    if (!ready || !draftId) {
+      formError = $t('applications.public.submit_failed');
       return;
     }
 
@@ -572,7 +621,7 @@
   }
 
   onMount(() => {
-    void ensureDraft();
+    void resumeDraft();
   });
 
   $effect(() => {

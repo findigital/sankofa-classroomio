@@ -7,6 +7,7 @@ import { type Handle, type HandleServerError, isRedirect, redirect } from '@svel
 import { isPublicApiRoute, isPublicRoute } from '$lib/utils/functions/routes/isPublicRoute';
 import { ROUTE } from '$lib/utils/constants/routes';
 import { isCustomDomainHost } from '$lib/utils/functions/custom-domain';
+import { eastRiverLegacyLocation } from '@cio/utils/constants/east-river-program';
 
 export const handleError: HandleServerError = ({ error, event, status, message }) => {
   const err = error as Error;
@@ -136,6 +137,9 @@ export const handle: Handle = async (args) => {
   const resolveStart = performance.now();
 
   try {
+    const legacyLocation = eastRiverLegacyLocation(event.url);
+    if (legacyLocation) redirect(301, legacyLocation);
+
     response = isApiRequest ? await handleAPIRoutes(args) : await handlePagesRoutes(args);
   } catch (error) {
     if (!isRedirect(error)) throw error;

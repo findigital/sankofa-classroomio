@@ -5,6 +5,49 @@ export const EAST_RIVER_PROGRAM = {
   dates: ''
 } as const;
 
+export const EAST_RIVER_SITE_NAME = 'east-river';
+export const EAST_RIVER_LEGACY_SITE_NAME = 'sankofa-futures';
+
+export function canonicalEastRiverSiteName(siteName: string): string {
+  return siteName === EAST_RIVER_LEGACY_SITE_NAME ? EAST_RIVER_SITE_NAME : siteName;
+}
+
+export function isEastRiverSite(siteName: string | null | undefined): boolean {
+  return siteName === EAST_RIVER_SITE_NAME || siteName === EAST_RIVER_LEGACY_SITE_NAME;
+}
+
+/**
+ * Old admin links and the local `?org=` param. Returns a Location value, or null.
+ * A hostname change is absolute so the subdomain moves with the path.
+ */
+export function eastRiverLegacyLocation(url: URL): string | null {
+  const next = new URL(url);
+  let changed = false;
+
+  const prefix = `/org/${EAST_RIVER_LEGACY_SITE_NAME}`;
+  if (next.pathname === prefix || next.pathname.startsWith(`${prefix}/`)) {
+    next.pathname = `/org/${EAST_RIVER_SITE_NAME}${next.pathname.slice(prefix.length)}`;
+    changed = true;
+  }
+
+  if (next.searchParams.get('org') === EAST_RIVER_LEGACY_SITE_NAME) {
+    next.searchParams.set('org', EAST_RIVER_SITE_NAME);
+    changed = true;
+  }
+
+  const labels = next.hostname.split('.');
+  if (labels[0] === EAST_RIVER_LEGACY_SITE_NAME && labels.length > 1) {
+    labels[0] = EAST_RIVER_SITE_NAME;
+    next.hostname = labels.join('.');
+    changed = true;
+  }
+
+  if (!changed) return null;
+  if (next.origin !== url.origin) return next.toString();
+
+  return `${next.pathname}${next.search}${next.hash}`;
+}
+
 type EastRiverProgramCopy = {
   name: string;
   length: string;

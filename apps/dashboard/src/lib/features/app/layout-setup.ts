@@ -9,6 +9,7 @@ import { env } from '$env/dynamic/private';
 import { getApiKeyHeaders } from '$lib/utils/services/api/server';
 import { isCustomDomainHost } from '$lib/utils/functions/custom-domain';
 import { isLocalOrPrivateHost } from '@cio/utils/functions';
+import { canonicalEastRiverSiteName } from '@cio/utils/constants/east-river-program';
 
 export interface OrgSiteInfo {
   isOrgSite: boolean;
@@ -40,7 +41,8 @@ export async function getOrgSiteInfo(url: URL, cookies: Cookies): Promise<OrgSit
   }
 
   const isLocalHost = url.host.includes('localhost') || isLocalOrPrivateHost(url.hostname);
-  const tempSiteName = url.searchParams.get('org');
+  const requestedOrg = url.searchParams.get('org');
+  const tempSiteName = requestedOrg ? canonicalEastRiverSiteName(requestedOrg) : null;
 
   if (isLocalHost && tempSiteName) {
     cookies.set('_orgSiteName', tempSiteName, {
@@ -48,7 +50,8 @@ export async function getOrgSiteInfo(url: URL, cookies: Cookies): Promise<OrgSit
     });
   }
 
-  const _orgSiteName = cookies.get('_orgSiteName');
+  const storedOrgSiteName = cookies.get('_orgSiteName');
+  const _orgSiteName = storedOrgSiteName ? canonicalEastRiverSiteName(storedOrgSiteName) : storedOrgSiteName;
   const debugMode = _orgSiteName && _orgSiteName !== 'false';
 
   const subdomain = getSubdomain(url) || '';
@@ -81,7 +84,8 @@ export async function getOrgSiteInfo(url: URL, cookies: Cookies): Promise<OrgSit
     }
 
     response.isOrgSite = debugMode || !!subdomain;
-    response.orgSiteName = debugMode ? _orgSiteName : subdomain;
+    const resolvedSiteName = debugMode ? _orgSiteName : subdomain;
+    response.orgSiteName = canonicalEastRiverSiteName(resolvedSiteName);
 
     if (response.orgSiteName) {
       const apiKeyHeaders = getApiKeyHeaders();

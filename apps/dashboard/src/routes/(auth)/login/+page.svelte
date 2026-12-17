@@ -21,11 +21,10 @@
   import { buildOAuthAuthorizeUrl, isOAuthAuthorizationQuery } from '$features/oauth/utils/oauth-scopes';
   import { isGoogleAuthConfigured } from '$features/auth/utils/google-auth';
   import { onMount } from 'svelte';
+  import { isEastRiverSite } from '@cio/utils/constants/east-river-program';
 
   const eastRiverLogin = $derived(
-    $currentOrg.siteName === 'sankofa-futures' ||
-      $currentOrg.name === 'Sankofa Futures' ||
-      $currentOrg.name === 'East River'
+    isEastRiverSite($currentOrg.siteName) || $currentOrg.name === 'Sankofa Futures' || $currentOrg.name === 'East River'
   );
   const emailFromUrl = page.url.searchParams.get('email') ?? '';
   const isEmailPrefilled = !!emailFromUrl;

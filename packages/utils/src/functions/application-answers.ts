@@ -157,3 +157,40 @@ function answerError(
 export function answerText(answer: ApplicationAnswerValue | undefined): string {
   return cleanText(answer?.text);
 }
+
+export type ApplicationConsentContent = {
+  guardianName?: string;
+  relationship?: string;
+  email?: string;
+  phone?: string;
+  signatureName?: string;
+  accepted?: boolean;
+};
+
+/**
+ * True when the visitor has entered something worth storing.
+ * An empty visit is not content.
+ */
+export function applicationDraftHasContent(
+  answers: Record<string, ApplicationAnswerValue | undefined>,
+  consent?: ApplicationConsentContent | null
+): boolean {
+  for (const answer of Object.values(answers)) {
+    if (!answer) continue;
+    if (cleanText(answer.text) || cleanText(answer.date)) return true;
+    if (answer.checked === true) return true;
+    if ((answer.choices ?? []).some((choice) => cleanText(choice))) return true;
+    if ((answer.documentIds ?? []).some((id) => cleanText(id))) return true;
+  }
+
+  if (!consent) return false;
+
+  return Boolean(
+    cleanText(consent.guardianName) ||
+      cleanText(consent.relationship) ||
+      cleanText(consent.email) ||
+      cleanText(consent.phone) ||
+      cleanText(consent.signatureName) ||
+      consent.accepted
+  );
+}

@@ -19,7 +19,11 @@
   import { t } from '$lib/utils/functions/translations';
   import { resolveOrgLandingAuthAction } from '$features/org/utils/org-landing-auth-action';
   import { resolveOrgLandingLearnerAccount } from '$features/org/utils/org-landing-learner-account';
-  import { EAST_RIVER_PROGRAM, eastRiverHeroSubheading } from '@cio/utils/constants/east-river-program';
+  import {
+    EAST_RIVER_PROGRAM,
+    eastRiverHeroSubheading,
+    isEastRiverSite
+  } from '@cio/utils/constants/east-river-program';
   import { appBrandName, defaultDocumentTitle, supportEmail } from '$lib/utils/functions/brand';
 
   let { data } = $props();
@@ -28,13 +32,13 @@
 
   const pageTitle = $derived(
     data.isOrgSite && data.org
-      ? data.org.siteName === 'sankofa-futures'
+      ? isEastRiverSite(data.org.siteName)
         ? EAST_RIVER_PROGRAM.name
         : data.org.name
       : defaultDocumentTitle()
   );
   const pageDescription = $derived(
-    data.isOrgSite && data.org?.siteName === 'sankofa-futures' ? eastRiverHeroSubheading() : ''
+    data.isOrgSite && isEastRiverSite(data.org?.siteName) ? eastRiverHeroSubheading() : ''
   );
   const helpAddress = $derived(supportEmail());
 
