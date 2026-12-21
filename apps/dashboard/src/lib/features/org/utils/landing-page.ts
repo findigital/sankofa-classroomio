@@ -589,15 +589,17 @@ function normalizeHero(hero: NonNullable<LegacyLandingPageJson['hero']>): OrgLan
     image: normalizeText(hero.image, ''),
     stats: normalizeHeroStats((hero as { stats?: unknown }).stats),
     eyebrow: normalizeHeroEyebrow(hero.eyebrow),
-    ...normalizeHeroMedia(hero as { videoUrl?: unknown; photos?: unknown })
+    ...normalizeHeroMedia(hero as { videoUrl?: unknown; videoPoster?: unknown; photos?: unknown })
   };
 }
 
-function normalizeHeroMedia(hero: { videoUrl?: unknown; photos?: unknown }): {
+function normalizeHeroMedia(hero: { videoUrl?: unknown; videoPoster?: unknown; photos?: unknown }): {
   videoUrl?: string;
+  videoPoster?: string;
   photos?: Array<{ src: string; alt: string }>;
 } {
   const videoUrl = typeof hero.videoUrl === 'string' ? hero.videoUrl.trim() : '';
+  const videoPoster = normalizeAssetSrc(hero.videoPoster);
   const photos = Array.isArray(hero.photos)
     ? hero.photos.flatMap((entry) => {
         if (!isRecord(entry)) return [];
@@ -612,6 +614,7 @@ function normalizeHeroMedia(hero: { videoUrl?: unknown; photos?: unknown }): {
 
   return {
     ...(videoUrl ? { videoUrl } : {}),
+    ...(videoPoster ? { videoPoster } : {}),
     ...(photos.length > 0 ? { photos } : {})
   };
 }
