@@ -12,9 +12,12 @@ import {
   submitApplication,
   updateApplicationDraft
 } from '@api/services/application/public';
+import { confirmGuardianConsent, readGuardianConsent } from '@api/services/application/guardian';
 import {
   ZApplicationUploadRequest,
   ZCheckWardAddress,
+  ZConfirmGuardianConsent,
+  ZGuardianConsentParams,
   ZPublicApplicationParams,
   ZPublicDraftParams,
   ZRecordApplicationInterest,
@@ -23,6 +26,32 @@ import {
 } from '@cio/utils/validation/application';
 
 export const publicApplicationRouter = new Hono()
+  .get('/:siteName/guardian-consent/:token', zValidator('param', ZGuardianConsentParams), async (c) => {
+    try {
+      const { siteName, token } = c.req.valid('param');
+      const data = await readGuardianConsent(siteName, token);
+
+      return c.json({ success: true, data });
+    } catch (error) {
+      return handleError(c, error, 'Failed to load guardian consent');
+    }
+  })
+  .post(
+    '/:siteName/guardian-consent/:token',
+    zValidator('param', ZGuardianConsentParams),
+    zValidator('json', ZConfirmGuardianConsent),
+    async (c) => {
+      try {
+        const { siteName, token } = c.req.valid('param');
+        const { confirmedName } = c.req.valid('json');
+        const data = await confirmGuardianConsent(siteName, token, confirmedName);
+
+        return c.json({ success: true, data });
+      } catch (error) {
+        return handleError(c, error, 'Failed to confirm guardian consent');
+      }
+    }
+  )
   .get('/:siteName/:audience', zValidator('param', ZPublicApplicationParams), async (c) => {
     try {
       const { siteName, audience } = c.req.valid('param');

@@ -319,7 +319,19 @@ export async function getSubmission(organizationId: string, formId: string, subm
         sectionTitle: key ? (sectionTitle.get(key) ?? '') : ''
       };
     }),
-    consent,
+    consent: consent
+      ? {
+          guardianName: consent.guardianName,
+          relationship: consent.relationship,
+          email: consent.email,
+          phone: consent.phone,
+          statementText: consent.statementText,
+          confirmedAt: consent.confirmedAt,
+          confirmedName: consent.confirmedName,
+          confirmationSentAt: consent.confirmationSentAt,
+          confirmationExpiresAt: consent.confirmationExpiresAt
+        }
+      : null,
     documents: documents.map((document) => ({
       ...publicDocumentView(document),
       contentType: document.contentType,
@@ -413,7 +425,15 @@ export async function exportSubmissions(organizationId: string, formId: string, 
   ];
   const lines = [header.map(csvCell).join(',')];
   for (const item of detailed) {
-    const consentLabel = item.row.consentRequired ? (item.consent ? 'Contact on file' : 'Missing') : 'Not required';
+    const consentLabel = item.row.consentRequired
+      ? item.consent?.confirmedAt
+        ? 'Confirmed by guardian'
+        : item.row.guardianPermissionSlipCompleted
+          ? 'Recorded manually'
+          : item.consent
+            ? 'Pending guardian confirmation'
+            : 'Missing'
+      : 'Not required';
     const slipLabel =
       item.row.applicantAgeYears !== null && item.row.applicantAgeYears < 18
         ? item.row.guardianPermissionSlipCompleted

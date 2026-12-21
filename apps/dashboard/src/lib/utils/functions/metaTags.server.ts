@@ -4,7 +4,13 @@ import { PUBLIC_IS_SELFHOSTED } from '$env/static/public';
 import { env as publicEnv } from '$env/dynamic/public';
 import { buildOrgSiteTitle, extractOrgSiteMetaCopy } from '$lib/utils/functions/org-site-meta';
 import { resolveOrgSiteOgImageUrl } from '$lib/utils/functions/org-site-og-url';
-import { appBrandName, defaultDocumentTitle, twitterSiteMeta } from '$lib/utils/functions/brand';
+import {
+  appBrandName,
+  defaultDocumentTitle,
+  eastRiverDocumentTitle,
+  isEastRiverBrand,
+  twitterSiteMeta
+} from '$lib/utils/functions/brand';
 
 const isSelfHosted = PUBLIC_IS_SELFHOSTED === 'true';
 
@@ -87,32 +93,47 @@ function resolveOrgSiteMeta(orgSiteInfo: OrgSiteInfo): {
 
   const orgName = org.name.trim();
   const metaCopy = extractOrgSiteMetaCopy(org.landingpage);
+  const eastRiver = isEastRiverBrand(org);
 
   return {
-    title: publicEnv.PUBLIC_APP_TITLE?.trim() || buildOrgSiteTitle(orgName, metaCopy.heading),
+    title: eastRiver
+      ? eastRiverDocumentTitle()
+      : publicEnv.PUBLIC_APP_TITLE?.trim() || buildOrgSiteTitle(orgName, metaCopy.heading),
     description:
       publicEnv.PUBLIC_APP_DESCRIPTION?.trim() ||
       metaCopy.description ||
       `Explore courses and training programs from ${orgName}.`,
-    siteName: orgName
+    siteName: eastRiver ? eastRiverDocumentTitle() : orgName
   };
+}
+
+function eastRiverAdminPath(url: URL): boolean {
+  return (
+    url.pathname === '/org/east-river' ||
+    url.pathname.startsWith('/org/east-river/') ||
+    url.pathname === '/org/sankofa-futures' ||
+    url.pathname.startsWith('/org/sankofa-futures/')
+  );
 }
 
 export async function getBaseMetaTags(url: URL, orgSiteInfo: OrgSiteInfo): Promise<MetaTagsProps> {
   const orgMeta = resolveOrgSiteMeta(orgSiteInfo);
+  const eastRiver = Boolean(orgMeta && isEastRiverBrand(orgSiteInfo.org)) || eastRiverAdminPath(url);
 
-  const title =
-    orgMeta?.title ||
-    publicEnv.PUBLIC_APP_TITLE?.trim() ||
-    (isSelfHosted && orgSiteInfo.org?.name ? `${orgSiteInfo.org.name} | Learning Platform` : defaultDocumentTitle());
+  const title = eastRiver
+    ? eastRiverDocumentTitle()
+    : orgMeta?.title ||
+      publicEnv.PUBLIC_APP_TITLE?.trim() ||
+      (isSelfHosted && orgSiteInfo.org?.name ? `${orgSiteInfo.org.name} | Learning Platform` : defaultDocumentTitle());
 
   const description = orgMeta?.description || publicEnv.PUBLIC_APP_DESCRIPTION?.trim() || DEFAULT_DESCRIPTION;
 
-  const siteName =
-    orgMeta?.siteName ||
-    publicEnv.PUBLIC_APP_TITLE?.trim() ||
-    (isSelfHosted && orgSiteInfo.org?.name ? orgSiteInfo.org.name : null) ||
-    appBrandName();
+  const siteName = eastRiver
+    ? eastRiverDocumentTitle()
+    : orgMeta?.siteName ||
+      publicEnv.PUBLIC_APP_TITLE?.trim() ||
+      (isSelfHosted && orgSiteInfo.org?.name ? orgSiteInfo.org.name : null) ||
+      appBrandName();
 
   const ogImageUrl = await resolveOgImageUrl(url, orgSiteInfo);
   const usesDynamicOrgOg =

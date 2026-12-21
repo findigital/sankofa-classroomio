@@ -61,7 +61,9 @@
       section: question.config?.section ?? '',
       role: question.config?.role,
       maxSelections: question.config?.maxSelections,
-      maxBytes: question.config?.maxBytes
+      maxBytes: question.config?.maxBytes,
+      showWhenQuestionId: question.config?.showWhenQuestionId,
+      showWhenChoice: question.config?.showWhenChoice
     }));
     saved = JSON.stringify({
       title,
@@ -144,7 +146,9 @@
           ...(question.maxSelections ? { maxSelections: question.maxSelections } : {}),
           ...(question.maxBytes ? { maxBytes: question.maxBytes } : {}),
           ...(question.adminNote ? { adminNote: question.adminNote } : {}),
-          ...(question.section ? { section: question.section } : {})
+          ...(question.section ? { section: question.section } : {}),
+          ...(question.showWhenQuestionId ? { showWhenQuestionId: question.showWhenQuestionId } : {}),
+          ...(question.showWhenChoice ? { showWhenChoice: question.showWhenChoice } : {})
         }
       }))
     });

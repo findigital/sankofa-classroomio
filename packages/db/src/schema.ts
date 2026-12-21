@@ -1982,6 +1982,8 @@ export const applicationQuestion = pgTable(
         maxSelections?: number;
         maxBytes?: number;
         adminNote?: string;
+        showWhenQuestionId?: string;
+        showWhenChoice?: string;
       }>()
       .notNull()
   },
@@ -2101,6 +2103,11 @@ export const applicationConsent = pgTable(
     statementText: text('statement_text').notNull(),
     signatureName: text('signature_name').notNull(),
     signedOn: date('signed_on').notNull(),
+    confirmedAt: timestamp('confirmed_at', { withTimezone: true, mode: 'string' }),
+    confirmedName: text('confirmed_name'),
+    confirmationTokenHash: text('confirmation_token_hash'),
+    confirmationExpiresAt: timestamp('confirmation_expires_at', { withTimezone: true, mode: 'string' }),
+    confirmationSentAt: timestamp('confirmation_sent_at', { withTimezone: true, mode: 'string' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'string' })
       .default(sql`timezone('utc'::text, now())`)
       .notNull()
@@ -2110,7 +2117,10 @@ export const applicationConsent = pgTable(
       columns: [table.submissionId],
       foreignColumns: [applicationSubmission.id],
       name: 'application_consent_submission_id_fkey'
-    }).onDelete('cascade')
+    }).onDelete('cascade'),
+    uniqueIndex('application_consent_confirmation_token_hash_key')
+      .on(table.confirmationTokenHash)
+      .where(sql`${table.confirmationTokenHash} IS NOT NULL`)
   ]
 );
 

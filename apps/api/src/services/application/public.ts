@@ -14,10 +14,12 @@ import {
   insertApplicationSubmission,
   listApplicationQuestions,
   listDraftDocuments,
-  saveApplicationDraft
+  saveApplicationDraft,
+  updateApplicationConsent
 } from '@cio/db/queries/application';
 import type { ApplicationQuestionRow } from '@cio/db/queries/application';
 import { buildEmailBranding, buildOrgEmailFromName } from '@cio/email';
+import { getAppBaseUrl } from '@cio/core/config/dashboard-url';
 import {
   APPLICATION_FILE_MAX_BYTES,
   APPLICATION_FILE_MIME_TYPES,
@@ -58,6 +60,11 @@ import { enqueueTransactionalEmail } from '@api/services/jobs/email-jobs';
 import { headDocumentObject, isObjectStorageConfigured, presignApplicationUpload } from './storage';
 import { scheduleProofAddressChecks } from './address-check';
 import { lookupDcWard } from './ward';
+import {
+  createGuardianConfirmationToken,
+  isApplicationMailConfigured,
+  sendGuardianConfirmationEmail
+} from './guardian';
 
 const DRAFT_DAYS = 30;
 
@@ -288,10 +295,6 @@ function signedOn(at: Date, timeZone: string): string {
   return `${date.year}-${month}-${day}`;
 }
 
-function isSmtpConfigured(): boolean {
-  return Boolean(process.env.SMTP_HOST?.trim() && process.env.SMTP_USER?.trim() && process.env.SMTP_PASSWORD?.trim());
-}
-
 function applicationFromAddress(orgName: string): string {
   const sender = process.env.SMTP_SENDER?.trim();
   if (sender) return sender;
@@ -299,15 +302,23 @@ function applicationFromAddress(orgName: string): string {
   return buildOrgEmailFromName(orgName);
 }
 
+function staffAlertRecipients(): string[] {
+  return (process.env.APPLICATION_ALERT_EMAIL ?? '')
+    .split(',')
+    .map((recipient) => recipient.trim())
+    .filter(Boolean);
+}
+
 async function sendConfirmation(input: {
-  organization: { id: string; name: string; avatarUrl: string | null; theme: string | null };
+  organization: { id: string; name: string; siteName: string; avatarUrl: string | null; theme: string | null };
   email: string;
   name: string;
+  formId: string;
   formTitle: string;
   submissionId: string;
   answers: Array<{ label: string; value: string }>;
 }): Promise<boolean> {
-  if (!input.email || !isSmtpConfigured()) return false;
+  if (!input.email || !isApplicationMailConfigured()) return false;
 
   const fields = {
     applicantName: input.name || 'there',
@@ -326,14 +337,22 @@ async function sendConfirmation(input: {
       from,
       fields
     });
-    const alertEmail = process.env.APPLICATION_ALERT_EMAIL?.trim();
-    if (alertEmail) {
-      await enqueueTransactionalEmail('applicationReceived', {
-        to: alertEmail,
+    const alertRecipients = staffAlertRecipients();
+    if (alertRecipients.length > 0) {
+      const reviewUrl = `${getAppBaseUrl()}/org/${input.organization.siteName}/applications/${input.formId}/submissions/${input.submissionId}`;
+      await enqueueTransactionalEmail('applicationStaffAlert', {
+        to: alertRecipients,
         organizationId: input.organization.id,
         from,
         subject: eastRiverApplicationAlertSubject(),
-        fields
+        fields: {
+          applicantName: input.name || 'Applicant',
+          applicantEmail: input.email,
+          formTitle: input.formTitle,
+          submissionId: input.submissionId,
+          reviewUrl,
+          branding: fields.branding
+        }
       });
     }
 
@@ -485,8 +504,8 @@ export async function submitApplication(
   const applicantEmail = profileValue(questions, body.answers, 'applicant_email');
   const applicantPhone = profileValue(questions, body.answers, 'applicant_phone');
   const submittedAt = now.toISOString();
-
-  const submission = await db.transaction(async (tx) => {
+  const submitted = await db.transaction(async (tx) => {
+    let guardianConfirmation: { token: string; expiresAt: string } | null = null;
     const created = await insertApplicationSubmission(
       {
         formId: form.id,
@@ -514,7 +533,7 @@ export async function submitApplication(
     await insertApplicationAnswers(answerRows, tx);
 
     if (guardianContactRequired && consent) {
-      const signatureName = consent.signatureName?.trim() ?? '';
+      const issued = createGuardianConfirmationToken();
       await insertApplicationConsent(
         {
           submissionId: created.id,
@@ -523,18 +542,26 @@ export async function submitApplication(
           email: guardianEmail,
           phone: guardianPhone,
           statementText: form.consentStatement,
-          signatureName,
-          signedOn: signedOn(now, form.timezone)
+          signatureName: '',
+          signedOn: signedOn(now, form.timezone),
+          confirmationTokenHash: issued.tokenHash,
+          confirmationExpiresAt: issued.expiresAt
         },
         tx
       );
+      guardianConfirmation = {
+        token: issued.token,
+        expiresAt: issued.expiresAt
+      };
     }
 
     await attachDraftDocuments(draft.id, created.id, tx);
     await deleteApplicationDraft(draft.id, tx);
 
-    return created;
+    return { submission: created, guardianConfirmation };
   });
+  const submission = submitted.submission;
+  const guardianConfirmation = submitted.guardianConfirmation;
 
   try {
     await scheduleProofAddressChecks(questions, referenced);
@@ -563,10 +590,39 @@ export async function submitApplication(
     );
   }
 
+  if (guardianConfirmation && consent) {
+    const sent = await sendGuardianConfirmationEmail({
+      organization: {
+        id: organization.id,
+        name: organization.name,
+        siteName: organization.siteName ?? siteName,
+        avatarUrl: organization.avatarUrl,
+        theme: organization.theme,
+        customDomain: organization.customDomain,
+        isCustomDomainVerified: organization.isCustomDomainVerified
+      },
+      guardianName,
+      guardianEmail,
+      applicantName,
+      token: guardianConfirmation.token,
+      expiresAt: guardianConfirmation.expiresAt
+    });
+    if (sent) {
+      await updateApplicationConsent(submission.id, { confirmationSentAt: new Date().toISOString() });
+    }
+  }
+
   const emailSent = await sendConfirmation({
-    organization,
+    organization: {
+      id: organization.id,
+      name: organization.name,
+      siteName: organization.siteName ?? siteName,
+      avatarUrl: organization.avatarUrl,
+      theme: organization.theme
+    },
     email: applicantEmail,
     name: applicantName,
+    formId: form.id,
     formTitle: form.title,
     submissionId: submission.id,
     answers: emailAnswers

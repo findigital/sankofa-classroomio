@@ -7,6 +7,8 @@ export type ApplicationQuestionConfig = {
   maxSelections?: number;
   maxBytes?: number;
   adminNote?: string;
+  showWhenQuestionId?: string;
+  showWhenChoice?: string;
 };
 
 export type ApplicationQuestionShape = {
@@ -73,6 +75,8 @@ export function validateApplicationAnswers(input: {
   let dateOfBirth: string | null = null;
 
   for (const question of input.questions) {
+    if (!applicationQuestionVisible(question, input.answers)) continue;
+
     const answer = input.answers[question.id] ?? {};
     const message = answerError(question, answer, input.documentsByQuestion[question.id] ?? []);
     if (message) {
@@ -88,6 +92,20 @@ export function validateApplicationAnswers(input: {
   return { errors, dateOfBirth };
 }
 
+export function applicationQuestionVisible(
+  question: Pick<ApplicationQuestionShape, 'config'>,
+  answers: Record<string, ApplicationAnswerValue | undefined>
+): boolean {
+  const parentId = question.config.showWhenQuestionId?.trim();
+  const choice = question.config.showWhenChoice?.trim();
+  if (!parentId || !choice) return true;
+
+  const parent = answers[parentId] ?? {};
+  if ((parent.choices ?? []).some((item) => item.trim() === choice)) return true;
+
+  return cleanText(parent.text) === choice;
+}
+
 function answerError(
   question: ApplicationQuestionShape,
   answer: ApplicationAnswerValue,
@@ -100,7 +118,8 @@ function answerError(
     question.type === 'phone'
   ) {
     const text = cleanText(answer.text);
-    if (!text) return question.required ? 'This question is required.' : null;
+    const required = question.required || Boolean(question.config.showWhenQuestionId);
+    if (!text) return required ? 'This question is required.' : null;
     if (text.length > 8000) return 'Use 8000 characters or fewer.';
     if (question.type === 'email' && !EMAIL_PATTERN.test(text)) return 'Enter a valid email address.';
     if (question.type === 'phone' && digits(text).length < 7) return 'Enter a phone number with at least 7 digits.';

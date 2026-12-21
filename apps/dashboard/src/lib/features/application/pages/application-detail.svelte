@@ -22,6 +22,7 @@
   let notes = $state('');
   let permissionSlip = $state(false);
   let saving = $state(false);
+  let resending = $state(false);
   let verifyingId = $state('');
 
   const formId = $derived(page.params.formId ?? '');
@@ -55,6 +56,12 @@
     verifyingId = documentId;
     await applicationApi.verifyDocument(formId, submissionId, documentId);
     verifyingId = '';
+  }
+
+  async function resendGuardian() {
+    resending = true;
+    await applicationApi.resendGuardianConsent(formId, submissionId);
+    resending = false;
   }
 
   async function save() {
@@ -118,8 +125,15 @@
               {$t('applications.admin.consent')}:
               {#if !detail.submission.consentRequired}
                 {$t('applications.admin.consent_not_required')}
+              {:else if detail.consent?.confirmedAt}
+                {$t('applications.admin.consent_confirmed', {
+                  name: detail.consent.confirmedName || detail.consent.guardianName,
+                  date: detail.consent.confirmedAt.slice(0, 10)
+                })}
+              {:else if permissionSlip}
+                {$t('applications.admin.consent_manual')}
               {:else if detail.consent}
-                {$t('applications.admin.consent_on_file')}
+                {$t('applications.admin.consent_pending')}
               {:else}
                 {$t('applications.admin.consent_missing')}
               {/if}
@@ -130,13 +144,29 @@
                 <p>{detail.consent.guardianName}, {detail.consent.relationship}</p>
                 <p>{detail.consent.email}, {detail.consent.phone}</p>
                 <p>{detail.consent.statementText}</p>
-                {#if detail.consent.signatureName}
+                {#if detail.consent.confirmedAt}
                   <p>
-                    {$t('applications.admin.signed', {
-                      name: detail.consent.signatureName,
-                      date: detail.consent.signedOn
+                    {$t('applications.admin.consent_confirmed', {
+                      name: detail.consent.confirmedName || detail.consent.guardianName,
+                      date: detail.consent.confirmedAt.slice(0, 10)
                     })}
                   </p>
+                {:else}
+                  <p>{$t('applications.admin.consent_pending')}</p>
+                  <p>
+                    {detail.consent.confirmationSentAt
+                      ? $t('applications.admin.consent_sent', { date: detail.consent.confirmationSentAt.slice(0, 10) })
+                      : $t('applications.admin.consent_not_sent')}
+                  </p>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    disabled={resending}
+                    onclick={() => void resendGuardian()}
+                  >
+                    {$t('applications.admin.consent_resend')}
+                  </Button>
                 {/if}
               </div>
             {/if}

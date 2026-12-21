@@ -428,6 +428,13 @@
       "when": 1797528750139,
       "tag": "0061_east_river_site_name",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1797865440975,
+      "tag": "0062_east_river_golive",
+      "breakpoints": true
     }
   ]
 }

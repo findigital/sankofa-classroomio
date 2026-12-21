@@ -1,5 +1,6 @@
 import { classroomio } from '$lib/utils/services/api';
 import { BaseApi } from '$lib/utils/services/api/base.svelte';
+import { snackbar } from '$features/ui/snackbar/store';
 import type { TCreateApplicationForm, TUpdateApplicationForm } from '@cio/utils/validation/application';
 
 import type {
@@ -24,7 +25,10 @@ import type {
   SaveApplicationSubmissionRequest,
   SubmitApplicationRequest,
   VerifyApplicationDocumentRequest,
-  UploadApplicationFileRequest
+  UploadApplicationFileRequest,
+  ResendGuardianConsentRequest,
+  ReadGuardianConsentRequest,
+  ConfirmGuardianConsentRequest
 } from '../utils/types';
 
 class ApplicationApi extends BaseApi {
@@ -101,6 +105,45 @@ class ApplicationApi extends BaseApi {
       onSuccess: (response) => {
         this.submission = response.data;
       }
+    });
+  }
+
+  async resendGuardianConsent(formId: string, submissionId: string) {
+    return this.execute<ResendGuardianConsentRequest>({
+      requestFn: () =>
+        classroomio.organization.applications[':formId'].submissions[':submissionId']['guardian-consent'].resend.$post({
+          param: { formId, submissionId }
+        }),
+      logContext: 'resending guardian confirmation',
+      onSuccess: (response) => {
+        if (response.data.sent) {
+          snackbar.success('applications.admin.consent_resent');
+        } else {
+          snackbar.error('applications.admin.consent_resend_unavailable');
+        }
+        void this.loadSubmission(formId, submissionId);
+      }
+    });
+  }
+
+  async readGuardianConsent(siteName: string, token: string) {
+    return this.execute<ReadGuardianConsentRequest>({
+      requestFn: () =>
+        classroomio['org-site'].applications[':siteName']['guardian-consent'][':token'].$get({
+          param: { siteName, token }
+        }),
+      logContext: 'loading guardian consent'
+    });
+  }
+
+  async confirmGuardianConsent(siteName: string, token: string, confirmedName: string) {
+    return this.execute<ConfirmGuardianConsentRequest>({
+      requestFn: () =>
+        classroomio['org-site'].applications[':siteName']['guardian-consent'][':token'].$post({
+          param: { siteName, token },
+          json: { confirmedName }
+        }),
+      logContext: 'confirming guardian consent'
     });
   }
 

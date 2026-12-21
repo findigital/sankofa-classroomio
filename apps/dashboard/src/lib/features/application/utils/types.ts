@@ -33,6 +33,12 @@ export type SaveApplicationSubmissionRequest =
   (typeof classroomio.organization.applications)[':formId']['submissions'][':submissionId']['$patch'];
 export type VerifyApplicationDocumentRequest =
   (typeof classroomio.organization.applications)[':formId']['submissions'][':submissionId']['documents'][':documentId']['verify']['$post'];
+export type ResendGuardianConsentRequest =
+  (typeof classroomio.organization.applications)[':formId']['submissions'][':submissionId']['guardian-consent']['resend']['$post'];
+export type ReadGuardianConsentRequest =
+  (typeof classroomio)['org-site']['applications'][':siteName']['guardian-consent'][':token']['$get'];
+export type ConfirmGuardianConsentRequest =
+  (typeof classroomio)['org-site']['applications'][':siteName']['guardian-consent'][':token']['$post'];
 export type ExportApplicationSubmissionsRequest =
   (typeof classroomio.organization.applications)[':formId']['submissions']['export']['$get'];
 
@@ -79,4 +85,6 @@ export type ApplicationQuestionDraft = {
   role?: ApplicationFormDetail['questions'][number]['config']['role'];
   maxSelections?: number;
   maxBytes?: number;
+  showWhenQuestionId?: string;
+  showWhenChoice?: string;
 };

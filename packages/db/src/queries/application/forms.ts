@@ -16,7 +16,9 @@ export async function getOrganizationForApplications(siteName: string, dbClient:
         name: schema.organization.name,
         siteName: schema.organization.siteName,
         theme: schema.organization.theme,
-        avatarUrl: schema.organization.avatarUrl
+        avatarUrl: schema.organization.avatarUrl,
+        customDomain: schema.organization.customDomain,
+        isCustomDomainVerified: schema.organization.isCustomDomainVerified
       })
       .from(schema.organization)
       .where(eq(schema.organization.siteName, siteName))
@@ -25,6 +27,29 @@ export async function getOrganizationForApplications(siteName: string, dbClient:
     return rows[0] ?? null;
   } catch (error) {
     console.error('getOrganizationForApplications error:', error);
+    throw new Error('Failed to load organization');
+  }
+}
+
+export async function getOrganizationForApplicationsById(organizationId: string, dbClient: DbOrTxClient = db) {
+  try {
+    const rows = await dbClient
+      .select({
+        id: schema.organization.id,
+        name: schema.organization.name,
+        siteName: schema.organization.siteName,
+        theme: schema.organization.theme,
+        avatarUrl: schema.organization.avatarUrl,
+        customDomain: schema.organization.customDomain,
+        isCustomDomainVerified: schema.organization.isCustomDomainVerified
+      })
+      .from(schema.organization)
+      .where(eq(schema.organization.id, organizationId))
+      .limit(1);
+
+    return rows[0] ?? null;
+  } catch (error) {
+    console.error('getOrganizationForApplicationsById error:', error);
     throw new Error('Failed to load organization');
   }
 }

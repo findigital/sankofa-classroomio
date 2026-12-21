@@ -26,6 +26,15 @@ export const ZApplicationConsentInput = z.object({
   signatureName: z.string().trim().max(200).optional()
 });
 
+export const ZApplicationConsentDraft = z.object({
+  guardianName: z.string().trim().max(200).optional(),
+  relationship: z.string().trim().max(120).optional(),
+  email: z.union([z.literal(''), z.string().trim().email().max(320)]).optional(),
+  phone: z.string().trim().max(40).optional(),
+  accepted: z.boolean().optional(),
+  signatureName: z.string().trim().max(200).optional()
+});
+
 export const ZCheckWardAddress = z.object({
   address: z.string().trim().min(8).max(500)
 });
@@ -53,7 +62,7 @@ export const ZPublicDraftParams = ZPublicApplicationParams.extend({
 
 export const ZSaveApplicationDraft = z.object({
   answers: z.record(z.string(), ZApplicationAnswerValue),
-  consent: ZApplicationConsentInput.partial().optional()
+  consent: ZApplicationConsentDraft.optional()
 });
 
 export const ZSubmitApplication = z.object({
@@ -89,7 +98,9 @@ export const ZApplicationQuestionConfig = z.object({
     .optional(),
   maxSelections: z.number().int().min(1).max(20).optional(),
   maxBytes: z.number().int().positive().optional(),
-  adminNote: z.string().max(500).optional()
+  adminNote: z.string().max(500).optional(),
+  showWhenQuestionId: z.string().uuid().optional(),
+  showWhenChoice: z.string().trim().min(1).max(300).optional()
 });
 
 export const ZApplicationQuestionWrite = z.object({
@@ -154,6 +165,15 @@ export const ZVerifyApplicationDocumentParams = z.object({
   formId: z.string().uuid(),
   submissionId: z.string().uuid(),
   documentId: z.string().uuid()
+});
+
+export const ZGuardianConsentParams = z.object({
+  siteName: z.string().trim().min(1).max(80),
+  token: z.string().trim().min(20).max(200)
+});
+
+export const ZConfirmGuardianConsent = z.object({
+  confirmedName: z.string().trim().min(1).max(200)
 });
 
 export type TApplicationAnswerValue = z.infer<typeof ZApplicationAnswerValue>;

@@ -14,6 +14,7 @@
   import { ageAt, fellowshipAgeDecision, requiresGuardianContact } from '@cio/utils/functions/application-eligibility';
   import {
     applicationDraftHasContent,
+    applicationQuestionVisible,
     displayApplicationAnswer,
     validateApplicationAnswers
   } from '@cio/utils/functions/application-answers';
@@ -164,7 +165,7 @@
 
     const ids = new Set(step.questionIds);
 
-    return form.questions.filter((question) => ids.has(question.id));
+    return form.questions.filter((question) => ids.has(question.id) && applicationQuestionVisible(question, answers));
   }
 
   function stepComplete(step: ApplicationWizardStep) {
@@ -327,9 +328,18 @@
 
   function toggleChoice(questionId: string, option: string, checked: boolean) {
     const current = answers[questionId]?.choices ?? [];
+    const question = form?.questions.find((item) => item.id === questionId);
+    const maxSelections = question?.config?.maxSelections;
+    if (checked && maxSelections && current.length >= maxSelections && !current.includes(option)) {
+      errors[questionId] = `Choose ${maxSelections} or fewer.`;
+      formError = $t('applications.public.check_form');
+      return;
+    }
+
     const choices = checked ? [...current, option] : current.filter((item) => item !== option);
     answers[questionId] = { ...answers[questionId], choices };
     errors[questionId] = '';
+    formError = '';
     scheduleSave();
   }
 
@@ -392,12 +402,22 @@
     return result.errors;
   }
 
-  function validateQuestions(questions: PublicApplicationQuestion[]) {
+  async function validateQuestions(questions: PublicApplicationQuestion[]) {
     const next = questionErrors(questions);
     errors = Object.fromEntries(next.map((error) => [error.questionId, error.message]));
-    if (next[0]) document.getElementById(next[0].questionId)?.focus();
+    if (!next[0]) return true;
 
-    return next.length === 0;
+    formError = $t('applications.public.check_form');
+    await tick();
+    const questionId = next[0].questionId;
+    const target =
+      document.getElementById(questionId) ??
+      document.getElementById(`${questionId}-error`) ??
+      document.querySelector<HTMLElement>(`[data-question-id="${questionId}"]`);
+    target?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (target instanceof HTMLElement) target.focus();
+
+    return false;
   }
 
   function prefillInterest() {
@@ -424,10 +444,7 @@
     formError = '';
     eligibilityMessage = '';
     const gate = currentStep ? questionsFor(currentStep) : [];
-    if (!validateQuestions(gate)) {
-      formError = $t('applications.public.check_form');
-      return;
-    }
+    if (!(await validateQuestions(gate))) return;
 
     const date = answers[dateQuestion.id]?.date ?? '';
     const decision = fellowshipAgeDecision(ageAt(date, new Date(), form.timezone));
@@ -487,16 +504,13 @@
     void goTo(previous.key);
   }
 
-  function continueStep() {
+  async function continueStep() {
     if (!currentStep || !form) return;
 
     formError = '';
     if (currentStep.kind === 'review') {
       const reviewQuestions = questionsFor(currentStep);
-      if (!validateQuestions(reviewQuestions)) {
-        formError = $t('applications.public.check_form');
-        return;
-      }
+      if (!(await validateQuestions(reviewQuestions))) return;
 
       void submitForm();
       return;
@@ -519,10 +533,7 @@
     }
 
     const questions = questionsFor(currentStep);
-    if (!validateQuestions(questions)) {
-      formError = $t('applications.public.check_form');
-      return;
-    }
+    if (!(await validateQuestions(questions))) return;
 
     const checksEligibility = questions.some(
       (question) => question.config?.role === 'date_of_birth' || question.config?.role === 'home_address'
@@ -634,7 +645,7 @@
 </script>
 
 {#snippet questionField(question: PublicApplicationQuestion)}
-  <Field.Field>
+  <Field.Field data-question-id={question.id}>
     {#if question.type === 'certification'}
       <div class="flex items-start gap-3">
         <Checkbox
@@ -662,6 +673,8 @@
         />
       {:else if question.type === 'yes_no'}
         <RadioGroup.Root
+          id={question.id}
+          tabindex={-1}
           value={answers[question.id]?.text ?? ''}
           onValueChange={(value) => setText(question.id, value)}
         >
@@ -676,6 +689,8 @@
         </RadioGroup.Root>
       {:else if question.type === 'single_choice'}
         <RadioGroup.Root
+          id={question.id}
+          tabindex={-1}
           value={answers[question.id]?.text ?? ''}
           onValueChange={(value) => setText(question.id, value)}
         >
@@ -687,16 +702,21 @@
           {/each}
         </RadioGroup.Root>
       {:else if question.type === 'multi_choice'}
-        {#each question.options as option (option)}
-          <div class="flex items-start gap-2">
-            <Checkbox
-              id="{question.id}-{option}"
-              checked={(answers[question.id]?.choices ?? []).includes(option)}
-              onCheckedChange={(checked) => toggleChoice(question.id, option, checked === true)}
-            />
-            <Field.Label for="{question.id}-{option}">{option}</Field.Label>
-          </div>
-        {/each}
+        <div id={question.id} tabindex="-1" role="group" aria-invalid={Boolean(errors[question.id])}>
+          {#each question.options as option (option)}
+            {@const selected = (answers[question.id]?.choices ?? []).includes(option)}
+            <div class="flex items-start gap-2">
+              {#key `${question.id}-${option}-${selected}-${errors[question.id] ?? ''}`}
+                <Checkbox
+                  id="{question.id}-{option}"
+                  checked={selected}
+                  onCheckedChange={(checked) => toggleChoice(question.id, option, checked === true)}
+                />
+              {/key}
+              <Field.Label for="{question.id}-{option}">{option}</Field.Label>
+            </div>
+          {/each}
+        </div>
       {:else if question.type === 'date'}
         <Input
           id={question.id}
@@ -752,7 +772,11 @@
   <main class="mx-auto w-full max-w-2xl px-5 py-8 md:py-12">
     {#if phase === 'before_open'}
       {#if form?.title}<p class="text-sm font-medium text-[var(--landing-fg-muted)]">{form.title}</p>{/if}
-      <h1 class="mt-2 text-3xl font-semibold tracking-tight">{$t('applications.public.open', { date: openDate })}</h1>
+      <h1 class="mt-2 text-3xl font-semibold tracking-tight">
+        {form && new Date(form.opensAt).getTime() <= Date.now()
+          ? $t('applications.public.apply_now')
+          : $t('applications.public.open', { date: openDate })}
+      </h1>
       <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{$t('applications.public.closed_body')}</p>
     {:else if phase === 'closed'}
       <h1 class="text-3xl font-semibold tracking-tight">{$t('applications.public.closed')}</h1>
@@ -914,7 +938,7 @@
         class="mt-8 flex flex-col gap-6"
         onsubmit={(event) => {
           event.preventDefault();
-          continueStep();
+          void continueStep();
         }}
       >
         {#if currentStep.kind === 'guardian'}

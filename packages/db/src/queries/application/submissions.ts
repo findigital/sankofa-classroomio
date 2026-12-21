@@ -385,6 +385,80 @@ export async function getApplicationConsent(submissionId: string, dbClient: DbOr
   }
 }
 
+export async function getGuardianConsentByTokenHash(tokenHash: string, dbClient: DbOrTxClient = db) {
+  try {
+    const rows = await dbClient
+      .select({
+        consent: schema.applicationConsent,
+        applicantName: schema.applicationSubmission.applicantName,
+        organizationId: schema.applicationSubmission.organizationId,
+        siteName: schema.organization.siteName
+      })
+      .from(schema.applicationConsent)
+      .innerJoin(
+        schema.applicationSubmission,
+        eq(schema.applicationConsent.submissionId, schema.applicationSubmission.id)
+      )
+      .innerJoin(schema.organization, eq(schema.applicationSubmission.organizationId, schema.organization.id))
+      .where(eq(schema.applicationConsent.confirmationTokenHash, tokenHash))
+      .limit(1);
+
+    return rows[0] ?? null;
+  } catch (error) {
+    console.error('getGuardianConsentByTokenHash error:', error);
+    throw new Error('Failed to load guardian consent');
+  }
+}
+
+export async function confirmGuardianConsentRecord(
+  input: { submissionId: string; tokenHash: string; confirmedAt: string; confirmedName: string },
+  dbClient: DbOrTxClient = db
+) {
+  try {
+    const rows = await dbClient
+      .update(schema.applicationConsent)
+      .set({
+        confirmedAt: input.confirmedAt,
+        confirmedName: input.confirmedName,
+        confirmationTokenHash: null,
+        confirmationExpiresAt: null
+      })
+      .where(
+        and(
+          eq(schema.applicationConsent.submissionId, input.submissionId),
+          eq(schema.applicationConsent.confirmationTokenHash, input.tokenHash),
+          sql`${schema.applicationConsent.confirmedAt} IS NULL`,
+          sql`${schema.applicationConsent.confirmationExpiresAt} > timezone('utc'::text, now())`
+        )
+      )
+      .returning();
+
+    return rows[0] ?? null;
+  } catch (error) {
+    console.error('confirmGuardianConsentRecord error:', error);
+    throw new Error('Failed to confirm guardian consent');
+  }
+}
+
+export async function updateApplicationConsent(
+  submissionId: string,
+  values: Partial<typeof schema.applicationConsent.$inferInsert>,
+  dbClient: DbOrTxClient = db
+) {
+  try {
+    const rows = await dbClient
+      .update(schema.applicationConsent)
+      .set(values)
+      .where(eq(schema.applicationConsent.submissionId, submissionId))
+      .returning();
+
+    return rows[0] ?? null;
+  } catch (error) {
+    console.error('updateApplicationConsent error:', error);
+    throw new Error('Failed to update guardian consent');
+  }
+}
+
 export async function updateApplicationSubmission(
   organizationId: string,
   formId: string,

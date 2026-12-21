@@ -157,7 +157,7 @@
         label: 'Apply',
         heading: 'Apply for the next cohort',
         blurb: eastRiverApplyBlurb(),
-        cta: 'Start your application',
+        cta: 'Apply now',
         pendingHeading: 'The next cohort opens soon',
         pendingBlurb: "Applications aren't open yet. Check back soon."
       },
@@ -174,15 +174,14 @@
     footer={{
       brand: {
         tagline: "Rooted in Ward 7. Building what's next.",
-        copyright: 'Operated by the East River Family Strengthening Collaborative.',
+        copyright: 'Operated by the Washington DC Economic Partnership',
         socials: []
       },
       columns: [
         {
           id: 'partners',
           heading: 'Partners',
-          description:
-            'The fellowship is run by the East River Family Strengthening Collaborative (ERFSC). Our partners bring the training, the tools, and the network.',
+          description: 'Operated by the Washington DC Economic Partnership',
           links: [
             {
               id: 'ibm',

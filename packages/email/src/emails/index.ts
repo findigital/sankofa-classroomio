@@ -36,6 +36,8 @@ export * from './content-report-alert';
 export * from './webhook-failing';
 export * from './webhook-disabled';
 export * from './application-received';
+export * from './application-staff-alert';
+export * from './guardian-consent-request';
 
 import type { newsfeedCommentEmail, newsfeedPostEmail } from './newsfeed';
 
@@ -64,6 +66,8 @@ import type { contentReportAlertEmail } from './content-report-alert';
 import type { webhookFailingEmail } from './webhook-failing';
 import type { webhookDisabledEmail } from './webhook-disabled';
 import type { applicationReceivedEmail } from './application-received';
+import type { applicationStaffAlertEmail } from './application-staff-alert';
+import type { guardianConsentRequestEmail } from './guardian-consent-request';
 import type { teacherCourseWelcomeEmail } from './teacher-course-welcome';
 import type { teacherStudentBuyRequestEmail } from './teacher-student-buy-request';
 import type { teacherStudentJoinedEmail } from './teacher-student-joined';
@@ -109,4 +113,6 @@ export type EmailSchemas = {
   webhookFailing: typeof webhookFailingEmail.template.schema;
   webhookDisabled: typeof webhookDisabledEmail.template.schema;
   applicationReceived: typeof applicationReceivedEmail.template.schema;
+  applicationStaffAlert: typeof applicationStaffAlertEmail.template.schema;
+  guardianConsentRequest: typeof guardianConsentRequestEmail.template.schema;
 };

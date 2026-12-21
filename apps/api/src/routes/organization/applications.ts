@@ -14,6 +14,7 @@ import {
   saveSubmission,
   verifySubmissionDocument
 } from '@api/services/application/admin';
+import { resendGuardianConfirmation } from '@api/services/application/guardian';
 import { handleError } from '@api/utils/errors';
 import { Hono } from '@api/utils/hono';
 import {
@@ -130,6 +131,21 @@ export const applicationAdminRouter = new Hono()
         return c.json({ success: true, data });
       } catch (error) {
         return handleError(c, error, 'Failed to verify application document');
+      }
+    }
+  )
+  .post(
+    '/:formId/submissions/:submissionId/guardian-consent/resend',
+    ...guard,
+    zValidator('param', ZApplicationSubmissionParams),
+    async (c) => {
+      try {
+        const { formId, submissionId } = c.req.valid('param');
+        const data = await resendGuardianConfirmation(orgId(c.req.header('cio-org-id')), formId, submissionId);
+
+        return c.json({ success: true, data });
+      } catch (error) {
+        return handleError(c, error, 'Failed to resend guardian confirmation');
       }
     }
   )

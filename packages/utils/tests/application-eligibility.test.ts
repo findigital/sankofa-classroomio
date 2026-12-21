@@ -218,4 +218,66 @@ describe('application answers', () => {
     expect(result.dateOfBirth).toBe('2009-04-02');
     expect(result.errors.map((error) => error.questionId).sort()).toEqual(['industries', 'photo']);
   });
+
+  it('rejects three distinct industry choices when the limit is two', () => {
+    const result = validateApplicationAnswers({
+      questions: [
+        {
+          id: 'industries',
+          type: 'multi_choice',
+          label: 'Select up to 2 industries you are interested in',
+          required: true,
+          options: ['Health and Wellness', 'Other', 'Fashion, Beauty, and Personal Care'],
+          config: { maxSelections: 2 }
+        }
+      ],
+      answers: {
+        industries: { choices: ['Health and Wellness', 'Other', 'Fashion, Beauty, and Personal Care'] }
+      },
+      documentsByQuestion: {}
+    });
+
+    expect(result.errors).toEqual([{ questionId: 'industries', message: 'Choose 2 or fewer.' }]);
+  });
+
+  it('requires the Other follow-up only when Other is selected', () => {
+    const learnAbout: ApplicationQuestionShape[] = [
+      {
+        id: 'learn',
+        type: 'multi_choice',
+        label: 'How did you learn about the program?',
+        required: true,
+        options: ['School', 'Friend', 'Social media', 'Info session', 'Community group', 'Other'],
+        config: {}
+      },
+      {
+        id: 'learn-other',
+        type: 'short_text',
+        label: 'If you chose Other, tell us how you learned about the program',
+        required: false,
+        options: [],
+        config: { showWhenQuestionId: 'learn', showWhenChoice: 'Other' }
+      }
+    ];
+
+    const hidden = validateApplicationAnswers({
+      questions: learnAbout,
+      answers: { learn: { choices: ['School'] } },
+      documentsByQuestion: {}
+    });
+    const missingOther = validateApplicationAnswers({
+      questions: learnAbout,
+      answers: { learn: { choices: ['Other'] } },
+      documentsByQuestion: {}
+    });
+    const filledOther = validateApplicationAnswers({
+      questions: learnAbout,
+      answers: { learn: { choices: ['Other'] }, 'learn-other': { text: 'A flyer at the library' } },
+      documentsByQuestion: {}
+    });
+
+    expect(hidden.errors).toEqual([]);
+    expect(missingOther.errors).toEqual([{ questionId: 'learn-other', message: 'This question is required.' }]);
+    expect(filledOther.errors).toEqual([]);
+  });
 });

@@ -150,7 +150,9 @@
 </script>
 
 <svelte:head>
-  <title>Welcome back to {eastRiverLogin ? 'East River' : $currentOrg.name || appBrandName()}</title>
+  <title
+    >Welcome back to {eastRiverLogin ? 'East River Entrepreneur Fellowship' : $currentOrg.name || appBrandName()}</title
+  >
 </svelte:head>
 
 {#snippet getPasswordAuthAlternative()}

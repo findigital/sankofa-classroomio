@@ -26,6 +26,10 @@ vi.mock('@api/services/application/admin', () => ({
   verifySubmissionDocument: mocks.verifySubmissionDocument
 }));
 
+vi.mock('@api/services/application/guardian', () => ({
+  resendGuardianConfirmation: vi.fn()
+}));
+
 const ORG_ID = '2ef33d04-7131-47e4-a493-25729c2849aa';
 const DOCUMENT_ID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 

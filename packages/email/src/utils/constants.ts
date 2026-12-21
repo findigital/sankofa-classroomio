@@ -21,6 +21,8 @@ export const EMAIL_IDS = [
   'webhookFailing',
   'webhookDisabled',
   'applicationReceived',
+  'applicationStaffAlert',
+  'guardianConsentRequest',
   'studentCourseInvite',
   'studentCourseCompletion',
   'studentCourseWelcome',
