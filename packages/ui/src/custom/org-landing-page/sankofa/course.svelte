@@ -43,7 +43,7 @@
 <Fonts />
 
 <LandingThemeScope theme="sankofa" {accent} class="ui:font-sans">
-  <div style="font-family: Inter, ui-sans-serif, system-ui, sans-serif;">
+  <div style="font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif; font-weight: 400;">
     <Nav {orgName} {logoUrl} {navItems} {authAction} {learnerAccount} />
     <main>
       <Hero hero={heroProps} />

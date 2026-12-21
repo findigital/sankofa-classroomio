@@ -13,7 +13,8 @@
 
   let { orgName, logoUrl, footer }: Props = $props();
 
-  const displayFont = 'font-family: var(--landing-mono-family); letter-spacing: -0.035em;';
+  const displayFont =
+    'font-family: var(--landing-mono-family); letter-spacing: var(--landing-heading-tracking); font-weight: var(--landing-heading-weight);';
   const focus =
     'ui:rounded-sm ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-[var(--landing-bg)]';
 
@@ -38,10 +39,7 @@
             <Wordmark name={orgName} {logoUrl} class="ui:text-xs ui:uppercase ui:tracking-[0.16em]" />
           </a>
           {#if tagline}
-            <p
-              class="ui:mt-5 ui:max-w-[12em] ui:text-4xl ui:leading-[1.05] ui:font-medium ui:md:text-5xl"
-              style={displayFont}
-            >
+            <p class="ui:mt-5 ui:max-w-[12em] ui:text-4xl ui:leading-[1.05] ui:md:text-5xl" style={displayFont}>
               {tagline}
             </p>
           {/if}

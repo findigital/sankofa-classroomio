@@ -761,233 +761,241 @@
   {#if form?.description}
     <meta name="description" content={form.description} />
   {/if}
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600&family=Source+Sans+3:wght@300;400;700;800;900&display=swap"
+    rel="stylesheet"
+  />
 </svelte:head>
 
 <LandingThemeScope theme="sankofa" {accent} class="ui:font-sans">
-  <header class="border-b border-[var(--landing-border-soft)] px-5 py-4">
-    <a href="/" class="text-[var(--landing-fg)] no-underline">
-      <Wordmark name={orgName || 'East River'} logoUrl="/landing/partners/erfsc.png" />
-    </a>
-  </header>
-  <main class="mx-auto w-full max-w-2xl px-5 py-8 md:py-12">
-    {#if phase === 'before_open'}
-      {#if form?.title}<p class="text-sm font-medium text-[var(--landing-fg-muted)]">{form.title}</p>{/if}
-      <h1 class="mt-2 text-3xl font-semibold tracking-tight">
-        {form && new Date(form.opensAt).getTime() <= Date.now()
-          ? $t('applications.public.apply_now')
-          : $t('applications.public.open', { date: openDate })}
-      </h1>
-      <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{$t('applications.public.closed_body')}</p>
-    {:else if phase === 'closed'}
-      <h1 class="text-3xl font-semibold tracking-tight">{$t('applications.public.closed')}</h1>
-      <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{$t('applications.public.closed_body')}</p>
-      {#if form?.title}<p class="mt-2 text-sm text-[var(--landing-fg-muted)]">{form.title}</p>{/if}
-    {:else if phase !== 'open' || !form}
-      {#if form?.title}<p class="text-sm font-medium text-[var(--landing-fg-muted)]">{form.title}</p>{/if}
-      <h1 class="mt-2 text-3xl font-semibold tracking-tight">
-        {phase === 'unpublished' ? $t('applications.public.unpublished') : $t('applications.public.missing')}
-      </h1>
-    {:else if stepKey === 'done'}
-      <h1 bind:this={headingEl} tabindex="-1" class="text-3xl font-semibold tracking-tight">
-        {$t('applications.public.received')}
-      </h1>
-      <p class="mt-3 text-base">{form.title}</p>
-      <p class="mt-4 text-base">
-        {$t('applications.public.reference')} <strong>{reference}</strong>
-      </p>
-      <p class="mt-2 text-sm text-[var(--landing-fg-muted)]">{submittedOn}</p>
-      {#if emailSent}
-        <p class="mt-4 text-base">{$t('applications.public.email_sent')}</p>
-      {/if}
-    {:else if stepKey === 'ineligible'}
-      <h1 bind:this={headingEl} tabindex="-1" class="text-3xl font-semibold tracking-tight">
-        {ineligibleReason === 'age'
-          ? $t('applications.public.eligibility_age')
-          : $t('applications.public.eligibility_ward')}
-      </h1>
-      {#if interestSaved}
-        <p class="mt-4 text-base" role="status">{$t('applications.public.eligibility_saved')}</p>
-      {:else}
-        <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{$t('applications.public.eligibility_interest')}</p>
-        <Field.Group class="mt-8">
-          <Field.Field>
-            <Field.Label for="interest-name">{$t('applications.public.interest_name')}</Field.Label>
-            <Input id="interest-name" bind:value={interest.name} />
-          </Field.Field>
-          <Field.Field>
-            <Field.Label for="interest-email">{$t('applications.public.interest_email')}</Field.Label>
-            <Input id="interest-email" type="email" bind:value={interest.email} />
-          </Field.Field>
-          <Field.Field>
-            <Field.Label for="interest-phone">{$t('applications.public.interest_phone')}</Field.Label>
-            <Input id="interest-phone" type="tel" bind:value={interest.phone} />
-          </Field.Field>
-        </Field.Group>
-        {#if formError}<p class="mt-4 text-sm text-red-700" role="alert">{formError}</p>{/if}
-        <div class="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          <Button type="button" variant="outline" size="sm" onclick={goBack}>
-            {$t('applications.public.back')}
-          </Button>
-          <Button type="button" size="sm" disabled={saving} onclick={() => void saveInterest()}>
-            {$t('applications.public.save_interest')}
-          </Button>
-        </div>
-      {/if}
-    {:else if currentStep}
-      <p class="text-sm font-medium text-[var(--landing-fg-muted)]">
-        {$t('applications.public.step_progress', {
-          current: currentIndex + 1,
-          total: steps.length,
-          name: currentStep.title
-        })}
-      </p>
-      <p class="mt-1 text-sm text-[var(--landing-fg-muted)]">{$t('applications.public.progress')}</p>
-      <ol class="mt-3 flex gap-1" aria-label={$t('applications.public.steps')}>
-        {#each steps as step, index (step.key)}
-          <li class="min-w-0 flex-1">
-            {#if index < currentIndex}
-              <button
-                type="button"
-                class="flex h-8 w-full items-center border-0 bg-transparent p-0"
-                aria-label={step.title}
-                onclick={() => goTo(step.key)}
-              >
-                <span class="h-1.5 w-full rounded-full bg-[var(--landing-fg)]"></span>
-              </button>
-            {:else}
-              <span class="flex h-8 w-full items-center">
-                <span
-                  class="block h-1.5 w-full rounded-full {index === currentIndex
-                    ? 'bg-[var(--landing-fg)]'
-                    : 'bg-[var(--landing-border-soft)]'}"
-                ></span>
-              </span>
-            {/if}
-          </li>
-        {/each}
-      </ol>
-      <h1
-        bind:this={headingEl}
-        tabindex="-1"
-        class="mt-6 text-3xl font-semibold tracking-tight outline-none"
-        aria-label={$t('applications.public.step_progress', {
-          current: currentIndex + 1,
-          total: steps.length,
-          name: currentStep.title
-        })}
-      >
-        {currentStep.title}
-      </h1>
-      {#if currentIndex === 0 && form.description}
-        <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{form.description}</p>
-      {/if}
-      {#if currentIndex === 0 && showDataUse}
-        <p class="mt-4 rounded-lg border border-[var(--landing-border-soft)] p-4 text-sm">
-          {$t('applications.public.data_use')}
+  <div style="font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif; font-weight: 400;">
+    <header class="border-b border-[var(--landing-border-soft)] px-5 py-4">
+      <a href="/" class="text-[var(--landing-fg)] no-underline">
+        <Wordmark name={orgName || 'East River'} logoUrl="/landing/partners/erfsc.png" />
+      </a>
+    </header>
+    <main class="mx-auto w-full max-w-2xl px-5 py-8 md:py-12">
+      {#if phase === 'before_open'}
+        {#if form?.title}<p class="text-sm font-medium text-[var(--landing-fg-muted)]">{form.title}</p>{/if}
+        <h1 class="mt-2 text-3xl font-extrabold tracking-tight">
+          {form && new Date(form.opensAt).getTime() <= Date.now()
+            ? $t('applications.public.apply_now')
+            : $t('applications.public.open', { date: openDate })}
+        </h1>
+        <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{$t('applications.public.closed_body')}</p>
+      {:else if phase === 'closed'}
+        <h1 class="text-3xl font-extrabold tracking-tight">{$t('applications.public.closed')}</h1>
+        <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{$t('applications.public.closed_body')}</p>
+        {#if form?.title}<p class="mt-2 text-sm text-[var(--landing-fg-muted)]">{form.title}</p>{/if}
+      {:else if phase !== 'open' || !form}
+        {#if form?.title}<p class="text-sm font-medium text-[var(--landing-fg-muted)]">{form.title}</p>{/if}
+        <h1 class="mt-2 text-3xl font-extrabold tracking-tight">
+          {phase === 'unpublished' ? $t('applications.public.unpublished') : $t('applications.public.missing')}
+        </h1>
+      {:else if stepKey === 'done'}
+        <h1 bind:this={headingEl} tabindex="-1" class="text-3xl font-extrabold tracking-tight">
+          {$t('applications.public.received')}
+        </h1>
+        <p class="mt-3 text-base">{form.title}</p>
+        <p class="mt-4 text-base">
+          {$t('applications.public.reference')} <strong>{reference}</strong>
         </p>
-      {/if}
-      {#if currentStep.kind === 'review'}
-        <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{$t('applications.public.review_intro')}</p>
-        <div class="mt-8 flex flex-col gap-8">
-          {#each steps.filter((step) => step.kind !== 'review') as step (step.key)}
-            <section>
-              <div class="flex items-center justify-between gap-3">
-                <h2 class="text-lg font-medium">{step.title}</h2>
-                <Button type="button" variant="outline" size="sm" onclick={() => goTo(step.key)}>
-                  {$t('applications.public.edit_step')}
-                </Button>
-              </div>
-              {#if step.kind === 'guardian'}
-                <dl class="mt-3 flex flex-col gap-3">
-                  <div>
-                    <dt class="font-medium">{$t('applications.public.guardian_name')}</dt>
-                    <dd class="text-sm">{consent.guardianName}</dd>
-                  </div>
-                  <div>
-                    <dt class="font-medium">{$t('applications.public.guardian_relationship')}</dt>
-                    <dd class="text-sm">{consent.relationship}</dd>
-                  </div>
-                  <div>
-                    <dt class="font-medium">{$t('applications.public.guardian_email')}</dt>
-                    <dd class="text-sm">{consent.email}</dd>
-                  </div>
-                  <div>
-                    <dt class="font-medium">{$t('applications.public.guardian_phone')}</dt>
-                    <dd class="text-sm">{consent.phone}</dd>
-                  </div>
-                </dl>
-              {:else}
-                <dl class="mt-3 flex flex-col gap-3">
-                  {#each questionsFor(step) as question (question.id)}
-                    <div>
-                      <dt class="font-medium">{question.label}</dt>
-                      <dd class="text-sm whitespace-pre-wrap text-[var(--landing-fg-muted)]">
-                        {reviewValue(question)}
-                      </dd>
-                    </div>
-                  {/each}
-                </dl>
-              {/if}
-            </section>
-          {/each}
-        </div>
-      {:else if currentStep.kind === 'guardian'}
-        <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{$t('applications.public.guardian_intro')}</p>
-      {/if}
-      <form
-        class="mt-8 flex flex-col gap-6"
-        onsubmit={(event) => {
-          event.preventDefault();
-          void continueStep();
-        }}
-      >
-        {#if currentStep.kind === 'guardian'}
-          <Field.Group>
+        <p class="mt-2 text-sm text-[var(--landing-fg-muted)]">{submittedOn}</p>
+        {#if emailSent}
+          <p class="mt-4 text-base">{$t('applications.public.email_sent')}</p>
+        {/if}
+      {:else if stepKey === 'ineligible'}
+        <h1 bind:this={headingEl} tabindex="-1" class="text-3xl font-extrabold tracking-tight">
+          {ineligibleReason === 'age'
+            ? $t('applications.public.eligibility_age')
+            : $t('applications.public.eligibility_ward')}
+        </h1>
+        {#if interestSaved}
+          <p class="mt-4 text-base" role="status">{$t('applications.public.eligibility_saved')}</p>
+        {:else}
+          <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{$t('applications.public.eligibility_interest')}</p>
+          <Field.Group class="mt-8">
             <Field.Field>
-              <Field.Label for="guardian-name">{$t('applications.public.guardian_name')}</Field.Label>
-              <Input id="guardian-name" bind:value={consent.guardianName} oninput={scheduleSave} required />
+              <Field.Label for="interest-name">{$t('applications.public.interest_name')}</Field.Label>
+              <Input id="interest-name" bind:value={interest.name} />
             </Field.Field>
             <Field.Field>
-              <Field.Label for="guardian-relationship">{$t('applications.public.guardian_relationship')}</Field.Label>
-              <Input id="guardian-relationship" bind:value={consent.relationship} oninput={scheduleSave} required />
+              <Field.Label for="interest-email">{$t('applications.public.interest_email')}</Field.Label>
+              <Input id="interest-email" type="email" bind:value={interest.email} />
             </Field.Field>
             <Field.Field>
-              <Field.Label for="guardian-email">{$t('applications.public.guardian_email')}</Field.Label>
-              <Input id="guardian-email" type="email" bind:value={consent.email} oninput={scheduleSave} required />
-            </Field.Field>
-            <Field.Field>
-              <Field.Label for="guardian-phone">{$t('applications.public.guardian_phone')}</Field.Label>
-              <Input id="guardian-phone" type="tel" bind:value={consent.phone} oninput={scheduleSave} required />
+              <Field.Label for="interest-phone">{$t('applications.public.interest_phone')}</Field.Label>
+              <Input id="interest-phone" type="tel" bind:value={interest.phone} />
             </Field.Field>
           </Field.Group>
-        {:else}
-          {#each questionsFor(currentStep) as question (question.id)}
-            {@render questionField(question)}
-          {/each}
-        {/if}
-        {#if eligibilityMessage && currentStep.questionIds.some((id) => id === addressQuestion?.id)}
-          <p class="text-sm" role="status">{eligibilityMessage}</p>
-        {/if}
-        {#if formError}<p class="text-sm text-red-700" role="alert">{formError}</p>{/if}
-        <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          {#if currentIndex > 0}
+          {#if formError}<p class="mt-4 text-sm text-red-700" role="alert">{formError}</p>{/if}
+          <div class="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             <Button type="button" variant="outline" size="sm" onclick={goBack}>
               {$t('applications.public.back')}
             </Button>
+            <Button type="button" size="sm" disabled={saving} onclick={() => void saveInterest()}>
+              {$t('applications.public.save_interest')}
+            </Button>
+          </div>
+        {/if}
+      {:else if currentStep}
+        <p class="text-sm font-medium text-[var(--landing-fg-muted)]">
+          {$t('applications.public.step_progress', {
+            current: currentIndex + 1,
+            total: steps.length,
+            name: currentStep.title
+          })}
+        </p>
+        <p class="mt-1 text-sm text-[var(--landing-fg-muted)]">{$t('applications.public.progress')}</p>
+        <ol class="mt-3 flex gap-1" aria-label={$t('applications.public.steps')}>
+          {#each steps as step, index (step.key)}
+            <li class="min-w-0 flex-1">
+              {#if index < currentIndex}
+                <button
+                  type="button"
+                  class="flex h-8 w-full items-center border-0 bg-transparent p-0"
+                  aria-label={step.title}
+                  onclick={() => goTo(step.key)}
+                >
+                  <span class="h-1.5 w-full rounded-full bg-[var(--landing-fg)]"></span>
+                </button>
+              {:else}
+                <span class="flex h-8 w-full items-center">
+                  <span
+                    class="block h-1.5 w-full rounded-full {index === currentIndex
+                      ? 'bg-[var(--landing-fg)]'
+                      : 'bg-[var(--landing-border-soft)]'}"
+                  ></span>
+                </span>
+              {/if}
+            </li>
+          {/each}
+        </ol>
+        <h1
+          bind:this={headingEl}
+          tabindex="-1"
+          class="mt-6 text-3xl font-extrabold tracking-tight outline-none"
+          aria-label={$t('applications.public.step_progress', {
+            current: currentIndex + 1,
+            total: steps.length,
+            name: currentStep.title
+          })}
+        >
+          {currentStep.title}
+        </h1>
+        {#if currentIndex === 0 && form.description}
+          <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{form.description}</p>
+        {/if}
+        {#if currentIndex === 0 && showDataUse}
+          <p class="mt-4 rounded-lg border border-[var(--landing-border-soft)] p-4 text-sm">
+            {$t('applications.public.data_use')}
+          </p>
+        {/if}
+        {#if currentStep.kind === 'review'}
+          <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{$t('applications.public.review_intro')}</p>
+          <div class="mt-8 flex flex-col gap-8">
+            {#each steps.filter((step) => step.kind !== 'review') as step (step.key)}
+              <section>
+                <div class="flex items-center justify-between gap-3">
+                  <h2 class="text-lg font-medium">{step.title}</h2>
+                  <Button type="button" variant="outline" size="sm" onclick={() => goTo(step.key)}>
+                    {$t('applications.public.edit_step')}
+                  </Button>
+                </div>
+                {#if step.kind === 'guardian'}
+                  <dl class="mt-3 flex flex-col gap-3">
+                    <div>
+                      <dt class="font-medium">{$t('applications.public.guardian_name')}</dt>
+                      <dd class="text-sm">{consent.guardianName}</dd>
+                    </div>
+                    <div>
+                      <dt class="font-medium">{$t('applications.public.guardian_relationship')}</dt>
+                      <dd class="text-sm">{consent.relationship}</dd>
+                    </div>
+                    <div>
+                      <dt class="font-medium">{$t('applications.public.guardian_email')}</dt>
+                      <dd class="text-sm">{consent.email}</dd>
+                    </div>
+                    <div>
+                      <dt class="font-medium">{$t('applications.public.guardian_phone')}</dt>
+                      <dd class="text-sm">{consent.phone}</dd>
+                    </div>
+                  </dl>
+                {:else}
+                  <dl class="mt-3 flex flex-col gap-3">
+                    {#each questionsFor(step) as question (question.id)}
+                      <div>
+                        <dt class="font-medium">{question.label}</dt>
+                        <dd class="text-sm whitespace-pre-wrap text-[var(--landing-fg-muted)]">
+                          {reviewValue(question)}
+                        </dd>
+                      </div>
+                    {/each}
+                  </dl>
+                {/if}
+              </section>
+            {/each}
+          </div>
+        {:else if currentStep.kind === 'guardian'}
+          <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{$t('applications.public.guardian_intro')}</p>
+        {/if}
+        <form
+          class="mt-8 flex flex-col gap-6"
+          onsubmit={(event) => {
+            event.preventDefault();
+            void continueStep();
+          }}
+        >
+          {#if currentStep.kind === 'guardian'}
+            <Field.Group>
+              <Field.Field>
+                <Field.Label for="guardian-name">{$t('applications.public.guardian_name')}</Field.Label>
+                <Input id="guardian-name" bind:value={consent.guardianName} oninput={scheduleSave} required />
+              </Field.Field>
+              <Field.Field>
+                <Field.Label for="guardian-relationship">{$t('applications.public.guardian_relationship')}</Field.Label>
+                <Input id="guardian-relationship" bind:value={consent.relationship} oninput={scheduleSave} required />
+              </Field.Field>
+              <Field.Field>
+                <Field.Label for="guardian-email">{$t('applications.public.guardian_email')}</Field.Label>
+                <Input id="guardian-email" type="email" bind:value={consent.email} oninput={scheduleSave} required />
+              </Field.Field>
+              <Field.Field>
+                <Field.Label for="guardian-phone">{$t('applications.public.guardian_phone')}</Field.Label>
+                <Input id="guardian-phone" type="tel" bind:value={consent.phone} oninput={scheduleSave} required />
+              </Field.Field>
+            </Field.Group>
+          {:else}
+            {#each questionsFor(currentStep) as question (question.id)}
+              {@render questionField(question)}
+            {/each}
           {/if}
-          <Button
-            type="submit"
-            size="sm"
-            disabled={saving}
-            style="background-color: var(--landing-fg); color: var(--landing-bg);"
-          >
-            {currentStep.kind === 'review' ? $t('applications.public.submit') : $t('applications.public.next')}
-          </Button>
-        </div>
-      </form>
-    {:else}
-      <p class="text-sm text-[var(--landing-fg-muted)]">{$t('applications.public.progress')}</p>
-    {/if}
-  </main>
-  <ScrollToTop label={$t('common.scroll_to_top')} />
+          {#if eligibilityMessage && currentStep.questionIds.some((id) => id === addressQuestion?.id)}
+            <p class="text-sm" role="status">{eligibilityMessage}</p>
+          {/if}
+          {#if formError}<p class="text-sm text-red-700" role="alert">{formError}</p>{/if}
+          <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            {#if currentIndex > 0}
+              <Button type="button" variant="outline" size="sm" onclick={goBack}>
+                {$t('applications.public.back')}
+              </Button>
+            {/if}
+            <Button
+              type="submit"
+              size="sm"
+              disabled={saving}
+              style="background-color: var(--landing-fg); color: var(--landing-bg);"
+            >
+              {currentStep.kind === 'review' ? $t('applications.public.submit') : $t('applications.public.next')}
+            </Button>
+          </div>
+        </form>
+      {:else}
+        <p class="text-sm text-[var(--landing-fg-muted)]">{$t('applications.public.progress')}</p>
+      {/if}
+    </main>
+    <ScrollToTop label={$t('common.scroll_to_top')} />
+  </div>
 </LandingThemeScope>

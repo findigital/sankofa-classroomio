@@ -12,8 +12,9 @@
   let { course, href, labels, index = 0 }: Props = $props();
 
   const priceLabel = $derived(landingCoursePriceLabel(course, labels, { maximumFractionDigits: 0 }));
-  const displayFont = 'font-family: var(--landing-mono-family); letter-spacing: -0.03em;';
-  const washes = ['oklch(0.45 0.11 160)', 'oklch(0.55 0.08 150)', 'oklch(0.42 0.06 70)', 'oklch(0.32 0.04 60)'];
+  const displayFont =
+    'font-family: var(--landing-mono-family); letter-spacing: var(--landing-heading-tracking); font-weight: var(--landing-heading-weight);';
+  const washes = ['#0D2A68', '#1766D9', '#5A01A7', '#21C02B'];
 </script>
 
 {#snippet body()}
@@ -23,7 +24,7 @@
     {/if}
   </div>
   <div class="ui:flex ui:flex-1 ui:flex-col ui:gap-2 ui:p-5">
-    <h3 class="ui:m-0 ui:text-xl ui:leading-tight ui:font-medium" style={displayFont}>{course.title}</h3>
+    <h3 class="ui:m-0 ui:text-xl ui:leading-tight" style={displayFont}>{course.title}</h3>
     {#if course.description}
       <p class="ui:m-0 ui:line-clamp-3 ui:text-sm ui:leading-relaxed ui:text-[var(--landing-fg-muted)]">
         {course.description}
