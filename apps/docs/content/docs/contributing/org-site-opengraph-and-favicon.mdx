@@ -145,7 +145,7 @@ Discord, Slack, iMessage, etc. cache **embed metadata** and **images** independe
 3. `PUBLIC_SERVER_URL` — direct API URL `/org-site/og/{siteName}.png` (used until the CDN object is available)
 4. Tenant origin — `{origin}/proxy/org-site/og/{siteName}.png`
 
-Title and description come from `org-site-meta.ts` (hero heading/subheading, org name). These update on every SSR response and do not depend on the PNG cache.
+Title and description come from `org-site-meta.ts` (hero heading/subheading, org name). East River academies pin title and `og:site_name` to `EAST_RIVER_PROGRAM.name`. The org homepage can also emit a separate `<meta name="description">` from `eastRiverHeroSubheading()`, while Open Graph `description` still follows `PUBLIC_APP_DESCRIPTION`, the stored hero subheading, the footer tagline when the hero subheading is empty, or the default academy description. These update on every SSR response and do not depend on the PNG cache.
 
 ## Favicon
 
@@ -163,7 +163,7 @@ Rendered from root `+layout.svelte` via `OrgSiteFavicon` when `data.isOrgSite` i
 
 | Org field changed | Content etag changes? | Meta text updates | PNG regen |
 | --- | --- | --- | --- |
-| `name` | Yes | Yes (title) | Yes |
+| `name` | Yes | Yes (title) on most academies. East River titles stay the program name. | Yes |
 | `theme` | Yes | No | Yes |
 | `avatarUrl` | Yes | No | Yes |
 | Hero subheading | On paid plans, when the footer tagline is empty | Yes (description) | On paid plans, when the footer tagline is empty |

@@ -1,5 +1,5 @@
 export const EAST_RIVER_PROGRAM = {
-  name: 'East River Entrepreneur Fellowship',
+  name: 'East River Youth Entrepreneurial Fellowship',
   length: '11-month',
   // Start and end dates are pending ERFSC confirmation.
   dates: ''
@@ -56,9 +56,9 @@ type EastRiverProgramCopy = {
 
 function meetingSentence(dates: string | undefined): string {
   const confirmed = dates?.trim();
-  if (!confirmed) return 'We meet one Saturday a month at The Manifest Station.';
+  if (!confirmed) return 'We meet one Saturday a month in Ward 7.';
 
-  return `We meet one Saturday a month at The Manifest Station, ${confirmed}.`;
+  return `We meet one Saturday a month in Ward 7, ${confirmed}.`;
 }
 
 export function eastRiverHeroSubheading(program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {
@@ -86,7 +86,7 @@ export function eastRiverPortfolioCard(program: EastRiverProgramCopy = EAST_RIVE
 }
 
 export function eastRiverApplyBlurb(program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {
-  return `For ages 16 to 24. An ${program.length} fellowship, one Saturday a month at The Manifest Station.`;
+  return `For ages 16 to 24. An ${program.length} fellowship, one Saturday a month in Ward 7.`;
 }
 
 export function eastRiverDossierStats(
@@ -96,7 +96,7 @@ export function eastRiverDossierStats(
     { label: 'Portfolio goal', value: '$10,000' },
     { label: 'Length', value: program.length },
     { label: 'Sessions', value: 'One Saturday a month' },
-    { label: 'Where', value: 'The Manifest Station' }
+    { label: 'Where', value: 'Ward 7' }
   ];
   const confirmed = program.dates?.trim();
   if (confirmed) stats.push({ label: 'When', value: confirmed });
@@ -113,7 +113,7 @@ export function eastRiverApplicationAlertSubject(program: EastRiverProgramCopy =
 }
 
 export function eastRiverDataUseNotice(): string {
-  return 'The documents you upload are used only to verify this application. They are deleted automatically 90 days after you submit. Everything else you enter is kept so East River can review your application.';
+  return 'The documents you upload are used only to verify this application. They are deleted automatically 90 days after you submit. Everything else you enter is kept so WDCEP can review your application.';
 }
 
 export function eastRiverApplicationTimeline(): string {

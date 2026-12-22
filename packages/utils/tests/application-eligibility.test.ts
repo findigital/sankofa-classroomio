@@ -14,7 +14,11 @@ import {
   requiresGuardianContact,
   requiresGuardianConsent
 } from '../src/functions/application-eligibility';
-import { validateApplicationAnswers, type ApplicationQuestionShape } from '../src/functions/application-answers';
+import {
+  toggleApplicationChoice,
+  validateApplicationAnswers,
+  type ApplicationQuestionShape
+} from '../src/functions/application-answers';
 
 const opensAt = new Date(FELLOW_APPLICATION_OPENS_AT);
 const closesAt = new Date(FELLOW_APPLICATION_CLOSES_AT);
@@ -220,6 +224,41 @@ describe('application answers', () => {
   });
 
   it('rejects three distinct industry choices when the limit is two', () => {
+    const result = validateApplicationAnswers({
+      questions: [
+        {
+          id: 'industries',
+          type: 'multi_choice',
+          label: 'Select up to 2 industries you are interested in',
+          required: true,
+          options: ['Health and Wellness', 'Other', 'Fashion, Beauty, and Personal Care'],
+          config: { maxSelections: 2 }
+        }
+      ],
+      answers: {
+        industries: { choices: ['Health and Wellness', 'Other', 'Fashion, Beauty, and Personal Care'] }
+      },
+      documentsByQuestion: {}
+    });
+
+    expect(result.errors).toEqual([{ questionId: 'industries', message: 'Choose 2 or fewer.' }]);
+  });
+
+  it('blocks a third industry selection and keeps the first two', () => {
+    const blocked = toggleApplicationChoice({
+      current: ['Health and Wellness', 'Other'],
+      option: 'Fashion, Beauty, and Personal Care',
+      checked: true,
+      maxSelections: 2
+    });
+
+    expect(blocked).toEqual({
+      choices: ['Health and Wellness', 'Other'],
+      error: 'Choose 2 or fewer.'
+    });
+  });
+
+  it('still rejects three industry choices on submit when they are already stored', () => {
     const result = validateApplicationAnswers({
       questions: [
         {

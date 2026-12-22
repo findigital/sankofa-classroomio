@@ -31,11 +31,11 @@ The academy favicon is shown on **public org-site pages** (landing page, course 
 
 When your academy homepage is shared, ClassroomIO provides:
 
-| Meta field        | Source                                                                                                         |
-| ----------------- | -------------------------------------------------------------------------------------------------------------- |
-| **Title**         | Organization name + hero heading (from your landing page), e.g. `AI Academy \| Become a Certified AI Engineer` |
-| **Description**   | Hero subheading, or footer tagline if no subheading                                                            |
-| **Preview image** | A generated **Academy** card with your logo, org name, theme colors, and (on paid plans) your tagline          |
+| Meta field        | Source                                                                                                                                                                                                                                                                                                                           |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Title**         | Organization name + hero heading (from your landing page), e.g. `AI Academy \| Become a Certified AI Engineer`. On the East River academy, the title and site name default to East River Youth Entrepreneurial Fellowship.                                                                                                       |
+| **Description**   | Hero subheading, or footer tagline if no subheading. On the East River homepage, an extra meta description uses the shared East River hero copy. The layout description and link previews still use the stored hero subheading, or the footer tagline when the hero subheading is empty, unless `PUBLIC_APP_DESCRIPTION` is set. |
+| **Preview image** | A generated **Academy** card with your logo, org name, theme colors, and (on paid plans) your tagline                                                                                                                                                                                                                            |
 
 Free-plan academies include a small **Powered by ClassroomIO** watermark on the generated image. Paid plans show your tagline and no watermark.
 
@@ -50,13 +50,13 @@ The generated card includes:
 
 ## When you change name, theme, or tagline
 
-| Change                  | Page title & description                                   | Preview image                                                           |
-| ----------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------- |
-| **Organization name**   | Updates on next page load                                  | Regenerated when the image is next requested                            |
-| **Brand / theme color** | Unchanged                                                  | Regenerated — colors on the card update                                 |
-| **Hero subheading**     | Description updates on next page load                      | Regenerated on paid plans when the footer tagline is empty              |
-| **Footer tagline**      | Description updates only when the hero subheading is empty | Regenerated on paid plans (free plans do not show tagline on the image) |
-| **Organization logo**   | Unchanged                                                  | Regenerated                                                             |
+| Change                  | Page title & description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Preview image                                                           |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| **Organization name**   | Updates on next page load on most themes. On the East River academy, the public homepage title and default link preview site name stay East River Youth Entrepreneurial Fellowship when you only change the organization name.                                                                                                                                                                                                                                                                             | Regenerated when the image is next requested                            |
+| **Brand / theme color** | Unchanged                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Regenerated — colors on the card update                                 |
+| **Hero subheading**     | Description updates on next page load on most themes. On the East River homepage, the extra HTML meta description stays on the shared program copy. The layout description still follows the stored hero subheading unless `PUBLIC_APP_DESCRIPTION` is set. Saving a new hero subheading updates the link preview description when a subheading is stored, unless `PUBLIC_APP_DESCRIPTION` is set. With an empty hero subheading, link previews use the footer tagline or the default academy description. | Regenerated on paid plans when the footer tagline is empty              |
+| **Footer tagline**      | Description updates only when the hero subheading is empty                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Regenerated on paid plans (free plans do not show tagline on the image) |
+| **Organization logo**   | Unchanged                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Regenerated                                                             |
 
 :::warning[Previews can lag behind saves]
 Text meta tags (title and description) update as soon as someone loads your site. The **thumbnail image** is cached for performance. After a branding change, visit your public academy URL once, then share the link again as a **new message** in Discord or Slack if the old preview still appears.
@@ -79,7 +79,7 @@ Public **course** pages use the course logo or banner for `og:image` when availa
 ## Related guides
 
 - [Customize Your Organization](/organization-and-team/customize-organization) — name, logo, brand color
-- [Customize Your Academy Landing Page](/publish-and-brand/org-landing-page) — hero heading and subheading (used in title and description)
+- [Customize Your Academy Landing Page](/publish-and-brand/org-landing-page) — hero heading and subheading (used in title and description on most academies; East River titles default to the program name)
 - [Set Up a Custom Domain](/publish-and-brand/custom-domain) — share links on your own hostname
 
 For implementation details (API routes, CDN caching, contributor setup), see [Org-Site Open Graph & Favicon](https://classroomio.com/docs/developers/contributing/org-site-opengraph-and-favicon).

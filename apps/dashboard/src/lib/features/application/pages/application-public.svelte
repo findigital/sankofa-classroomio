@@ -16,6 +16,7 @@
     applicationDraftHasContent,
     applicationQuestionVisible,
     displayApplicationAnswer,
+    toggleApplicationChoice,
     validateApplicationAnswers
   } from '@cio/utils/functions/application-answers';
   import {
@@ -67,6 +68,7 @@
   let eligibilityMessage = $state('');
   let ineligibleReason = $state<'age' | 'ward'>('age');
   let interestSaved = $state(false);
+  let choiceRejectTick = $state(0);
 
   const form = $derived(application?.form ?? null);
   const pageTitle = $derived(
@@ -329,15 +331,20 @@
   function toggleChoice(questionId: string, option: string, checked: boolean) {
     const current = answers[questionId]?.choices ?? [];
     const question = form?.questions.find((item) => item.id === questionId);
-    const maxSelections = question?.config?.maxSelections;
-    if (checked && maxSelections && current.length >= maxSelections && !current.includes(option)) {
-      errors[questionId] = `Choose ${maxSelections} or fewer.`;
+    const next = toggleApplicationChoice({
+      current,
+      option,
+      checked,
+      maxSelections: question?.config?.maxSelections
+    });
+    if (next.error) {
+      errors[questionId] = next.error;
       formError = $t('applications.public.check_form');
+      choiceRejectTick += 1;
       return;
     }
 
-    const choices = checked ? [...current, option] : current.filter((item) => item !== option);
-    answers[questionId] = { ...answers[questionId], choices };
+    answers[questionId] = { ...answers[questionId], choices: next.choices };
     errors[questionId] = '';
     formError = '';
     scheduleSave();
@@ -702,11 +709,16 @@
           {/each}
         </RadioGroup.Root>
       {:else if question.type === 'multi_choice'}
-        <div id={question.id} tabindex="-1" role="group" aria-invalid={Boolean(errors[question.id])}>
+        <div
+          id={question.id}
+          tabindex="-1"
+          role="group"
+          aria-describedby={errors[question.id] ? `${question.id}-error` : undefined}
+        >
           {#each question.options as option (option)}
             {@const selected = (answers[question.id]?.choices ?? []).includes(option)}
             <div class="flex items-start gap-2">
-              {#key `${question.id}-${option}-${selected}-${errors[question.id] ?? ''}`}
+              {#key `${question.id}-${option}-${selected}-${errors[question.id] ?? ''}-${choiceRejectTick}`}
                 <Checkbox
                   id="{question.id}-{option}"
                   checked={selected}

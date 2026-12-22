@@ -92,6 +92,29 @@ export function validateApplicationAnswers(input: {
   return { errors, dateOfBirth };
 }
 
+export function toggleApplicationChoice(input: {
+  current: string[];
+  option: string;
+  checked: boolean;
+  maxSelections?: number;
+}): { choices: string[]; error: string | null } {
+  const current = input.current;
+  const maxSelections = input.maxSelections;
+  if (input.checked && maxSelections && current.length >= maxSelections && !current.includes(input.option)) {
+    return { choices: current, error: `Choose ${maxSelections} or fewer.` };
+  }
+
+  if (!input.checked) {
+    return { choices: current.filter((item) => item !== input.option), error: null };
+  }
+
+  if (current.includes(input.option)) {
+    return { choices: current, error: null };
+  }
+
+  return { choices: [...current, input.option], error: null };
+}
+
 export function applicationQuestionVisible(
   question: Pick<ApplicationQuestionShape, 'config'>,
   answers: Record<string, ApplicationAnswerValue | undefined>

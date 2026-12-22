@@ -6,7 +6,7 @@ describe('application confirmation email', () => {
   it('includes the reference number and answers and leaves the document files out', () => {
     const html = applicationReceivedEmail.template.render({
       applicantName: 'Avery Example',
-      formTitle: 'East River Entrepreneur Fellowship Application, Cohort 2',
+      formTitle: 'East River Youth Entrepreneurial Fellowship Application, Cohort 2',
       submissionId: 'ref-100',
       answers: [
         { label: 'Full legal name', value: 'Avery Example' },

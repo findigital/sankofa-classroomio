@@ -8,7 +8,7 @@ describe('application staff alert email', () => {
     const html = applicationStaffAlertEmail.template.render({
       applicantName: 'Avery Example',
       applicantEmail: 'avery@example.com',
-      formTitle: 'East River Entrepreneur Fellowship Application, Cohort 2',
+      formTitle: 'East River Youth Entrepreneurial Fellowship Application, Cohort 2',
       submissionId: 'ref-100',
       reviewUrl: 'https://app.example.com/org/east-river/applications/form/submissions/ref-100',
       branding: { orgName: 'East River', themeColor: '#0D2A68' }
@@ -35,5 +35,8 @@ describe('guardian consent request email', () => {
     expect(html).toContain('Avery Example');
     expect(html).toContain('guardian-consent?token=abc');
     expect(html).toContain('January 4, 2027');
+    expect(html).toContain('East River Youth Entrepreneurial Fellowship');
+    expect(html).not.toContain('East River Entrepreneur Fellowship');
+    expect(guardianConsentRequestEmail.template.subject).toContain('East River Youth Entrepreneurial Fellowship');
   });
 });
