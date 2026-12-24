@@ -18,8 +18,11 @@ import {
   eastRiverGuardianConsent,
   eastRiverMentorFormDescription,
   eastRiverHeroSubheading,
+  eastRiverImpactStats,
   eastRiverParticipationObstacleQuestion,
-  eastRiverPathDescription
+  eastRiverPathDescription,
+  eastRiverPathMilestones,
+  EAST_RIVER_MARQUEE_ITEMS
 } from '../src/constants/east-river-program';
 
 const historicalMigrationPaths = [
@@ -67,6 +70,29 @@ describe('East River program copy', () => {
     expect(eastRiverCalloutBody()).toContain('East River Youth Entrepreneurial Fellowship');
     expect(eastRiverDataUseNotice()).toContain('so WDCEP can review your application');
     expect(eastRiverDataUseNotice()).not.toContain('so East River can review');
+    expect(EAST_RIVER_MARQUEE_ITEMS).toEqual([
+      'Build a real venture',
+      'Ages 16 to 24',
+      'Ward 7',
+      '11 months',
+      '$10,000 portfolio goal',
+      'One Saturday a month',
+      'Real mentors',
+      'Pitch day'
+    ]);
+    expect(eastRiverImpactStats().map((stat) => stat.value)).toEqual(['$10,000', '11', '16 to 24', 'Ward 7']);
+    expect(eastRiverPathMilestones().map((item) => item.title)).toEqual([
+      'Launch',
+      'Build',
+      'Invest & Certify',
+      'Pitch Day'
+    ]);
+    const publicBits = [
+      ...EAST_RIVER_MARQUEE_ITEMS,
+      ...eastRiverImpactStats().flatMap((stat) => [stat.label, stat.value]),
+      ...eastRiverPathMilestones().flatMap((item) => [item.title, item.description])
+    ];
+    expect(publicBits.join(' ')).not.toMatch(/[-–—]/);
     expect(eastRiverFellowFormDescription()).not.toMatch(/two years|Draft for review|admin review/);
     expect(eastRiverMentorFormDescription()).not.toMatch(/Draft for review|Marcus can edit/);
   });

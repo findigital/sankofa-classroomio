@@ -47,11 +47,15 @@
   const questionLabelClass = 'text-[17px] font-semibold leading-snug';
   const optionLabelClass = 'text-base font-medium leading-snug';
   const helperTextClass = 'text-[15px] leading-relaxed text-[var(--landing-fg-muted)]';
-  const controlClass = 'h-11 text-base md:text-base';
-  const textareaClass = 'text-base md:text-base';
+  const controlClass =
+    'er-control h-11 text-base md:text-base focus-visible:border-[#0D2A68] focus-visible:ring-2 focus-visible:ring-[#0D2A68] focus-visible:ring-offset-2';
+  const textareaClass =
+    'er-control text-base md:text-base focus-visible:border-[#0D2A68] focus-visible:ring-2 focus-visible:ring-[#0D2A68] focus-visible:ring-offset-2';
   const choiceControlClass = 'size-5';
   const errorTextClass = 'text-base text-red-700';
-  const actionButtonClass = 'h-10 px-4 text-base';
+  const actionButtonClass = 'er-next h-10 px-4 text-base';
+  const choiceCardClass =
+    'er-choice flex w-full cursor-pointer items-center gap-3 rounded-xl border border-[var(--landing-border)] bg-white px-4 py-3 text-left transition-colors';
 
   let stepKey = $state('');
   let headingEl = $state<HTMLHeadingElement | null>(null);
@@ -78,6 +82,9 @@
   let ineligibleReason = $state<'age' | 'ward'>('age');
   let interestSaved = $state(false);
   let choiceRejectTick = $state(0);
+  let stepDirection = $state<'forward' | 'back'>('forward');
+  let autosaveState = $state<'idle' | 'saving' | 'saved'>('idle');
+  let shakeTick = $state(0);
 
   const form = $derived(application?.form ?? null);
   const pageTitle = $derived(
@@ -208,7 +215,12 @@
   async function goTo(key: string) {
     formError = '';
     errors = {};
+    const nextIndex = steps.findIndex((step) => step.key === key);
+    if (currentIndex >= 0 && nextIndex >= 0) {
+      stepDirection = nextIndex < currentIndex ? 'back' : 'forward';
+    }
     await flushDraft();
+    shakeTick = 0;
     stepKey = key;
     writeStored();
     await focusStep();
@@ -263,10 +275,15 @@
     window.clearTimeout(saveTimer);
     if (!autosaveOpen || !form || phase !== 'open' || !draftHasContent()) return;
 
+    autosaveState = 'saving';
     const ready = await ensureServerDraft();
-    if (!ready || !draftId) return;
+    if (!ready || !draftId) {
+      autosaveState = 'idle';
+      return;
+    }
 
     await applicationApi.saveDraft(siteName, audience, draftId, answers, guardianRequired ? consent : null);
+    autosaveState = 'saved';
   }
 
   async function resumeDraft() {
@@ -423,6 +440,7 @@
     errors = Object.fromEntries(next.map((error) => [error.questionId, error.message]));
     if (!next[0]) return true;
 
+    shakeTick += 1;
     formError = $t('applications.public.check_form');
     await tick();
     const questionId = next[0].questionId;
@@ -539,6 +557,7 @@
         !consent.email.trim() ||
         !consent.phone.trim()
       ) {
+        shakeTick += 1;
         formError = $t('applications.public.consent_required');
         document.getElementById('guardian-name')?.focus();
         return;
@@ -697,14 +716,26 @@
           value={answers[question.id]?.text ?? ''}
           onValueChange={(value) => setText(question.id, value)}
         >
-          <div class="flex items-center gap-3">
+          <label
+            class="{choiceCardClass} {answers[question.id]?.text === 'yes' ? 'is-active' : ''}"
+            for="{question.id}-yes"
+          >
             <RadioGroup.Item value="yes" id="{question.id}-yes" class={choiceControlClass} />
-            <Field.Label for="{question.id}-yes" class={optionLabelClass}>{$t('applications.public.yes')}</Field.Label>
-          </div>
-          <div class="flex items-center gap-3">
+            <span class="{optionLabelClass} flex-1">{$t('applications.public.yes')}</span>
+            {#if answers[question.id]?.text === 'yes'}
+              <span class="er-check" aria-hidden="true">✓</span>
+            {/if}
+          </label>
+          <label
+            class="{choiceCardClass} {answers[question.id]?.text === 'no' ? 'is-active' : ''}"
+            for="{question.id}-no"
+          >
             <RadioGroup.Item value="no" id="{question.id}-no" class={choiceControlClass} />
-            <Field.Label for="{question.id}-no" class={optionLabelClass}>{$t('applications.public.no')}</Field.Label>
-          </div>
+            <span class="{optionLabelClass} flex-1">{$t('applications.public.no')}</span>
+            {#if answers[question.id]?.text === 'no'}
+              <span class="er-check" aria-hidden="true">✓</span>
+            {/if}
+          </label>
         </RadioGroup.Root>
       {:else if question.type === 'single_choice'}
         <RadioGroup.Root
@@ -715,13 +746,30 @@
           onValueChange={(value) => setText(question.id, value)}
         >
           {#each question.options as option (option)}
-            <div class="flex items-center gap-3">
+            <label
+              class="{choiceCardClass} {answers[question.id]?.text === option ? 'is-active' : ''}"
+              for="{question.id}-{option}"
+            >
               <RadioGroup.Item value={option} id="{question.id}-{option}" class={choiceControlClass} />
-              <Field.Label for="{question.id}-{option}" class={optionLabelClass}>{option}</Field.Label>
-            </div>
+              <span class="{optionLabelClass} flex-1">{option}</span>
+              {#if answers[question.id]?.text === option}
+                <span class="er-check" aria-hidden="true">✓</span>
+              {/if}
+            </label>
           {/each}
         </RadioGroup.Root>
       {:else if question.type === 'multi_choice'}
+        {@const selectedChoices = answers[question.id]?.choices ?? []}
+        {@const maxSelections = question.config?.maxSelections}
+        {#if maxSelections}
+          <div>
+            <p
+              class="er-count mb-1 inline-flex w-fit rounded-full bg-[#A5EBF3]/40 px-3 py-1 text-base font-semibold text-[#0D2A68]"
+            >
+              {$t('applications.public.selected_of', { count: selectedChoices.length, max: maxSelections })}
+            </p>
+          </div>
+        {/if}
         <div
           id={question.id}
           tabindex="-1"
@@ -730,8 +778,8 @@
           aria-describedby={errors[question.id] ? `${question.id}-error` : undefined}
         >
           {#each question.options as option (option)}
-            {@const selected = (answers[question.id]?.choices ?? []).includes(option)}
-            <div class="flex items-start gap-3">
+            {@const selected = selectedChoices.includes(option)}
+            <label class="{choiceCardClass} {selected ? 'is-active' : ''}" for="{question.id}-{option}">
               {#key `${question.id}-${option}-${selected}-${errors[question.id] ?? ''}-${choiceRejectTick}`}
                 <Checkbox
                   id="{question.id}-{option}"
@@ -740,8 +788,11 @@
                   onCheckedChange={(checked) => toggleChoice(question.id, option, checked === true)}
                 />
               {/key}
-              <Field.Label for="{question.id}-{option}" class={optionLabelClass}>{option}</Field.Label>
-            </div>
+              <span class="{optionLabelClass} flex-1">{option}</span>
+              {#if selected}
+                <span class="er-check" aria-hidden="true">✓</span>
+              {/if}
+            </label>
           {/each}
         </div>
       {:else if question.type === 'date'}
@@ -829,6 +880,13 @@
           {phase === 'unpublished' ? $t('applications.public.unpublished') : $t('applications.public.missing')}
         </h1>
       {:else if stepKey === 'done'}
+        <div class="er-done relative mb-6 flex justify-center">
+          <svg class="er-done-mark" viewBox="0 0 72 72" aria-hidden="true">
+            <circle cx="36" cy="36" r="30" fill="none" stroke="#0D2A68" stroke-width="3" />
+            <path d="M22 37.5 31.5 47 51 26" fill="none" stroke="#21C02B" stroke-width="4" stroke-linecap="round" />
+          </svg>
+          <span class="er-burst" aria-hidden="true"></span>
+        </div>
         <h1 bind:this={headingEl} tabindex="-1" class="text-3xl font-extrabold tracking-tight">
           {$t('applications.public.received')}
         </h1>
@@ -883,195 +941,204 @@
           </div>
         {/if}
       {:else if currentStep}
-        <p class="text-base font-medium text-[var(--landing-fg)]">
-          {$t('applications.public.step_progress', {
-            current: currentIndex + 1,
-            total: steps.length,
-            name: currentStep.title
-          })}
-        </p>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p class="text-base font-medium text-[var(--landing-fg)]">
+            {$t('applications.public.step_count', {
+              current: currentIndex + 1,
+              total: steps.length
+            })}
+          </p>
+          {#if autosaveState !== 'idle'}
+            <p class="flex items-center gap-2 text-base text-[var(--landing-fg-muted)]" role="status">
+              <span class="er-save-dot {autosaveState === 'saved' ? 'is-saved' : ''}" aria-hidden="true"></span>
+              {autosaveState === 'saving' ? $t('applications.public.saving') : $t('applications.public.saved')}
+            </p>
+          {/if}
+        </div>
         <p class="mt-1 text-base leading-relaxed text-[var(--landing-fg)]">{$t('applications.public.progress')}</p>
-        <ol class="mt-3 flex gap-1" aria-label={$t('applications.public.steps')}>
-          {#each steps as step, index (step.key)}
-            <li class="min-w-0 flex-1">
-              {#if index < currentIndex}
-                <button
-                  type="button"
-                  class="flex h-8 w-full items-center border-0 bg-transparent p-0"
-                  aria-label={step.title}
-                  onclick={() => goTo(step.key)}
-                >
-                  <span class="h-1.5 w-full rounded-full bg-[var(--landing-fg)]"></span>
-                </button>
-              {:else}
-                <span class="flex h-8 w-full items-center">
-                  <span
-                    class="block h-1.5 w-full rounded-full {index === currentIndex
-                      ? 'bg-[var(--landing-fg)]'
-                      : 'bg-[var(--landing-border-soft)]'}"
-                  ></span>
-                </span>
-              {/if}
-            </li>
-          {/each}
-        </ol>
-        <h1
-          bind:this={headingEl}
-          tabindex="-1"
-          class="mt-6 text-3xl font-extrabold tracking-tight outline-none"
-          aria-label={$t('applications.public.step_progress', {
-            current: currentIndex + 1,
-            total: steps.length,
-            name: currentStep.title
-          })}
+        <div
+          class="mt-3 h-2 overflow-hidden rounded-full bg-[var(--landing-border-soft)]"
+          role="progressbar"
+          aria-label={$t('applications.public.steps')}
+          aria-valuemin={1}
+          aria-valuemax={steps.length}
+          aria-valuenow={currentIndex + 1}
         >
-          {currentStep.title}
-        </h1>
-        {#if currentIndex === 0 && form.description}
-          <p class="mt-3 text-lg leading-relaxed text-[var(--landing-fg-muted)]">{form.description}</p>
-        {/if}
-        {#if currentIndex === 0 && showDataUse}
-          <p class="mt-4 rounded-lg border border-[var(--landing-border-soft)] p-5 text-base leading-relaxed">
-            {$t('applications.public.data_use')}
-          </p>
-        {/if}
-        {#if currentStep.kind === 'review'}
-          <p class="mt-3 text-lg leading-relaxed text-[var(--landing-fg-muted)]">
-            {$t('applications.public.review_intro')}
-          </p>
-          <div class="mt-8 flex flex-col gap-8">
-            {#each steps.filter((step) => step.kind !== 'review') as step (step.key)}
-              <section>
-                <div class="flex items-center justify-between gap-3">
-                  <h2 class="text-lg font-medium">{step.title}</h2>
-                  <Button type="button" variant="outline" class={actionButtonClass} onclick={() => goTo(step.key)}>
-                    {$t('applications.public.edit_step')}
-                  </Button>
-                </div>
-                {#if step.kind === 'guardian'}
-                  <dl class="mt-3 flex flex-col gap-3">
-                    <div>
-                      <dt class="text-[17px] font-semibold">{$t('applications.public.guardian_name')}</dt>
-                      <dd class="text-base leading-relaxed">{consent.guardianName}</dd>
-                    </div>
-                    <div>
-                      <dt class="text-[17px] font-semibold">{$t('applications.public.guardian_relationship')}</dt>
-                      <dd class="text-base leading-relaxed">{consent.relationship}</dd>
-                    </div>
-                    <div>
-                      <dt class="text-[17px] font-semibold">{$t('applications.public.guardian_email')}</dt>
-                      <dd class="text-base leading-relaxed">{consent.email}</dd>
-                    </div>
-                    <div>
-                      <dt class="text-[17px] font-semibold">{$t('applications.public.guardian_phone')}</dt>
-                      <dd class="text-base leading-relaxed">{consent.phone}</dd>
-                    </div>
-                  </dl>
-                {:else}
-                  <dl class="mt-3 flex flex-col gap-3">
-                    {#each questionsFor(step) as question (question.id)}
-                      <div>
-                        <dt class="text-[17px] font-semibold">{question.label}</dt>
-                        <dd class="text-base leading-relaxed whitespace-pre-wrap text-[var(--landing-fg-muted)]">
-                          {reviewValue(question)}
-                        </dd>
-                      </div>
-                    {/each}
-                  </dl>
-                {/if}
-              </section>
-            {/each}
-          </div>
-        {:else if currentStep.kind === 'guardian'}
-          <p class="mt-3 text-lg leading-relaxed text-[var(--landing-fg-muted)]">
-            {$t('applications.public.guardian_intro')}
-          </p>
-        {/if}
-        <form
-          class="mt-8 flex flex-col gap-7"
-          onsubmit={(event) => {
-            event.preventDefault();
-            void continueStep();
-          }}
-        >
-          {#if currentStep.kind === 'guardian'}
-            <Field.Group>
-              <Field.Field>
-                <Field.Label for="guardian-name" class={questionLabelClass}
-                  >{$t('applications.public.guardian_name')}</Field.Label
-                >
-                <Input
-                  id="guardian-name"
-                  class={controlClass}
-                  bind:value={consent.guardianName}
-                  oninput={scheduleSave}
-                  required
-                />
-              </Field.Field>
-              <Field.Field>
-                <Field.Label for="guardian-relationship" class={questionLabelClass}
-                  >{$t('applications.public.guardian_relationship')}</Field.Label
-                >
-                <Input
-                  id="guardian-relationship"
-                  class={controlClass}
-                  bind:value={consent.relationship}
-                  oninput={scheduleSave}
-                  required
-                />
-              </Field.Field>
-              <Field.Field>
-                <Field.Label for="guardian-email" class={questionLabelClass}
-                  >{$t('applications.public.guardian_email')}</Field.Label
-                >
-                <Input
-                  id="guardian-email"
-                  class={controlClass}
-                  type="email"
-                  bind:value={consent.email}
-                  oninput={scheduleSave}
-                  required
-                />
-              </Field.Field>
-              <Field.Field>
-                <Field.Label for="guardian-phone" class={questionLabelClass}
-                  >{$t('applications.public.guardian_phone')}</Field.Label
-                >
-                <Input
-                  id="guardian-phone"
-                  class={controlClass}
-                  type="tel"
-                  bind:value={consent.phone}
-                  oninput={scheduleSave}
-                  required
-                />
-              </Field.Field>
-            </Field.Group>
-          {:else}
-            {#each questionsFor(currentStep) as question (question.id)}
-              {@render questionField(question)}
-            {/each}
-          {/if}
-          {#if eligibilityMessage && currentStep.questionIds.some((id) => id === addressQuestion?.id)}
-            <p class="text-base leading-relaxed" role="status">{eligibilityMessage}</p>
-          {/if}
-          {#if formError}<p class={errorTextClass} role="alert">{formError}</p>{/if}
-          <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-            {#if currentIndex > 0}
-              <Button type="button" variant="outline" class={actionButtonClass} onclick={goBack}>
-                {$t('applications.public.back')}
-              </Button>
-            {/if}
-            <Button
-              type="submit"
-              class={actionButtonClass}
-              disabled={saving}
-              style="background-color: var(--landing-fg); color: var(--landing-bg);"
+          <div
+            class="er-progress h-full rounded-full bg-[#0D2A68]"
+            style="width: {((currentIndex + 1) / Math.max(steps.length, 1)) * 100}%;"
+          ></div>
+        </div>
+        {#key `${stepKey}-${shakeTick}`}
+          <div
+            class="er-step mt-6 {stepDirection === 'back' ? 'from-back' : 'from-next'} {shakeTick > 0
+              ? 'er-shake'
+              : ''}"
+          >
+            <h1
+              bind:this={headingEl}
+              tabindex="-1"
+              class="text-3xl font-extrabold tracking-tight outline-none"
+              aria-label={$t('applications.public.step_progress', {
+                current: currentIndex + 1,
+                total: steps.length,
+                name: currentStep.title
+              })}
             >
-              {currentStep.kind === 'review' ? $t('applications.public.submit') : $t('applications.public.next')}
-            </Button>
+              {currentStep.title}
+            </h1>
+            {#if currentIndex === 0 && form.description}
+              <p class="mt-3 text-lg leading-relaxed text-[var(--landing-fg-muted)]">{form.description}</p>
+            {/if}
+            {#if currentIndex === 0 && showDataUse}
+              <p class="mt-4 rounded-lg border border-[var(--landing-border-soft)] p-5 text-base leading-relaxed">
+                {$t('applications.public.data_use')}
+              </p>
+            {/if}
+            {#if currentStep.kind === 'review'}
+              <p class="mt-3 text-lg leading-relaxed text-[var(--landing-fg-muted)]">
+                {$t('applications.public.review_intro')}
+              </p>
+              <div class="mt-8 flex flex-col gap-8">
+                {#each steps.filter((step) => step.kind !== 'review') as step (step.key)}
+                  <section>
+                    <div class="flex items-center justify-between gap-3">
+                      <h2 class="text-lg font-medium">{step.title}</h2>
+                      <Button type="button" variant="outline" class={actionButtonClass} onclick={() => goTo(step.key)}>
+                        {$t('applications.public.edit_step')}
+                      </Button>
+                    </div>
+                    {#if step.kind === 'guardian'}
+                      <dl class="mt-3 flex flex-col gap-3">
+                        <div>
+                          <dt class="text-[17px] font-semibold">{$t('applications.public.guardian_name')}</dt>
+                          <dd class="text-base leading-relaxed">{consent.guardianName}</dd>
+                        </div>
+                        <div>
+                          <dt class="text-[17px] font-semibold">{$t('applications.public.guardian_relationship')}</dt>
+                          <dd class="text-base leading-relaxed">{consent.relationship}</dd>
+                        </div>
+                        <div>
+                          <dt class="text-[17px] font-semibold">{$t('applications.public.guardian_email')}</dt>
+                          <dd class="text-base leading-relaxed">{consent.email}</dd>
+                        </div>
+                        <div>
+                          <dt class="text-[17px] font-semibold">{$t('applications.public.guardian_phone')}</dt>
+                          <dd class="text-base leading-relaxed">{consent.phone}</dd>
+                        </div>
+                      </dl>
+                    {:else}
+                      <dl class="mt-3 flex flex-col gap-3">
+                        {#each questionsFor(step) as question (question.id)}
+                          <div>
+                            <dt class="text-[17px] font-semibold">{question.label}</dt>
+                            <dd class="text-base leading-relaxed whitespace-pre-wrap text-[var(--landing-fg-muted)]">
+                              {reviewValue(question)}
+                            </dd>
+                          </div>
+                        {/each}
+                      </dl>
+                    {/if}
+                  </section>
+                {/each}
+              </div>
+            {:else if currentStep.kind === 'guardian'}
+              <p class="mt-3 text-lg leading-relaxed text-[var(--landing-fg-muted)]">
+                {$t('applications.public.guardian_intro')}
+              </p>
+            {/if}
+            <form
+              class="mt-8 flex flex-col gap-7"
+              onsubmit={(event) => {
+                event.preventDefault();
+                void continueStep();
+              }}
+            >
+              {#if currentStep.kind === 'guardian'}
+                <Field.Group>
+                  <Field.Field>
+                    <Field.Label for="guardian-name" class={questionLabelClass}
+                      >{$t('applications.public.guardian_name')}</Field.Label
+                    >
+                    <Input
+                      id="guardian-name"
+                      class={controlClass}
+                      bind:value={consent.guardianName}
+                      oninput={scheduleSave}
+                      required
+                    />
+                  </Field.Field>
+                  <Field.Field>
+                    <Field.Label for="guardian-relationship" class={questionLabelClass}
+                      >{$t('applications.public.guardian_relationship')}</Field.Label
+                    >
+                    <Input
+                      id="guardian-relationship"
+                      class={controlClass}
+                      bind:value={consent.relationship}
+                      oninput={scheduleSave}
+                      required
+                    />
+                  </Field.Field>
+                  <Field.Field>
+                    <Field.Label for="guardian-email" class={questionLabelClass}
+                      >{$t('applications.public.guardian_email')}</Field.Label
+                    >
+                    <Input
+                      id="guardian-email"
+                      class={controlClass}
+                      type="email"
+                      bind:value={consent.email}
+                      oninput={scheduleSave}
+                      required
+                    />
+                  </Field.Field>
+                  <Field.Field>
+                    <Field.Label for="guardian-phone" class={questionLabelClass}
+                      >{$t('applications.public.guardian_phone')}</Field.Label
+                    >
+                    <Input
+                      id="guardian-phone"
+                      class={controlClass}
+                      type="tel"
+                      bind:value={consent.phone}
+                      oninput={scheduleSave}
+                      required
+                    />
+                  </Field.Field>
+                </Field.Group>
+              {:else}
+                {#each questionsFor(currentStep) as question (question.id)}
+                  {@render questionField(question)}
+                {/each}
+              {/if}
+              {#if eligibilityMessage && currentStep.questionIds.some((id) => id === addressQuestion?.id)}
+                <p class="text-base leading-relaxed" role="status">{eligibilityMessage}</p>
+              {/if}
+              {#if formError}<p class={errorTextClass} role="alert">{formError}</p>{/if}
+              <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                {#if currentIndex > 0}
+                  <Button type="button" variant="outline" class={actionButtonClass} onclick={goBack}>
+                    {$t('applications.public.back')}
+                  </Button>
+                {/if}
+                <Button
+                  type="submit"
+                  class={actionButtonClass}
+                  disabled={saving}
+                  style="background-color: var(--landing-fg); color: var(--landing-bg);"
+                >
+                  {#if saving}
+                    <span class="er-spin mr-2 inline-block size-4 rounded-full border-2 border-white/40 border-t-white"
+                    ></span>
+                  {/if}
+                  {currentStep.kind === 'review' ? $t('applications.public.submit') : $t('applications.public.next')}
+                  <span class="er-next-arrow ml-1 inline-block" aria-hidden="true">→</span>
+                </Button>
+              </div>
+            </form>
           </div>
-        </form>
+        {/key}
       {:else}
         <p class="text-base leading-relaxed text-[var(--landing-fg)]">{$t('applications.public.progress')}</p>
       {/if}
@@ -1079,3 +1146,192 @@
     <ScrollToTop label={$t('common.scroll_to_top')} />
   </div>
 </LandingThemeScope>
+
+<style>
+  .er-choice.is-active {
+    border-color: #0d2a68;
+    background: rgb(165 235 243 / 0.2);
+  }
+
+  .er-check {
+    display: inline-flex;
+    width: 1.25rem;
+    height: 1.25rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: #0d2a68;
+    color: white;
+    font-size: 0.75rem;
+    animation: er-pop 0.22s ease;
+  }
+
+  .er-progress {
+    transition: width 0.28s ease;
+  }
+
+  .er-step.from-next {
+    animation: er-slide-next 0.22s ease;
+  }
+
+  .er-step.from-back {
+    animation: er-slide-back 0.22s ease;
+  }
+
+  .er-shake {
+    animation: er-shake 0.28s ease;
+  }
+
+  .er-save-dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 9999px;
+    background: #ffb81f;
+    animation: er-pulse 1s ease infinite;
+  }
+
+  .er-save-dot.is-saved {
+    background: #21c02b;
+    animation: none;
+  }
+
+  .er-next:hover .er-next-arrow {
+    transform: translateX(4px);
+  }
+
+  .er-next-arrow {
+    transition: transform 0.18s ease;
+  }
+
+  .er-spin {
+    animation: er-spin 0.7s linear infinite;
+  }
+
+  .er-done-mark circle {
+    stroke-dasharray: 190;
+    stroke-dashoffset: 190;
+    animation: er-draw 0.6s ease forwards;
+  }
+
+  .er-done-mark path {
+    stroke-dasharray: 48;
+    stroke-dashoffset: 48;
+    animation: er-draw 0.4s ease 0.35s forwards;
+  }
+
+  .er-burst::before,
+  .er-burst::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle, #ffb81f 0 4px, transparent 5px) 18% 30% / 8px 8px no-repeat,
+      radial-gradient(circle, #1766d9 0 4px, transparent 5px) 78% 22% / 8px 8px no-repeat,
+      radial-gradient(circle, #21c02b 0 4px, transparent 5px) 82% 70% / 8px 8px no-repeat,
+      radial-gradient(circle, #5a01a7 0 4px, transparent 5px) 20% 74% / 8px 8px no-repeat,
+      radial-gradient(circle, #a5ebf3 0 4px, transparent 5px) 50% 12% / 8px 8px no-repeat,
+      radial-gradient(circle, #fb182d 0 3px, transparent 4px) 62% 82% / 7px 7px no-repeat,
+      radial-gradient(circle, #fd87bc 0 3px, transparent 4px) 36% 84% / 7px 7px no-repeat;
+    animation: er-burst 1s ease forwards;
+  }
+
+  @keyframes er-pop {
+    from {
+      transform: scale(0.4);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes er-slide-next {
+    from {
+      opacity: 0;
+      transform: translateX(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes er-slide-back {
+    from {
+      opacity: 0;
+      transform: translateX(-18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes er-shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    30% {
+      transform: translateX(-5px);
+    }
+    60% {
+      transform: translateX(5px);
+    }
+  }
+
+  @keyframes er-pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  @keyframes er-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes er-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes er-burst {
+    from {
+      opacity: 1;
+      transform: scale(0.6);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.25);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .er-check,
+    .er-progress,
+    .er-step,
+    .er-shake,
+    .er-save-dot,
+    .er-next-arrow,
+    .er-spin,
+    .er-done-mark circle,
+    .er-done-mark path,
+    .er-burst::before,
+    .er-burst::after {
+      animation: none;
+      transition: none;
+      transform: none;
+      opacity: 1;
+      stroke-dashoffset: 0;
+    }
+
+    .er-burst {
+      display: none;
+    }
+  }
+</style>
