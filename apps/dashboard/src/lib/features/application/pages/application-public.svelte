@@ -16,6 +16,7 @@
     applicationDraftHasContent,
     applicationQuestionVisible,
     displayApplicationAnswer,
+    toggleApplicationChoice,
     validateApplicationAnswers
   } from '@cio/utils/functions/application-answers';
   import {
@@ -43,6 +44,15 @@
 
   let { audience, siteName, orgName, accent, application }: Props = $props();
 
+  const questionLabelClass = 'text-[17px] font-semibold leading-snug';
+  const optionLabelClass = 'text-base font-medium leading-snug';
+  const helperTextClass = 'text-[15px] leading-relaxed text-[var(--landing-fg-muted)]';
+  const controlClass = 'h-11 text-base md:text-base';
+  const textareaClass = 'text-base md:text-base';
+  const choiceControlClass = 'size-5';
+  const errorTextClass = 'text-base text-red-700';
+  const actionButtonClass = 'h-10 px-4 text-base';
+
   let stepKey = $state('');
   let headingEl = $state<HTMLHeadingElement | null>(null);
   let eligibilityPassed = $state(false);
@@ -67,6 +77,7 @@
   let eligibilityMessage = $state('');
   let ineligibleReason = $state<'age' | 'ward'>('age');
   let interestSaved = $state(false);
+  let choiceRejectTick = $state(0);
 
   const form = $derived(application?.form ?? null);
   const pageTitle = $derived(
@@ -329,15 +340,20 @@
   function toggleChoice(questionId: string, option: string, checked: boolean) {
     const current = answers[questionId]?.choices ?? [];
     const question = form?.questions.find((item) => item.id === questionId);
-    const maxSelections = question?.config?.maxSelections;
-    if (checked && maxSelections && current.length >= maxSelections && !current.includes(option)) {
-      errors[questionId] = `Choose ${maxSelections} or fewer.`;
+    const next = toggleApplicationChoice({
+      current,
+      option,
+      checked,
+      maxSelections: question?.config?.maxSelections
+    });
+    if (next.error) {
+      errors[questionId] = next.error;
       formError = $t('applications.public.check_form');
+      choiceRejectTick += 1;
       return;
     }
 
-    const choices = checked ? [...current, option] : current.filter((item) => item !== option);
-    answers[questionId] = { ...answers[questionId], choices };
+    answers[questionId] = { ...answers[questionId], choices: next.choices };
     errors[questionId] = '';
     formError = '';
     scheduleSave();
@@ -650,22 +666,24 @@
       <div class="flex items-start gap-3">
         <Checkbox
           id={question.id}
+          class={choiceControlClass}
           checked={answers[question.id]?.checked === true}
           onCheckedChange={(checked) => setChecked(question.id, checked === true)}
           aria-invalid={Boolean(errors[question.id])}
         />
-        <Field.Label for={question.id}>{question.label}</Field.Label>
+        <Field.Label for={question.id} class={questionLabelClass}>{question.label}</Field.Label>
       </div>
     {:else}
-      <Field.Label for={question.id}>
+      <Field.Label for={question.id} class={questionLabelClass}>
         {question.label}{question.required ? '' : ` (${$t('applications.public.optional')})`}
       </Field.Label>
       {#if question.description}
-        <Field.Description id="{question.id}-help">{question.description}</Field.Description>
+        <Field.Description id="{question.id}-help" class={helperTextClass}>{question.description}</Field.Description>
       {/if}
       {#if question.type === 'long_text'}
         <Textarea
           id={question.id}
+          class={textareaClass}
           value={answers[question.id]?.text ?? ''}
           aria-describedby={question.description ? `${question.id}-help` : undefined}
           aria-invalid={Boolean(errors[question.id])}
@@ -675,51 +693,61 @@
         <RadioGroup.Root
           id={question.id}
           tabindex={-1}
+          class="gap-3"
           value={answers[question.id]?.text ?? ''}
           onValueChange={(value) => setText(question.id, value)}
         >
-          <div class="flex items-center gap-2">
-            <RadioGroup.Item value="yes" id="{question.id}-yes" />
-            <Field.Label for="{question.id}-yes">{$t('applications.public.yes')}</Field.Label>
+          <div class="flex items-center gap-3">
+            <RadioGroup.Item value="yes" id="{question.id}-yes" class={choiceControlClass} />
+            <Field.Label for="{question.id}-yes" class={optionLabelClass}>{$t('applications.public.yes')}</Field.Label>
           </div>
-          <div class="flex items-center gap-2">
-            <RadioGroup.Item value="no" id="{question.id}-no" />
-            <Field.Label for="{question.id}-no">{$t('applications.public.no')}</Field.Label>
+          <div class="flex items-center gap-3">
+            <RadioGroup.Item value="no" id="{question.id}-no" class={choiceControlClass} />
+            <Field.Label for="{question.id}-no" class={optionLabelClass}>{$t('applications.public.no')}</Field.Label>
           </div>
         </RadioGroup.Root>
       {:else if question.type === 'single_choice'}
         <RadioGroup.Root
           id={question.id}
           tabindex={-1}
+          class="gap-3"
           value={answers[question.id]?.text ?? ''}
           onValueChange={(value) => setText(question.id, value)}
         >
           {#each question.options as option (option)}
-            <div class="flex items-center gap-2">
-              <RadioGroup.Item value={option} id="{question.id}-{option}" />
-              <Field.Label for="{question.id}-{option}">{option}</Field.Label>
+            <div class="flex items-center gap-3">
+              <RadioGroup.Item value={option} id="{question.id}-{option}" class={choiceControlClass} />
+              <Field.Label for="{question.id}-{option}" class={optionLabelClass}>{option}</Field.Label>
             </div>
           {/each}
         </RadioGroup.Root>
       {:else if question.type === 'multi_choice'}
-        <div id={question.id} tabindex="-1" role="group" aria-invalid={Boolean(errors[question.id])}>
+        <div
+          id={question.id}
+          tabindex="-1"
+          role="group"
+          class="flex flex-col gap-3"
+          aria-describedby={errors[question.id] ? `${question.id}-error` : undefined}
+        >
           {#each question.options as option (option)}
             {@const selected = (answers[question.id]?.choices ?? []).includes(option)}
-            <div class="flex items-start gap-2">
-              {#key `${question.id}-${option}-${selected}-${errors[question.id] ?? ''}`}
+            <div class="flex items-start gap-3">
+              {#key `${question.id}-${option}-${selected}-${errors[question.id] ?? ''}-${choiceRejectTick}`}
                 <Checkbox
                   id="{question.id}-{option}"
+                  class={choiceControlClass}
                   checked={selected}
                   onCheckedChange={(checked) => toggleChoice(question.id, option, checked === true)}
                 />
               {/key}
-              <Field.Label for="{question.id}-{option}">{option}</Field.Label>
+              <Field.Label for="{question.id}-{option}" class={optionLabelClass}>{option}</Field.Label>
             </div>
           {/each}
         </div>
       {:else if question.type === 'date'}
         <Input
           id={question.id}
+          class={controlClass}
           type="date"
           value={answers[question.id]?.date ?? ''}
           aria-invalid={Boolean(errors[question.id])}
@@ -728,6 +756,7 @@
       {:else if question.type === 'file'}
         <Input
           id={question.id}
+          class="{controlClass} pt-2"
           type="file"
           accept="application/pdf,image/jpeg,image/png,image/webp"
           aria-invalid={Boolean(errors[question.id])}
@@ -737,11 +766,12 @@
           }}
         />
         {#each answers[question.id]?.documentIds ?? [] as documentId (documentId)}
-          <p class="text-sm">{fileNames[documentId] ?? $t('applications.public.file_ready')}</p>
+          <p class="text-base">{fileNames[documentId] ?? $t('applications.public.file_ready')}</p>
         {/each}
       {:else}
         <Input
           id={question.id}
+          class={controlClass}
           type={question.type === 'email' ? 'email' : question.type === 'phone' ? 'tel' : 'text'}
           value={answers[question.id]?.text ?? ''}
           aria-describedby={question.description ? `${question.id}-help` : undefined}
@@ -751,7 +781,7 @@
       {/if}
     {/if}
     {#if errors[question.id]}
-      <p id="{question.id}-error" class="text-sm text-red-700" role="alert">{errors[question.id]}</p>
+      <p id="{question.id}-error" class={errorTextClass} role="alert">{errors[question.id]}</p>
     {/if}
   </Field.Field>
 {/snippet}
@@ -778,19 +808,23 @@
     </header>
     <main class="mx-auto w-full max-w-2xl px-5 py-8 md:py-12">
       {#if phase === 'before_open'}
-        {#if form?.title}<p class="text-sm font-medium text-[var(--landing-fg-muted)]">{form.title}</p>{/if}
+        {#if form?.title}<p class="text-base font-medium text-[var(--landing-fg)]">{form.title}</p>{/if}
         <h1 class="mt-2 text-3xl font-extrabold tracking-tight">
           {form && new Date(form.opensAt).getTime() <= Date.now()
             ? $t('applications.public.apply_now')
             : $t('applications.public.open', { date: openDate })}
         </h1>
-        <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{$t('applications.public.closed_body')}</p>
+        <p class="mt-3 text-lg leading-relaxed text-[var(--landing-fg-muted)]">
+          {$t('applications.public.closed_body')}
+        </p>
       {:else if phase === 'closed'}
         <h1 class="text-3xl font-extrabold tracking-tight">{$t('applications.public.closed')}</h1>
-        <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{$t('applications.public.closed_body')}</p>
-        {#if form?.title}<p class="mt-2 text-sm text-[var(--landing-fg-muted)]">{form.title}</p>{/if}
+        <p class="mt-3 text-lg leading-relaxed text-[var(--landing-fg-muted)]">
+          {$t('applications.public.closed_body')}
+        </p>
+        {#if form?.title}<p class="mt-2 text-base text-[var(--landing-fg)]">{form.title}</p>{/if}
       {:else if phase !== 'open' || !form}
-        {#if form?.title}<p class="text-sm font-medium text-[var(--landing-fg-muted)]">{form.title}</p>{/if}
+        {#if form?.title}<p class="text-base font-medium text-[var(--landing-fg)]">{form.title}</p>{/if}
         <h1 class="mt-2 text-3xl font-extrabold tracking-tight">
           {phase === 'unpublished' ? $t('applications.public.unpublished') : $t('applications.public.missing')}
         </h1>
@@ -798,13 +832,13 @@
         <h1 bind:this={headingEl} tabindex="-1" class="text-3xl font-extrabold tracking-tight">
           {$t('applications.public.received')}
         </h1>
-        <p class="mt-3 text-base">{form.title}</p>
-        <p class="mt-4 text-base">
+        <p class="mt-3 text-lg leading-relaxed">{form.title}</p>
+        <p class="mt-4 text-base leading-relaxed">
           {$t('applications.public.reference')} <strong>{reference}</strong>
         </p>
-        <p class="mt-2 text-sm text-[var(--landing-fg-muted)]">{submittedOn}</p>
+        <p class="mt-2 text-base text-[var(--landing-fg)]">{submittedOn}</p>
         {#if emailSent}
-          <p class="mt-4 text-base">{$t('applications.public.email_sent')}</p>
+          <p class="mt-4 text-base leading-relaxed">{$t('applications.public.email_sent')}</p>
         {/if}
       {:else if stepKey === 'ineligible'}
         <h1 bind:this={headingEl} tabindex="-1" class="text-3xl font-extrabold tracking-tight">
@@ -815,40 +849,48 @@
         {#if interestSaved}
           <p class="mt-4 text-base" role="status">{$t('applications.public.eligibility_saved')}</p>
         {:else}
-          <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{$t('applications.public.eligibility_interest')}</p>
+          <p class="mt-3 text-lg leading-relaxed text-[var(--landing-fg-muted)]">
+            {$t('applications.public.eligibility_interest')}
+          </p>
           <Field.Group class="mt-8">
             <Field.Field>
-              <Field.Label for="interest-name">{$t('applications.public.interest_name')}</Field.Label>
-              <Input id="interest-name" bind:value={interest.name} />
+              <Field.Label for="interest-name" class={questionLabelClass}
+                >{$t('applications.public.interest_name')}</Field.Label
+              >
+              <Input id="interest-name" class={controlClass} bind:value={interest.name} />
             </Field.Field>
             <Field.Field>
-              <Field.Label for="interest-email">{$t('applications.public.interest_email')}</Field.Label>
-              <Input id="interest-email" type="email" bind:value={interest.email} />
+              <Field.Label for="interest-email" class={questionLabelClass}
+                >{$t('applications.public.interest_email')}</Field.Label
+              >
+              <Input id="interest-email" class={controlClass} type="email" bind:value={interest.email} />
             </Field.Field>
             <Field.Field>
-              <Field.Label for="interest-phone">{$t('applications.public.interest_phone')}</Field.Label>
-              <Input id="interest-phone" type="tel" bind:value={interest.phone} />
+              <Field.Label for="interest-phone" class={questionLabelClass}
+                >{$t('applications.public.interest_phone')}</Field.Label
+              >
+              <Input id="interest-phone" class={controlClass} type="tel" bind:value={interest.phone} />
             </Field.Field>
           </Field.Group>
-          {#if formError}<p class="mt-4 text-sm text-red-700" role="alert">{formError}</p>{/if}
+          {#if formError}<p class="mt-4 {errorTextClass}" role="alert">{formError}</p>{/if}
           <div class="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-            <Button type="button" variant="outline" size="sm" onclick={goBack}>
+            <Button type="button" variant="outline" class={actionButtonClass} onclick={goBack}>
               {$t('applications.public.back')}
             </Button>
-            <Button type="button" size="sm" disabled={saving} onclick={() => void saveInterest()}>
+            <Button type="button" class={actionButtonClass} disabled={saving} onclick={() => void saveInterest()}>
               {$t('applications.public.save_interest')}
             </Button>
           </div>
         {/if}
       {:else if currentStep}
-        <p class="text-sm font-medium text-[var(--landing-fg-muted)]">
+        <p class="text-base font-medium text-[var(--landing-fg)]">
           {$t('applications.public.step_progress', {
             current: currentIndex + 1,
             total: steps.length,
             name: currentStep.title
           })}
         </p>
-        <p class="mt-1 text-sm text-[var(--landing-fg-muted)]">{$t('applications.public.progress')}</p>
+        <p class="mt-1 text-base leading-relaxed text-[var(--landing-fg)]">{$t('applications.public.progress')}</p>
         <ol class="mt-3 flex gap-1" aria-label={$t('applications.public.steps')}>
           {#each steps as step, index (step.key)}
             <li class="min-w-0 flex-1">
@@ -886,49 +928,51 @@
           {currentStep.title}
         </h1>
         {#if currentIndex === 0 && form.description}
-          <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{form.description}</p>
+          <p class="mt-3 text-lg leading-relaxed text-[var(--landing-fg-muted)]">{form.description}</p>
         {/if}
         {#if currentIndex === 0 && showDataUse}
-          <p class="mt-4 rounded-lg border border-[var(--landing-border-soft)] p-4 text-sm">
+          <p class="mt-4 rounded-lg border border-[var(--landing-border-soft)] p-5 text-base leading-relaxed">
             {$t('applications.public.data_use')}
           </p>
         {/if}
         {#if currentStep.kind === 'review'}
-          <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{$t('applications.public.review_intro')}</p>
+          <p class="mt-3 text-lg leading-relaxed text-[var(--landing-fg-muted)]">
+            {$t('applications.public.review_intro')}
+          </p>
           <div class="mt-8 flex flex-col gap-8">
             {#each steps.filter((step) => step.kind !== 'review') as step (step.key)}
               <section>
                 <div class="flex items-center justify-between gap-3">
                   <h2 class="text-lg font-medium">{step.title}</h2>
-                  <Button type="button" variant="outline" size="sm" onclick={() => goTo(step.key)}>
+                  <Button type="button" variant="outline" class={actionButtonClass} onclick={() => goTo(step.key)}>
                     {$t('applications.public.edit_step')}
                   </Button>
                 </div>
                 {#if step.kind === 'guardian'}
                   <dl class="mt-3 flex flex-col gap-3">
                     <div>
-                      <dt class="font-medium">{$t('applications.public.guardian_name')}</dt>
-                      <dd class="text-sm">{consent.guardianName}</dd>
+                      <dt class="text-[17px] font-semibold">{$t('applications.public.guardian_name')}</dt>
+                      <dd class="text-base leading-relaxed">{consent.guardianName}</dd>
                     </div>
                     <div>
-                      <dt class="font-medium">{$t('applications.public.guardian_relationship')}</dt>
-                      <dd class="text-sm">{consent.relationship}</dd>
+                      <dt class="text-[17px] font-semibold">{$t('applications.public.guardian_relationship')}</dt>
+                      <dd class="text-base leading-relaxed">{consent.relationship}</dd>
                     </div>
                     <div>
-                      <dt class="font-medium">{$t('applications.public.guardian_email')}</dt>
-                      <dd class="text-sm">{consent.email}</dd>
+                      <dt class="text-[17px] font-semibold">{$t('applications.public.guardian_email')}</dt>
+                      <dd class="text-base leading-relaxed">{consent.email}</dd>
                     </div>
                     <div>
-                      <dt class="font-medium">{$t('applications.public.guardian_phone')}</dt>
-                      <dd class="text-sm">{consent.phone}</dd>
+                      <dt class="text-[17px] font-semibold">{$t('applications.public.guardian_phone')}</dt>
+                      <dd class="text-base leading-relaxed">{consent.phone}</dd>
                     </div>
                   </dl>
                 {:else}
                   <dl class="mt-3 flex flex-col gap-3">
                     {#each questionsFor(step) as question (question.id)}
                       <div>
-                        <dt class="font-medium">{question.label}</dt>
-                        <dd class="text-sm whitespace-pre-wrap text-[var(--landing-fg-muted)]">
+                        <dt class="text-[17px] font-semibold">{question.label}</dt>
+                        <dd class="text-base leading-relaxed whitespace-pre-wrap text-[var(--landing-fg-muted)]">
                           {reviewValue(question)}
                         </dd>
                       </div>
@@ -939,10 +983,12 @@
             {/each}
           </div>
         {:else if currentStep.kind === 'guardian'}
-          <p class="mt-3 text-base text-[var(--landing-fg-muted)]">{$t('applications.public.guardian_intro')}</p>
+          <p class="mt-3 text-lg leading-relaxed text-[var(--landing-fg-muted)]">
+            {$t('applications.public.guardian_intro')}
+          </p>
         {/if}
         <form
-          class="mt-8 flex flex-col gap-6"
+          class="mt-8 flex flex-col gap-7"
           onsubmit={(event) => {
             event.preventDefault();
             void continueStep();
@@ -951,20 +997,54 @@
           {#if currentStep.kind === 'guardian'}
             <Field.Group>
               <Field.Field>
-                <Field.Label for="guardian-name">{$t('applications.public.guardian_name')}</Field.Label>
-                <Input id="guardian-name" bind:value={consent.guardianName} oninput={scheduleSave} required />
+                <Field.Label for="guardian-name" class={questionLabelClass}
+                  >{$t('applications.public.guardian_name')}</Field.Label
+                >
+                <Input
+                  id="guardian-name"
+                  class={controlClass}
+                  bind:value={consent.guardianName}
+                  oninput={scheduleSave}
+                  required
+                />
               </Field.Field>
               <Field.Field>
-                <Field.Label for="guardian-relationship">{$t('applications.public.guardian_relationship')}</Field.Label>
-                <Input id="guardian-relationship" bind:value={consent.relationship} oninput={scheduleSave} required />
+                <Field.Label for="guardian-relationship" class={questionLabelClass}
+                  >{$t('applications.public.guardian_relationship')}</Field.Label
+                >
+                <Input
+                  id="guardian-relationship"
+                  class={controlClass}
+                  bind:value={consent.relationship}
+                  oninput={scheduleSave}
+                  required
+                />
               </Field.Field>
               <Field.Field>
-                <Field.Label for="guardian-email">{$t('applications.public.guardian_email')}</Field.Label>
-                <Input id="guardian-email" type="email" bind:value={consent.email} oninput={scheduleSave} required />
+                <Field.Label for="guardian-email" class={questionLabelClass}
+                  >{$t('applications.public.guardian_email')}</Field.Label
+                >
+                <Input
+                  id="guardian-email"
+                  class={controlClass}
+                  type="email"
+                  bind:value={consent.email}
+                  oninput={scheduleSave}
+                  required
+                />
               </Field.Field>
               <Field.Field>
-                <Field.Label for="guardian-phone">{$t('applications.public.guardian_phone')}</Field.Label>
-                <Input id="guardian-phone" type="tel" bind:value={consent.phone} oninput={scheduleSave} required />
+                <Field.Label for="guardian-phone" class={questionLabelClass}
+                  >{$t('applications.public.guardian_phone')}</Field.Label
+                >
+                <Input
+                  id="guardian-phone"
+                  class={controlClass}
+                  type="tel"
+                  bind:value={consent.phone}
+                  oninput={scheduleSave}
+                  required
+                />
               </Field.Field>
             </Field.Group>
           {:else}
@@ -973,18 +1053,18 @@
             {/each}
           {/if}
           {#if eligibilityMessage && currentStep.questionIds.some((id) => id === addressQuestion?.id)}
-            <p class="text-sm" role="status">{eligibilityMessage}</p>
+            <p class="text-base leading-relaxed" role="status">{eligibilityMessage}</p>
           {/if}
-          {#if formError}<p class="text-sm text-red-700" role="alert">{formError}</p>{/if}
+          {#if formError}<p class={errorTextClass} role="alert">{formError}</p>{/if}
           <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             {#if currentIndex > 0}
-              <Button type="button" variant="outline" size="sm" onclick={goBack}>
+              <Button type="button" variant="outline" class={actionButtonClass} onclick={goBack}>
                 {$t('applications.public.back')}
               </Button>
             {/if}
             <Button
               type="submit"
-              size="sm"
+              class={actionButtonClass}
               disabled={saving}
               style="background-color: var(--landing-fg); color: var(--landing-bg);"
             >
@@ -993,7 +1073,7 @@
           </div>
         </form>
       {:else}
-        <p class="text-sm text-[var(--landing-fg-muted)]">{$t('applications.public.progress')}</p>
+        <p class="text-base leading-relaxed text-[var(--landing-fg)]">{$t('applications.public.progress')}</p>
       {/if}
     </main>
     <ScrollToTop label={$t('common.scroll_to_top')} />

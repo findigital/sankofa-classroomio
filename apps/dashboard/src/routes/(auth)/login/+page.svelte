@@ -21,7 +21,7 @@
   import { buildOAuthAuthorizeUrl, isOAuthAuthorizationQuery } from '$features/oauth/utils/oauth-scopes';
   import { isGoogleAuthConfigured } from '$features/auth/utils/google-auth';
   import { onMount } from 'svelte';
-  import { isEastRiverSite } from '@cio/utils/constants/east-river-program';
+  import { EAST_RIVER_PROGRAM, isEastRiverSite } from '@cio/utils/constants/east-river-program';
 
   const eastRiverLogin = $derived(
     isEastRiverSite($currentOrg.siteName) || $currentOrg.name === 'Sankofa Futures' || $currentOrg.name === 'East River'
@@ -150,9 +150,7 @@
 </script>
 
 <svelte:head>
-  <title
-    >Welcome back to {eastRiverLogin ? 'East River Entrepreneur Fellowship' : $currentOrg.name || appBrandName()}</title
-  >
+  <title>Welcome back to {eastRiverLogin ? EAST_RIVER_PROGRAM.name : $currentOrg.name || appBrandName()}</title>
 </svelte:head>
 
 {#snippet getPasswordAuthAlternative()}
