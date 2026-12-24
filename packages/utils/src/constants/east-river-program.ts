@@ -89,6 +89,53 @@ export function eastRiverApplyBlurb(program: EastRiverProgramCopy = EAST_RIVER_P
   return `For ages 16 to 24. An ${program.length} fellowship, one Saturday a month in Ward 7.`;
 }
 
+export const EAST_RIVER_MARQUEE_ITEMS = [
+  'Build a real venture',
+  'Ages 16 to 24',
+  'Ward 7',
+  '11 months',
+  '$10,000 portfolio goal',
+  'One Saturday a month',
+  'Real mentors',
+  'Pitch day'
+] as const;
+
+export function eastRiverImpactStats(): {
+  label: string;
+  value: string;
+  countTo?: number;
+  prefix?: string;
+}[] {
+  return [
+    { label: 'Portfolio goal', value: '$10,000', countTo: 10000, prefix: '$' },
+    { label: 'Months', value: '11', countTo: 11 },
+    { label: 'Ages', value: '16 to 24' },
+    { label: 'Where', value: 'Ward 7' }
+  ];
+}
+
+export function eastRiverPathMilestones(): { title: string; description: string }[] {
+  return [
+    {
+      title: 'Launch',
+      description:
+        'Fellows begin the fellowship in Ward 7 and start building a venture that serves their community. The cohort meets one Saturday a month.'
+    },
+    {
+      title: 'Build',
+      description: 'Fellows develop the venture and learn the money skills that give it staying power.'
+    },
+    {
+      title: 'Invest & Certify',
+      description: 'Fellows work toward a $10,000 investment portfolio and earn industry certifications along the way.'
+    },
+    {
+      title: 'Pitch Day',
+      description: 'Fellows share the venture they built for their community in Ward 7.'
+    }
+  ];
+}
+
 export function eastRiverDossierStats(
   program: EastRiverProgramCopy = EAST_RIVER_PROGRAM
 ): { label: string; value: string }[] {

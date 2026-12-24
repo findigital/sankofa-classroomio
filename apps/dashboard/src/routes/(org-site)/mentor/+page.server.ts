@@ -1,6 +1,6 @@
 import { redirect } from '@sveltejs/kit';
 
-import { loadPublicApplication, publicAccent } from '$features/application/utils/load-public';
+import { loadPublicApplication } from '$features/application/utils/load-public';
 
 export const load = async ({ parent }) => {
   const { isOrgSite, org } = await parent();
@@ -11,7 +11,6 @@ export const load = async ({ parent }) => {
   return {
     siteName: org.siteName,
     orgName: org.name,
-    accent: publicAccent(org.theme),
     application
   };
 };

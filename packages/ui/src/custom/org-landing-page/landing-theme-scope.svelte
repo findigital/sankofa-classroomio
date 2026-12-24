@@ -18,6 +18,10 @@
 
   const style = $derived.by(() => {
     const base = themeStyle(theme);
+    if (theme === 'sankofa') {
+      return `${base}; --primary: #0D2A68; --primary-foreground: #FFFFFF; --ring: #0D2A68; --landing-accent: #1766D9; --landing-button-tertiary-fg: #1766D9; --landing-panel-bg-accent: #A5EBF3`;
+    }
+
     if (!accent || !/^#[0-9a-fA-F]{3,6}$/.test(accent)) return base;
 
     return `${base}; --landing-accent: ${accent}; --landing-button-tertiary-fg: ${accent}; --landing-panel-bg-accent: ${accent}`;

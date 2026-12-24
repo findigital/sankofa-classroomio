@@ -1145,7 +1145,7 @@ export function buildOrgLandingPageProps(
   return {
     orgName: org.name,
     logoUrl: landing.theme === 'sankofa' ? '/landing/partners/erfsc.png' : org.avatarUrl || undefined,
-    accent: landingAccentFromOrgTheme(org.theme),
+    accent: landing.theme === 'sankofa' ? undefined : landingAccentFromOrgTheme(org.theme),
     authAction,
     learnerAccount: options?.learnerAccount,
     ...landing,

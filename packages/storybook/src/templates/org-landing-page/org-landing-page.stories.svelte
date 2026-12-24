@@ -8,6 +8,7 @@
     eastRiverHeroSubheading,
     eastRiverLeaveWith,
     eastRiverPathDescription,
+    eastRiverPathMilestones,
     eastRiverPortfolioCard
   } from '@cio/utils/constants/east-river-program';
   import {
@@ -142,7 +143,7 @@
       enabled: true,
       heading: 'The path',
       description: eastRiverPathDescription(),
-      items: []
+      items: eastRiverPathMilestones()
     }}
     callout={{
       enabled: true,
