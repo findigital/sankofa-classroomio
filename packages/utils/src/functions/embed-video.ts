@@ -9,6 +9,9 @@ export function embeddableVideo(value: string | undefined): EmbeddableVideo {
   const trimmed = value?.trim() ?? '';
   if (!trimmed) return { kind: 'empty', src: '' };
 
+  const localFile = sameOriginVideoPath(trimmed);
+  if (localFile) return { kind: 'file', src: localFile };
+
   let url: URL;
   try {
     url = new URL(trimmed);
@@ -31,6 +34,17 @@ export function embeddableVideo(value: string | undefined): EmbeddableVideo {
   }
 
   return { kind: 'empty', src: '' };
+}
+
+function sameOriginVideoPath(value: string): string | undefined {
+  if (!value.startsWith('/') || value.startsWith('//') || value.includes('\\') || value.includes('..')) {
+    return undefined;
+  }
+
+  const pathOnly = value.split(/[?#]/)[0] ?? '';
+  if (!/\.(mp4|webm)$/i.test(pathOnly)) return undefined;
+
+  return value;
 }
 
 function youtubeId(url: URL): string {

@@ -150,6 +150,7 @@ export interface OrgLandingPageHero {
   };
   image?: string;
   videoUrl?: string;
+  videoPoster?: string;
   photos?: Array<{ src: string; alt: string }>;
   stats?: OrgLandingPageHeroStat[];
   /** Small kicker above the heading. Used by templates that render one (e.g. Tech). */

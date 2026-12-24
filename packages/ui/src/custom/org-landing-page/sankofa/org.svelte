@@ -134,6 +134,7 @@
     (partnerColumn?.links ?? []).filter((link) => !/erfsc|wdcep/i.test(`${link.image ?? ''} ${link.href}`))
   );
   const heroVideo = $derived(embeddableVideo(hero.videoUrl));
+  const heroPoster = $derived(hero.videoPoster?.trim() ?? '');
   const heroPhotos = $derived(hero.photos ?? []);
   const footerForRender = $derived(
     partnerColumn ? { ...footer, columns: footer.columns.filter((column) => column.id !== partnerColumn.id) } : footer
@@ -179,7 +180,7 @@
       <Hero {hero} markPath={!showPath} />
       <section class="ui:px-5 ui:pb-6 ui:md:px-8" aria-label="Fellowship video and photos">
         <div
-          class="ui:mx-auto ui:grid ui:max-w-[1180px] ui:gap-6 ui:lg:grid-cols-[minmax(0,1.4fr)_minmax(280px,0.8fr)]"
+          class="ui:mx-auto ui:grid ui:max-w-[1180px] ui:gap-6 ui:lg:grid-cols-[minmax(0,1.4fr)_minmax(280px,0.8fr)] ui:lg:items-stretch"
         >
           <div class="ui:overflow-hidden ui:rounded-2xl ui:bg-[var(--landing-card)]">
             {#if heroVideo.kind === 'youtube'}
@@ -187,22 +188,38 @@
                 class="ui:aspect-video ui:w-full"
                 src={heroVideo.src}
                 title="East River fellowship video"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowfullscreen
               ></iframe>
             {:else if heroVideo.kind === 'file'}
-              <video class="ui:aspect-video ui:w-full" controls src={heroVideo.src}></video>
+              <video
+                class="ui:aspect-video ui:h-full ui:w-full ui:object-cover"
+                controls
+                playsinline
+                preload="metadata"
+                poster={heroPoster || undefined}
+                src={heroVideo.src}
+                aria-label="East River fellowship video"
+              ></video>
             {:else}
               <div class="ui:flex ui:aspect-video ui:items-center ui:justify-center ui:p-6 ui:text-center">
                 <p class="ui:m-0 ui:text-sm ui:text-[var(--landing-fg-muted)]">Hero video coming soon</p>
               </div>
             {/if}
           </div>
-          <ul class="ui:m-0 ui:grid ui:list-none ui:gap-3 ui:p-0">
+          <ul
+            class="ui:m-0 ui:grid ui:list-none ui:grid-cols-2 ui:gap-3 ui:p-0 {heroPhotos.length > 0
+              ? 'ui:lg:h-full'
+              : ''}"
+          >
             {#if heroPhotos.length > 0}
               {#each heroPhotos as photo (photo.src)}
-                <li class="ui:overflow-hidden ui:rounded-2xl ui:bg-[var(--landing-card)]">
-                  <img src={photo.src} alt={photo.alt} class="ui:h-28 ui:w-full ui:object-cover" />
+                <li class="ui:min-h-0 ui:overflow-hidden ui:rounded-2xl ui:bg-[var(--landing-card)]">
+                  <img
+                    src={photo.src}
+                    alt={photo.alt}
+                    class="ui:aspect-[4/3] ui:h-full ui:w-full ui:object-cover ui:lg:aspect-auto"
+                  />
                 </li>
               {/each}
             {:else}
