@@ -68,6 +68,8 @@ export const JOB_NAMES = {
     earlyAdopterClaimReminder: 'early-adopter-claim-reminder',
     instanceTelemetry: 'instance-telemetry',
     webhookRetention: 'webhook-retention',
-    webhookSweep: 'webhook-sweep'
+    webhookSweep: 'webhook-sweep',
+    applicationDocumentRetention: 'application-document-retention',
+    applicationDocumentAddressCheck: 'application-document-address-check'
   }
 } as const;

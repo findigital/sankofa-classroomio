@@ -10,7 +10,8 @@
 
   let { hero, markPath = false }: Props = $props();
 
-  const displayFont = 'font-family: var(--landing-mono-family); letter-spacing: -0.04em;';
+  const displayFont =
+    'font-family: var(--landing-mono-family); letter-spacing: var(--landing-heading-tracking); font-weight: var(--landing-heading-weight);';
 
   const trimmedHeading = $derived(hero.heading.trim());
   const headingWords = $derived(trimmedHeading.split(/\s+/).filter(Boolean));
@@ -28,7 +29,7 @@
   const displayLine = $derived(subParts.length > 1 ? subParts[0].trim() : '');
   const bodyCopy = $derived((subParts.length > 1 ? subParts.slice(1).join('\n\n') : hero.subheading).trim());
 
-  const stats = $derived(hero.stats ?? []);
+  const stats = $derived((hero.stats ?? []).filter((stat) => stat.label.trim() && stat.value.trim()));
   const image = $derived(hero.image?.trim() ?? '');
   const featured = $derived(image ? undefined : stats[0]);
   const rowStats = $derived(image ? stats : stats.slice(1));
@@ -54,11 +55,12 @@
       {/if}
 
       <h1
-        class="ui:m-0 ui:max-w-[11em] ui:text-[clamp(2.7rem,6.4vw,5.4rem)] ui:leading-[0.92] ui:font-semibold ui:text-[var(--landing-fg)]"
+        class="ui:m-0 ui:max-w-[11em] ui:text-[clamp(2.7rem,6.4vw,5.4rem)] ui:leading-[0.92] ui:text-[var(--landing-fg)]"
         style={displayFont}
       >
         {headingLead}{#if accentWord}<span
-            class="ui:ml-[0.2em] ui:font-medium ui:italic ui:text-[var(--landing-accent)]">{accentWord}</span
+            class="ui:ml-[0.2em] ui:font-medium ui:italic ui:text-[var(--landing-accent)]"
+            style="font-family: Fraunces, ui-serif, Georgia, serif;">{accentWord}</span
           >{/if}
         {#if displayLine}
           <span class="ui:mt-1 ui:block">{displayLine}</span>
@@ -95,8 +97,8 @@
       <div
         class="ui:relative ui:min-h-[280px] ui:overflow-hidden ui:rounded-3xl ui:text-[var(--landing-bg)]"
         style="background:
-          radial-gradient(120% 90% at 100% 0%, oklch(0.48 0.12 160 / 0.85), transparent 58%),
-          radial-gradient(90% 80% at 0% 100%, oklch(0.72 0.14 78 / 0.45), transparent 55%),
+          radial-gradient(120% 90% at 100% 0%, rgb(23 102 217 / 0.85), transparent 58%),
+          radial-gradient(90% 80% at 0% 100%, rgb(165 235 243 / 0.45), transparent 55%),
           var(--landing-fg);"
       >
         {#if image}
@@ -110,7 +112,7 @@
           >
             <div>
               <p class="ui:m-0 ui:text-[11px] ui:font-medium ui:tracking-[0.16em] ui:uppercase">{featured.label}</p>
-              <p class="ui:m-0 ui:mt-3 ui:text-5xl ui:leading-none ui:font-semibold ui:md:text-6xl" style={displayFont}>
+              <p class="ui:m-0 ui:mt-3 ui:text-5xl ui:leading-none ui:md:text-6xl" style={displayFont}>
                 {featured.value}
               </p>
             </div>
@@ -146,7 +148,7 @@
         {#each rowStats as stat (stat.label + stat.value)}
           <div>
             <dd
-              class="ui:m-0 ui:text-4xl ui:leading-none ui:font-semibold ui:text-[var(--landing-fg)] ui:md:text-5xl"
+              class="ui:m-0 ui:text-4xl ui:leading-none ui:text-[var(--landing-fg)] ui:md:text-5xl"
               style={displayFont}
             >
               {stat.value}

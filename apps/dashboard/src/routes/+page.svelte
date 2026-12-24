@@ -19,14 +19,27 @@
   import { t } from '$lib/utils/functions/translations';
   import { resolveOrgLandingAuthAction } from '$features/org/utils/org-landing-auth-action';
   import { resolveOrgLandingLearnerAccount } from '$features/org/utils/org-landing-learner-account';
+  import {
+    EAST_RIVER_PROGRAM,
+    eastRiverHeroSubheading,
+    isEastRiverSite
+  } from '@cio/utils/constants/east-river-program';
   import { appBrandName, defaultDocumentTitle, supportEmail } from '$lib/utils/functions/brand';
-  import SourceOffer from '$features/ui/source-offer.svelte';
 
   let { data } = $props();
 
   const hasSetupError = $derived(!appInitApi.loading && !!appInitApi.error);
 
-  const pageTitle = $derived(data.isOrgSite && data.org ? data.org.name : defaultDocumentTitle());
+  const pageTitle = $derived(
+    data.isOrgSite && data.org
+      ? isEastRiverSite(data.org.siteName)
+        ? EAST_RIVER_PROGRAM.name
+        : data.org.name
+      : defaultDocumentTitle()
+  );
+  const pageDescription = $derived(
+    data.isOrgSite && isEastRiverSite(data.org?.siteName) ? eastRiverHeroSubheading() : ''
+  );
   const helpAddress = $derived(supportEmail());
 
   const authAction = $derived(
@@ -88,12 +101,14 @@
 
 <svelte:head>
   <title>{pageTitle}</title>
+  {#if pageDescription}
+    <meta name="description" content={pageDescription} />
+  {/if}
 </svelte:head>
 
 {#if data.isOrgSite && data.org}
   {#if ThemeComponent && landingPageProps}
     <ThemeComponent {...landingPageProps} />
-    <SourceOffer class="py-2 text-[11px] opacity-70" />
   {/if}
 {:else if hasSetupError}
   <Empty

@@ -13,6 +13,7 @@
   import Footer from './footer.svelte';
   import CourseCard from './course-card.svelte';
   import { isAuthEntryHref } from './auth-href';
+  import { embeddableVideo } from '@cio/utils/functions/embed-video';
 
   let {
     orgName,
@@ -32,10 +33,12 @@
     labels,
     learnerAccount,
     highlights,
-    audiences
+    audiences,
+    accent
   }: OrgLandingPageProps = $props();
 
-  const displayFont = 'font-family: var(--landing-mono-family); letter-spacing: -0.035em;';
+  const displayFont =
+    'font-family: var(--landing-mono-family); letter-spacing: var(--landing-heading-tracking); font-weight: var(--landing-heading-weight);';
   const focus =
     'ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-[var(--landing-fg)]';
 
@@ -109,7 +112,7 @@
       apply,
       'apply',
       labels?.futureFellowsLabel || 'Future fellows',
-      labels?.applyPendingLabel || "Applications aren't open yet."
+      labels?.applyPendingLabel || "Applications aren't open yet. Check back soon."
     );
     const mentorCard = audienceCard(
       mentor,
@@ -124,6 +127,14 @@
   });
 
   const partnerColumn = $derived(footer.columns.find((column) => /^partners?$/i.test(column.heading.trim())));
+  const primaryPartners = $derived(
+    (partnerColumn?.links ?? []).filter((link) => /erfsc|wdcep/i.test(`${link.image ?? ''} ${link.href}`))
+  );
+  const backerPartners = $derived(
+    (partnerColumn?.links ?? []).filter((link) => !/erfsc|wdcep/i.test(`${link.image ?? ''} ${link.href}`))
+  );
+  const heroVideo = $derived(embeddableVideo(hero.videoUrl));
+  const heroPhotos = $derived(hero.photos ?? []);
   const footerForRender = $derived(
     partnerColumn ? { ...footer, columns: footer.columns.filter((column) => column.id !== partnerColumn.id) } : footer
   );
@@ -131,7 +142,13 @@
   const pathItems = $derived(
     highlights && highlights.enabled !== false ? highlights.items.filter((item) => item.title.trim()) : []
   );
-  const showPath = $derived(pathItems.length > 0);
+  const showPath = $derived(
+    Boolean(
+      highlights &&
+        highlights.enabled !== false &&
+        (highlights.heading.trim() || highlights.description?.trim() || pathItems.length > 0)
+    )
+  );
   const showLinks = $derived(Boolean(links && links.enabled !== false && links.cards.length > 0));
   const showCallout = $derived(
     Boolean(callout && callout.enabled !== false && (callout.heading || callout.description))
@@ -155,11 +172,51 @@
 
 <Fonts />
 
-<LandingThemeScope theme="sankofa" class="ui:font-sans">
-  <div style="font-family: Inter, ui-sans-serif, system-ui, sans-serif;">
+<LandingThemeScope theme="sankofa" {accent} class="ui:font-sans">
+  <div style="font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif; font-weight: 400;">
     <Nav {orgName} {logoUrl} navItems={headerNav} {authAction} {learnerAccount} {labels} />
     <main>
       <Hero {hero} markPath={!showPath} />
+      <section class="ui:px-5 ui:pb-6 ui:md:px-8" aria-label="Fellowship video and photos">
+        <div
+          class="ui:mx-auto ui:grid ui:max-w-[1180px] ui:gap-6 ui:lg:grid-cols-[minmax(0,1.4fr)_minmax(280px,0.8fr)]"
+        >
+          <div class="ui:overflow-hidden ui:rounded-2xl ui:bg-[var(--landing-card)]">
+            {#if heroVideo.kind === 'youtube'}
+              <iframe
+                class="ui:aspect-video ui:w-full"
+                src={heroVideo.src}
+                title="East River fellowship video"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+              ></iframe>
+            {:else if heroVideo.kind === 'file'}
+              <video class="ui:aspect-video ui:w-full" controls src={heroVideo.src}></video>
+            {:else}
+              <div class="ui:flex ui:aspect-video ui:items-center ui:justify-center ui:p-6 ui:text-center">
+                <p class="ui:m-0 ui:text-sm ui:text-[var(--landing-fg-muted)]">Hero video coming soon</p>
+              </div>
+            {/if}
+          </div>
+          <ul class="ui:m-0 ui:grid ui:list-none ui:gap-3 ui:p-0">
+            {#if heroPhotos.length > 0}
+              {#each heroPhotos as photo (photo.src)}
+                <li class="ui:overflow-hidden ui:rounded-2xl ui:bg-[var(--landing-card)]">
+                  <img src={photo.src} alt={photo.alt} class="ui:h-28 ui:w-full ui:object-cover" />
+                </li>
+              {/each}
+            {:else}
+              {#each ['Mentors working with fellows', 'A Saturday session', 'Fellows building in Ward 7'] as label (label)}
+                <li
+                  class="ui:flex ui:h-28 ui:items-center ui:justify-center ui:rounded-2xl ui:bg-[var(--landing-card)] ui:px-4 ui:text-center ui:text-sm ui:text-[var(--landing-fg-muted)]"
+                >
+                  {label}
+                </li>
+              {/each}
+            {/if}
+          </ul>
+        </div>
+      </section>
 
       {#if showLinks && links}
         <EditableLandingSection sectionKey="links">
@@ -168,7 +225,7 @@
               <div class="ui:max-w-2xl">
                 <h2
                   id="sankofa-links-heading"
-                  class="ui:m-0 ui:text-4xl ui:leading-[1.05] ui:font-medium ui:text-[var(--landing-fg)] ui:md:text-5xl"
+                  class="ui:m-0 ui:text-4xl ui:leading-[1.05] ui:[font-weight:var(--landing-heading-weight)] ui:text-[var(--landing-fg)] ui:md:text-5xl"
                   style={displayFont}
                 >
                   {links.heading}
@@ -186,11 +243,14 @@
                       href={safeHref(card.href)}
                       class="ui:flex ui:h-full ui:flex-col ui:rounded-2xl ui:border ui:border-[var(--landing-border)] ui:bg-[var(--landing-card)] ui:p-6 ui:no-underline ui:text-[var(--landing-fg)] ui:transition-colors ui:hover:border-[var(--landing-accent)] {focus}"
                     >
-                      <span class="ui:text-[11px] ui:font-medium ui:tracking-[0.16em] ui:text-[var(--landing-accent)]">
+                      <span
+                        class="ui:text-[11px] ui:font-semibold ui:tracking-[0.16em] ui:text-[var(--landing-accent)]"
+                      >
                         {String(index + 1).padStart(2, '0')}
                       </span>
-                      <span class="ui:mt-4 ui:text-2xl ui:leading-tight ui:font-medium" style={displayFont}
-                        >{card.title}</span
+                      <span
+                        class="ui:mt-4 ui:text-2xl ui:leading-tight ui:[font-weight:var(--landing-heading-weight)]"
+                        style={displayFont}>{card.title}</span
                       >
                       {#if card.description?.trim()}
                         <span class="ui:mt-3 ui:text-sm ui:leading-relaxed ui:text-[var(--landing-fg-muted)]"
@@ -216,7 +276,7 @@
             <div class="ui:mx-auto ui:max-w-[1180px]">
               <h2
                 id="sankofa-partners-heading"
-                class="ui:m-0 ui:text-4xl ui:leading-[1.05] ui:font-medium ui:md:text-5xl"
+                class="ui:m-0 ui:text-4xl ui:leading-[1.05] ui:[font-weight:var(--landing-heading-weight)] ui:md:text-5xl"
                 style={displayFont}
               >
                 {partnerColumn.heading}
@@ -228,30 +288,63 @@
                   {partnerColumn.description}
                 </p>
               {/if}
-              <ul class="ui:mt-8 ui:grid ui:list-none ui:gap-3 ui:p-0 ui:sm:grid-cols-2 ui:lg:grid-cols-5">
-                {#each partnerColumn.links as link (link.id)}
+              <ul class="ui:mt-8 ui:grid ui:list-none ui:gap-3 ui:p-0 ui:sm:grid-cols-2">
+                {#each primaryPartners.length > 0 ? primaryPartners : partnerColumn.links as link (link.id)}
                   {@const src = logoSrc(link.image)}
                   <li>
                     <a
                       href={safeHref(link.href)}
-                      class="ui:flex ui:h-28 ui:items-center ui:justify-center ui:rounded-2xl ui:bg-[var(--landing-card)] ui:px-4 ui:py-4 ui:text-[var(--landing-fg)] ui:no-underline {focus}"
+                      class="ui:flex ui:h-36 ui:items-center ui:justify-center ui:rounded-2xl ui:bg-[var(--landing-card)] ui:px-6 ui:py-5 ui:text-[var(--landing-fg)] ui:no-underline {focus}"
                     >
                       {#if src && !brokenLogos.has(link.id)}
                         <img
                           {src}
                           alt={link.label}
-                          class="ui:h-10 ui:w-auto ui:max-w-full ui:object-contain"
+                          class="ui:h-16 ui:w-auto ui:max-w-full ui:object-contain"
                           onerror={() => brokenLogos.add(link.id)}
                         />
                       {:else}
-                        <span class="ui:text-center ui:text-lg ui:leading-snug ui:font-medium" style={displayFont}
-                          >{link.label}</span
+                        <span
+                          class="ui:text-center ui:text-lg ui:leading-snug ui:[font-weight:var(--landing-heading-weight)]"
+                          style={displayFont}>{link.label}</span
                         >
                       {/if}
                     </a>
                   </li>
                 {/each}
               </ul>
+              {#if primaryPartners.length > 0 && backerPartners.length > 0}
+                <h3
+                  class="ui:mt-8 ui:mb-3 ui:text-sm ui:font-semibold ui:tracking-[0.14em] ui:text-[var(--landing-fg-muted)] ui:uppercase"
+                >
+                  Builders and backers
+                </h3>
+                <ul class="ui:grid ui:list-none ui:gap-3 ui:p-0 ui:sm:grid-cols-3">
+                  {#each backerPartners as link (link.id)}
+                    {@const src = logoSrc(link.image)}
+                    <li>
+                      <a
+                        href={safeHref(link.href)}
+                        class="ui:flex ui:h-20 ui:items-center ui:justify-center ui:rounded-2xl ui:bg-[var(--landing-card)] ui:px-4 ui:py-3 ui:text-[var(--landing-fg)] ui:no-underline {focus}"
+                      >
+                        {#if src && !brokenLogos.has(link.id)}
+                          <img
+                            {src}
+                            alt={link.label}
+                            class="ui:h-8 ui:w-auto ui:max-w-full ui:object-contain"
+                            onerror={() => brokenLogos.add(link.id)}
+                          />
+                        {:else}
+                          <span
+                            class="ui:text-center ui:text-sm ui:[font-weight:var(--landing-heading-weight)]"
+                            style={displayFont}>{link.label}</span
+                          >
+                        {/if}
+                      </a>
+                    </li>
+                  {/each}
+                </ul>
+              {/if}
             </div>
           </section>
         </EditableLandingSection>
@@ -268,7 +361,7 @@
               <div class="ui:max-w-2xl">
                 <h2
                   id="sankofa-path-heading"
-                  class="ui:m-0 ui:text-4xl ui:leading-[1.05] ui:font-medium ui:md:text-5xl"
+                  class="ui:m-0 ui:text-4xl ui:leading-[1.05] ui:[font-weight:var(--landing-heading-weight)] ui:md:text-5xl"
                   style={displayFont}
                 >
                   {highlights.heading}
@@ -279,27 +372,32 @@
                   </p>
                 {/if}
               </div>
-              <ol class="ui:mt-10 ui:grid ui:list-none ui:gap-4 ui:p-0 ui:md:grid-cols-2 ui:xl:grid-cols-3">
-                {#each pathItems as item, index (item.title)}
-                  <li
-                    class="ui:rounded-2xl ui:border ui:border-[var(--landing-border)] ui:bg-[var(--landing-card)] ui:p-6"
-                  >
-                    <p
-                      class="ui:m-0 ui:text-[11px] ui:font-semibold ui:tracking-[0.16em] ui:text-[var(--landing-accent)] ui:uppercase"
+              {#if pathItems.length > 0}
+                <ol class="ui:mt-10 ui:grid ui:list-none ui:gap-4 ui:p-0 ui:md:grid-cols-2 ui:xl:grid-cols-3">
+                  {#each pathItems as item, index (item.title)}
+                    <li
+                      class="ui:rounded-2xl ui:border ui:border-[var(--landing-border)] ui:bg-[var(--landing-card)] ui:p-6"
                     >
-                      {String(index + 1).padStart(2, '0')}
-                    </p>
-                    <h3 class="ui:mt-3 ui:mb-0 ui:text-2xl ui:leading-tight ui:font-medium" style={displayFont}>
-                      {item.title}
-                    </h3>
-                    {#if item.description?.trim()}
-                      <p class="ui:mt-3 ui:mb-0 ui:text-sm ui:leading-relaxed ui:text-[var(--landing-fg-muted)]">
-                        {item.description}
+                      <p
+                        class="ui:m-0 ui:text-[11px] ui:font-semibold ui:tracking-[0.16em] ui:text-[var(--landing-accent)] ui:uppercase"
+                      >
+                        {String(index + 1).padStart(2, '0')}
                       </p>
-                    {/if}
-                  </li>
-                {/each}
-              </ol>
+                      <h3
+                        class="ui:mt-3 ui:mb-0 ui:text-2xl ui:leading-tight ui:[font-weight:var(--landing-heading-weight)]"
+                        style={displayFont}
+                      >
+                        {item.title}
+                      </h3>
+                      {#if item.description?.trim()}
+                        <p class="ui:mt-3 ui:mb-0 ui:text-sm ui:leading-relaxed ui:text-[var(--landing-fg-muted)]">
+                          {item.description}
+                        </p>
+                      {/if}
+                    </li>
+                  {/each}
+                </ol>
+              {/if}
             </div>
           </section>
         </EditableLandingSection>
@@ -317,7 +415,7 @@
             <div class="ui:mx-auto ui:max-w-[760px]">
               <h2
                 id="sankofa-about-heading"
-                class="ui:m-0 ui:text-4xl ui:leading-[1.08] ui:font-medium ui:md:text-6xl"
+                class="ui:m-0 ui:text-4xl ui:leading-[1.08] ui:[font-weight:var(--landing-heading-weight)] ui:md:text-6xl"
                 style={displayFont}
               >
                 {callout.heading}
@@ -330,16 +428,12 @@
                 </p>
               {/if}
               {#if callout.quote?.trim()}
-                <figure class="ui:mt-8 ui:border-l-2 ui:border-[var(--landing-accent)] ui:pl-5">
-                  <blockquote class="ui:m-0 ui:text-xl ui:leading-snug ui:font-medium" style={displayFont}>
-                    {callout.quote}
-                  </blockquote>
-                  {#if callout.quoteAttribution?.trim()}
-                    <figcaption class="ui:mt-3 ui:text-sm ui:text-[var(--landing-fg-muted)]">
-                      {callout.quoteAttribution}
-                    </figcaption>
-                  {/if}
-                </figure>
+                <p
+                  class="ui:mt-8 ui:mb-0 ui:text-xl ui:leading-snug ui:[font-weight:var(--landing-heading-weight)]"
+                  style={displayFont}
+                >
+                  {callout.quote}
+                </p>
               {/if}
               {#if showCalloutAction}
                 <div class="ui:mt-8">
@@ -366,7 +460,7 @@
             <div class="ui:mx-auto ui:max-w-[1180px]">
               <h2
                 id="sankofa-join-heading"
-                class="ui:m-0 ui:text-4xl ui:leading-[1.05] ui:font-medium ui:md:text-5xl"
+                class="ui:m-0 ui:text-4xl ui:leading-[1.05] ui:[font-weight:var(--landing-heading-weight)] ui:md:text-5xl"
                 style={displayFont}
               >
                 {labels?.audiencesHeading || 'Get involved'}
@@ -382,7 +476,10 @@
                     >
                       {card.eyebrow}
                     </p>
-                    <h3 class="ui:mt-3 ui:mb-0 ui:text-3xl ui:leading-tight ui:font-medium" style={displayFont}>
+                    <h3
+                      class="ui:mt-3 ui:mb-0 ui:text-3xl ui:leading-tight ui:[font-weight:var(--landing-heading-weight)]"
+                      style={displayFont}
+                    >
                       {card.title}
                     </h3>
                     <p class="ui:mt-3 ui:mb-0 ui:text-base ui:leading-relaxed ui:text-[var(--landing-fg-muted)]">
@@ -413,7 +510,7 @@
               <div class="ui:mb-8 ui:flex ui:flex-col ui:gap-4 ui:md:flex-row ui:md:items-end ui:md:justify-between">
                 <h2
                   id="sankofa-courses-heading"
-                  class="ui:m-0 ui:text-4xl ui:leading-tight ui:font-medium"
+                  class="ui:m-0 ui:text-4xl ui:leading-tight ui:[font-weight:var(--landing-heading-weight)]"
                   style={displayFont}
                 >
                   {labels?.catalogHeading ?? 'Courses'}

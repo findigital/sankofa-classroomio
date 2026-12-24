@@ -3,6 +3,7 @@
   import { safeHref } from '../safe-href';
   import EditableLandingSection from '../editable-section.svelte';
   import FooterSocialIcon from '../footer-social-icon.svelte';
+  import { Wordmark } from '../../wordmark';
 
   interface Props {
     orgName: string;
@@ -12,7 +13,8 @@
 
   let { orgName, logoUrl, footer }: Props = $props();
 
-  const displayFont = 'font-family: var(--landing-mono-family); letter-spacing: -0.035em;';
+  const displayFont =
+    'font-family: var(--landing-mono-family); letter-spacing: var(--landing-heading-tracking); font-weight: var(--landing-heading-weight);';
   const focus =
     'ui:rounded-sm ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-[var(--landing-bg)]';
 
@@ -34,16 +36,10 @@
             href="/"
             class="ui:inline-flex ui:items-center ui:gap-3 ui:no-underline ui:text-[var(--landing-bg)] {focus}"
           >
-            {#if logoUrl}
-              <img src={logoUrl} alt="" class="ui:h-8 ui:w-8 ui:rounded-full ui:object-cover" />
-            {/if}
-            <span class="ui:text-xs ui:font-semibold ui:tracking-[0.16em] ui:uppercase">{orgName}</span>
+            <Wordmark name={orgName} {logoUrl} class="ui:text-xs ui:uppercase ui:tracking-[0.16em]" />
           </a>
           {#if tagline}
-            <p
-              class="ui:mt-5 ui:max-w-[12em] ui:text-4xl ui:leading-[1.05] ui:font-medium ui:md:text-5xl"
-              style={displayFont}
-            >
+            <p class="ui:mt-5 ui:max-w-[12em] ui:text-4xl ui:leading-[1.05] ui:md:text-5xl" style={displayFont}>
               {tagline}
             </p>
           {/if}

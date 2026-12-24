@@ -19,7 +19,7 @@ The script pulls and starts: **postgres**, **redis**, **storage** (SeaweedFS obj
 
 It auto-generates secure values for `PRIVATE_SERVER_KEY` and `BETTER_AUTH_SECRET` when they are missing or left at placeholders, and randomizes the object-storage credentials on first provision.
 
-> **The jobs worker is required, not optional.** Without it, video processing, captions/transcription, AI course generation, and most emails are enqueued in Redis but never run: uploads stay stuck "processing" with no error. See [Background Jobs Worker](#background-jobs-worker) below.
+> **The jobs worker is required, not optional.** Without it, video processing, captions/transcription, AI course generation, most emails, application document retention, and proof-of-address checks are enqueued in Redis but never run: uploads stay stuck "processing" with no error, and an address check stays on Checking. See [Background Jobs Worker](#background-jobs-worker) below.
 
 ## Run from Pre-built Images (no build)
 
@@ -195,7 +195,7 @@ asynchronously:
 - **Transcription / captions:** via OpenAI Whisper (needs `OPENAI_API_KEY`)
 - **AI course generation:** the "generate a course with AI" agent
 - **Emails:** invites, notifications, and other non-auth emails
-- **Maintenance:** periodic cleanup
+- **Maintenance:** periodic cleanup, including deletion of uploaded application documents 90 days after submission, and on-demand proof-of-address checks for new applications
 
 It shares Redis and the database with the API. It is started automatically by the full-stack
 script. If it is not running, jobs accumulate in Redis and silently never complete.
