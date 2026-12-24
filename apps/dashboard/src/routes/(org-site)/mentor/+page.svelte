@@ -4,10 +4,4 @@
   let { data } = $props();
 </script>
 
-<ApplicationPublic
-  audience="mentor"
-  siteName={data.siteName}
-  orgName={data.orgName}
-  accent={data.accent}
-  application={data.application}
-/>
+<ApplicationPublic audience="mentor" siteName={data.siteName} orgName={data.orgName} application={data.application} />

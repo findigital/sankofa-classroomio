@@ -47,7 +47,7 @@
     <div>
       {#if hero.eyebrow?.trim()}
         <p
-          class="er-hero-eyebrow ui:m-0 ui:mb-6 ui:inline-flex ui:items-center ui:gap-2 ui:rounded-full ui:border ui:border-[var(--landing-border)] ui:bg-[var(--landing-card)] ui:px-3 ui:py-1 ui:text-[11px] ui:font-medium ui:tracking-[0.14em] ui:text-[var(--landing-fg-muted)] ui:uppercase"
+          class="er-hero-eyebrow ui:m-0 ui:mb-6 ui:inline-flex ui:items-center ui:gap-2 ui:rounded-full ui:border ui:border-[var(--landing-border)] ui:bg-[var(--landing-card)] ui:px-3 ui:py-1 ui:text-[12px] ui:font-medium ui:tracking-[0.14em] ui:text-[var(--landing-fg-muted)] ui:uppercase"
         >
           <span class="ui:size-1.5 ui:rounded-full ui:bg-[#FFB81F]" aria-hidden="true"></span>
           {hero.eyebrow}
@@ -123,7 +123,7 @@
             class="ui:relative ui:flex ui:h-full ui:min-h-[320px] ui:flex-col ui:justify-between ui:gap-10 ui:p-6 ui:md:p-7"
           >
             <div>
-              <p class="ui:m-0 ui:text-[11px] ui:font-medium ui:tracking-[0.16em] ui:uppercase">{featured.label}</p>
+              <p class="ui:m-0 ui:text-[12px] ui:font-medium ui:tracking-[0.16em] ui:uppercase">{featured.label}</p>
               <p class="ui:m-0 ui:mt-3 ui:text-5xl ui:leading-none ui:md:text-6xl" style={displayFont}>
                 {featured.value}
               </p>
@@ -134,7 +134,7 @@
                   <div
                     class="ui:flex ui:flex-wrap ui:items-baseline ui:justify-between ui:gap-x-4 ui:gap-y-1 ui:border-t ui:border-[var(--landing-bg)]/20 ui:py-2.5"
                   >
-                    <dt class="ui:text-[11px] ui:font-medium ui:tracking-[0.14em] ui:uppercase">{stat.label}</dt>
+                    <dt class="ui:text-[12px] ui:font-medium ui:tracking-[0.14em] ui:uppercase">{stat.label}</dt>
                     <dd class="ui:m-0 ui:ml-auto ui:text-right ui:text-sm ui:font-semibold">{stat.value}</dd>
                   </div>
                 {/each}
@@ -166,7 +166,7 @@
               {stat.value}
             </dd>
             <dt
-              class="ui:mt-2 ui:text-[11px] ui:font-medium ui:tracking-[0.14em] ui:text-[var(--landing-fg-muted)] ui:uppercase"
+              class="ui:mt-2 ui:text-[12px] ui:font-medium ui:tracking-[0.14em] ui:text-[var(--landing-fg-muted)] ui:uppercase"
             >
               {stat.label}
             </dt>

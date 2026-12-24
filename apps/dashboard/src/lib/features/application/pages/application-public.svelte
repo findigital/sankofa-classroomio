@@ -38,11 +38,10 @@
     audience: 'fellow' | 'mentor';
     siteName: string;
     orgName: string;
-    accent?: string;
     application: PublicApplication | null;
   }
 
-  let { audience, siteName, orgName, accent, application }: Props = $props();
+  let { audience, siteName, orgName, application }: Props = $props();
 
   const questionLabelClass = 'text-[17px] font-semibold leading-snug';
   const optionLabelClass = 'text-base font-medium leading-snug';
@@ -850,7 +849,7 @@
   />
 </svelte:head>
 
-<LandingThemeScope theme="sankofa" {accent} class="ui:font-sans">
+<LandingThemeScope theme="sankofa" class="ui:font-sans">
   <div style="font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif; font-weight: 400;">
     <header class="border-b border-[var(--landing-border-soft)] px-5 py-4">
       <a href="/" class="text-[var(--landing-fg)] no-underline">
@@ -1143,6 +1142,11 @@
         <p class="text-base leading-relaxed text-[var(--landing-fg)]">{$t('applications.public.progress')}</p>
       {/if}
     </main>
+    <footer class="border-t border-[var(--landing-border-soft)] px-5 py-8">
+      <p class="mx-auto max-w-2xl text-center text-sm leading-relaxed text-[var(--landing-fg-muted)]">
+        {$t('applications.public.operated_by')}
+      </p>
+    </footer>
     <ScrollToTop label={$t('common.scroll_to_top')} />
   </div>
 </LandingThemeScope>

@@ -40,7 +40,7 @@
           {/if}
         </p>
         <p
-          class="ui:mt-3 ui:mb-0 ui:text-[11px] ui:font-semibold ui:tracking-[0.16em] ui:text-[var(--landing-fg-muted)] ui:uppercase"
+          class="ui:mt-3 ui:mb-0 ui:text-[12px] ui:font-semibold ui:tracking-[0.16em] ui:text-[var(--landing-fg-muted)] ui:uppercase"
         >
           {stat.label}
         </p>

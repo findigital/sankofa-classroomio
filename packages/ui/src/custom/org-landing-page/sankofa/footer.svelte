@@ -67,7 +67,7 @@
           <div class="ui:grid ui:grid-cols-2 ui:gap-8">
             {#each footer.columns as column (column.id)}
               <div>
-                <h2 class="ui:m-0 ui:text-[11px] ui:font-semibold ui:tracking-[0.16em] ui:uppercase">
+                <h2 class="ui:m-0 ui:text-[12px] ui:font-semibold ui:tracking-[0.16em] ui:uppercase">
                   {column.heading}
                 </h2>
                 <ul class="ui:mt-4 ui:list-none ui:space-y-2 ui:p-0">

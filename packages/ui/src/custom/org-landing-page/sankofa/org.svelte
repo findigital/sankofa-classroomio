@@ -500,7 +500,7 @@
                       aria-hidden="true"
                     ></span>
                     <p
-                      class="ui:m-0 ui:text-[11px] ui:font-semibold ui:tracking-[0.16em] ui:text-[var(--landing-accent)] ui:uppercase"
+                      class="ui:m-0 ui:text-[12px] ui:font-semibold ui:tracking-[0.16em] ui:text-[var(--landing-accent)] ui:uppercase"
                     >
                       {card.eyebrow}
                     </p>
