@@ -30,7 +30,7 @@
           aria-hidden="true"
         ></span>
         <p
-          class="ui:m-0 ui:text-[clamp(2.4rem,5vw,3.6rem)] ui:leading-none ui:text-[var(--landing-fg)]"
+          class="ui:m-0 ui:text-[clamp(1.6rem,3.4vw,2.6rem)] ui:leading-tight ui:text-[var(--landing-fg)]"
           style={displayFont}
         >
           {#if stat.countTo}

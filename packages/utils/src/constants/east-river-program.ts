@@ -1,6 +1,5 @@
 export const EAST_RIVER_PROGRAM = {
   name: 'East River Youth Entrepreneurial Fellowship',
-  length: '11-month',
   // Start and end dates are pending ERFSC confirmation.
   dates: ''
 } as const;
@@ -50,23 +49,15 @@ export function eastRiverLegacyLocation(url: URL): string | null {
 
 type EastRiverProgramCopy = {
   name: string;
-  length: string;
   dates?: string;
 };
 
-function meetingSentence(dates: string | undefined): string {
-  const confirmed = dates?.trim();
-  if (!confirmed) return 'We meet one Saturday a month in Ward 7.';
-
-  return `We meet one Saturday a month in Ward 7, ${confirmed}.`;
-}
-
 export function eastRiverHeroSubheading(program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {
-  return `The ${program.name} is an ${program.length} fellowship for young people in Ward 7. Fellows build a venture that serves their community, learn the money skills that give it staying power, and work toward a $10,000 investment portfolio. They earn industry certifications along the way. ${meetingSentence(program.dates)}`;
+  return `The ${program.name} is a fellowship for young people in Ward 7. Fellows build a venture that serves their community, learn the money skills that give it staying power, and receive guaranteed monthly income. They earn industry certifications along the way.`;
 }
 
-export function eastRiverPathDescription(program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {
-  return `An ${program.length} path from an idea to a business with staying power. ${meetingSentence(program.dates)}`;
+export function eastRiverPathDescription(_program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {
+  return 'A path from an idea to a business with staying power.';
 }
 
 export function eastRiverCalloutHeading(program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {
@@ -77,25 +68,23 @@ export function eastRiverCalloutBody(program: EastRiverProgramCopy = EAST_RIVER_
   return `The ${program.name} is for young people in Ward 7. Fellows build businesses that serve their community and learn the money skills that make them last. They earn industry certifications along the way.`;
 }
 
-export function eastRiverLeaveWith(program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {
-  return `After the ${program.length} fellowship, every fellow walks out with four things.`;
+export function eastRiverLeaveWith(_program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {
+  return 'Every fellow walks out with four things.';
 }
 
-export function eastRiverPortfolioCard(program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {
-  return `An investment portfolio you work toward across the ${program.length} fellowship.`;
+export function eastRiverPortfolioCard(_program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {
+  return 'Fellows receive guaranteed monthly income.';
 }
 
-export function eastRiverApplyBlurb(program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {
-  return `For ages 16 to 24. An ${program.length} fellowship, one Saturday a month in Ward 7.`;
+export function eastRiverApplyBlurb(_program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {
+  return 'For ages 16 to 24. A fellowship in Ward 7.';
 }
 
 export const EAST_RIVER_MARQUEE_ITEMS = [
   'Build a real venture',
   'Ages 16 to 24',
   'Ward 7',
-  '11 months',
-  '$10,000 portfolio goal',
-  'One Saturday a month',
+  'Guaranteed monthly income',
   'Real mentors',
   'Pitch day'
 ] as const;
@@ -107,10 +96,10 @@ export function eastRiverImpactStats(): {
   prefix?: string;
 }[] {
   return [
-    { label: 'Portfolio goal', value: '$10,000', countTo: 10000, prefix: '$' },
-    { label: 'Months', value: '11', countTo: 11 },
+    { label: 'Income', value: 'Guaranteed monthly income' },
     { label: 'Ages', value: '16 to 24' },
-    { label: 'Where', value: 'Ward 7' }
+    { label: 'Where', value: 'Ward 7' },
+    { label: 'Mentors', value: 'Real mentors' }
   ];
 }
 
@@ -118,8 +107,7 @@ export function eastRiverPathMilestones(): { title: string; description: string 
   return [
     {
       title: 'Launch',
-      description:
-        'Fellows begin the fellowship in Ward 7 and start building a venture that serves their community. The cohort meets one Saturday a month.'
+      description: 'Fellows begin the fellowship in Ward 7 and start building a venture that serves their community.'
     },
     {
       title: 'Build',
@@ -127,7 +115,7 @@ export function eastRiverPathMilestones(): { title: string; description: string 
     },
     {
       title: 'Invest & Certify',
-      description: 'Fellows work toward a $10,000 investment portfolio and earn industry certifications along the way.'
+      description: 'Fellows receive guaranteed monthly income and earn industry certifications along the way.'
     },
     {
       title: 'Pitch Day',
@@ -140,10 +128,9 @@ export function eastRiverDossierStats(
   program: EastRiverProgramCopy = EAST_RIVER_PROGRAM
 ): { label: string; value: string }[] {
   const stats = [
-    { label: 'Portfolio goal', value: '$10,000' },
-    { label: 'Length', value: program.length },
-    { label: 'Sessions', value: 'One Saturday a month' },
-    { label: 'Where', value: 'Ward 7' }
+    { label: 'Ages', value: '16 to 24' },
+    { label: 'Where', value: 'Ward 7' },
+    { label: 'Income', value: 'Guaranteed monthly income' }
   ];
   const confirmed = program.dates?.trim();
   if (confirmed) stats.push({ label: 'When', value: confirmed });
@@ -188,23 +175,31 @@ export function eastRiverGuardianConsent(program: EastRiverProgramCopy = EAST_RI
 }
 
 export function eastRiverFellowFormDescription(program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {
-  return `Cohort 2 application to the ${program.name} for young people ages 16 to 24 who live in Ward 7 and can commit to the full ${program.length} fellowship.`;
+  return `Cohort 2 application to the ${program.name} for young people ages 16 to 24 who live in Ward 7 and can commit to the fellowship.`;
 }
 
 export function eastRiverMentorFormDescription(program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {
   return `A starter mentor application for the ${program.name}.`;
 }
 
-export function eastRiverCommitmentQuestion(program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {
-  return `Are you able to commit to the full ${program.length} fellowship if selected?`;
+export function eastRiverCommitmentQuestion(_program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {
+  return 'Are you able to commit to the fellowship if selected?';
 }
 
-export function eastRiverCommitmentFitQuestion(program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {
-  return `What makes you a strong fit for the full ${program.length} fellowship focused on learning, growth, and follow through?`;
+export function eastRiverCommitmentFitQuestion(_program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {
+  return 'What makes you a strong fit for the fellowship focused on learning, growth, and follow through?';
 }
 
-export function eastRiverParticipationObstacleQuestion(program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {
-  return `Is there anything that could make it difficult to fully participate for the full ${program.length} fellowship?`;
+export function eastRiverParticipationObstacleQuestion(_program: EastRiverProgramCopy = EAST_RIVER_PROGRAM): string {
+  return 'Is there anything that could make it difficult to fully participate in the fellowship?';
+}
+
+export function eastRiverSessionAttendanceQuestion(): string {
+  return 'Are you able to attend fellowship sessions if selected?';
+}
+
+export function eastRiverMentorAvailabilityHelp(): string {
+  return 'Include the days and times you can meet.';
 }
 
 export const EAST_RIVER_FELLOW_FORM_TITLE = `${EAST_RIVER_PROGRAM.name} Application, Cohort 2`;
