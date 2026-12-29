@@ -269,7 +269,7 @@
                 </li>
               {/each}
             {:else}
-              {#each ['Mentors working with fellows', 'A Saturday session', 'Fellows building in Ward 7'] as label (label)}
+              {#each ['Mentors working with fellows', 'A fellowship session', 'Fellows building in Ward 7'] as label (label)}
                 <li
                   class="ui:flex ui:h-28 ui:items-center ui:justify-center ui:rounded-2xl ui:bg-[var(--landing-card)] ui:px-4 ui:text-center ui:text-sm ui:text-[var(--landing-fg-muted)]"
                 >

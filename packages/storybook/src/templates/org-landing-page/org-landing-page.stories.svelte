@@ -136,6 +136,12 @@
           title: 'Financial literacy',
           description: 'Money skills that give a venture staying power.',
           href: '#partners'
+        },
+        {
+          icon: 'calendar',
+          title: 'Guaranteed monthly income',
+          description: eastRiverPortfolioCard(),
+          href: '#about'
         }
       ]
     }}
@@ -166,7 +172,7 @@
         enabled: true,
         label: 'Mentor',
         heading: 'Become a mentor',
-        blurb: 'Help a fellow build their first venture. Share what you know, one Saturday at a time.',
+        blurb: 'Help a fellow build their first venture. Share what you know.',
         cta: 'Mentor with us',
         pendingHeading: 'Mentoring opens soon',
         pendingBlurb: "We're not matching mentors yet."
