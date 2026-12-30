@@ -1,6 +1,6 @@
 # Operator logo source
 
-This file is the Washington DC Economic Partnership mark shown on the East River homepage. It comes from the organization's own site. Alt text in the page is the name stored on the landing-page link, not text baked into the file.
+This file is the Washington DC Economic Partnership mark stored on the East River landing page link data. The published East River homepage does not render it. It comes from the organization's own site. Alt text in stored landing data is the name on the landing page link, not text baked into the file.
 
 | File | Organization | Source |
 | --- | --- | --- |

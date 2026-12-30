@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { SvelteSet } from 'svelte/reactivity';
   import type { CourseItem, LandingPageAudienceEntry, OrgLandingPageProps } from '../types';
   import { safeHref } from '../safe-href';
   import EditableLandingSection from '../editable-section.svelte';
@@ -51,18 +50,6 @@
   const focus =
     'ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-[var(--landing-fg)]';
 
-  const brokenLogos = new SvelteSet<string>();
-
-  function logoSrc(value: string | undefined): string {
-    if (!value) return '';
-
-    const trimmed = value.trim();
-    if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
-    if (/^https?:\/\//i.test(trimmed)) return trimmed;
-
-    return '';
-  }
-
   function audienceCard(
     entry: LandingPageAudienceEntry | undefined,
     id: 'apply' | 'mentor',
@@ -96,7 +83,7 @@
   }
 
   const headerNav = $derived.by(() => {
-    const items = [...navItems];
+    const items = navItems.filter((item) => item.href.trim() !== '#partners');
     const apply = audienceLink(audiences?.apply, '#apply');
     const mentor = audienceLink(audiences?.mentor, '#mentor');
     if (apply) items.push(apply);
@@ -145,10 +132,6 @@
       );
     })
   );
-  const operatorLinks = $derived(
-    (logoColumn?.links ?? []).filter((link) => /wdcep/i.test(`${link.image ?? ''} ${link.href}`))
-  );
-  const operatorCredit = 'Operated by the Washington DC Economic Partnership';
   const heroVideo = $derived(embeddableVideo(hero.videoUrl));
   const heroPoster = $derived(hero.videoPoster?.trim() ?? '');
   const heroPhotos = $derived(hero.photos ?? []);
@@ -346,46 +329,6 @@
                   </li>
                 {/each}
               </ul>
-            </div>
-          </section>
-        </EditableLandingSection>
-      {/if}
-
-      {#if operatorLinks.length > 0}
-        <EditableLandingSection sectionKey="footer">
-          <section
-            id="partners"
-            class="ui:scroll-mt-28 ui:px-5 ui:pb-16 ui:md:scroll-mt-24 ui:md:px-8 ui:md:pb-24"
-            aria-labelledby="sankofa-operator-heading"
-          >
-            <div class="ui:mx-auto ui:flex ui:max-w-[1180px] ui:flex-col ui:items-start ui:gap-6">
-              <p
-                id="sankofa-operator-heading"
-                class="ui:m-0 ui:max-w-2xl ui:text-base ui:leading-relaxed ui:text-[var(--landing-fg-muted)] ui:md:text-lg"
-              >
-                {operatorCredit}
-              </p>
-              {#each operatorLinks as link (link.id)}
-                {@const src = logoSrc(link.image)}
-                <a
-                  href={safeHref(link.href)}
-                  class="ui:inline-flex ui:items-center ui:text-[var(--landing-fg)] ui:no-underline {focus}"
-                >
-                  {#if src && !brokenLogos.has(link.id)}
-                    <img
-                      {src}
-                      alt={link.label}
-                      class="ui:h-14 ui:w-auto ui:max-w-full ui:object-contain"
-                      onerror={() => brokenLogos.add(link.id)}
-                    />
-                  {:else}
-                    <span
-                      class="ui:text-lg ui:leading-snug ui:[font-weight:var(--landing-heading-weight)]"
-                      style={displayFont}>{link.label}</span
-                    >
-                  {/if}
-                </a>
-              {/each}
             </div>
           </section>
         </EditableLandingSection>
