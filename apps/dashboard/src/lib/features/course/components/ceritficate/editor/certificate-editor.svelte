@@ -10,6 +10,7 @@
 
   import { courseApi } from '$features/course/api';
   import { currentOrg } from '$lib/utils/store/org';
+  import { EAST_RIVER_MARK, isEastRiverSite } from '@cio/utils/constants/east-river-program';
   import { isFreePlan } from '$lib/utils/store/org';
   import { profile } from '$lib/utils/store/user';
   import { UnsavedChanges } from '$features/ui';
@@ -45,7 +46,7 @@
       courseApi.course?.description ||
       $t('course.navItem.certificates.editor.sample_description'),
     orgName: $currentOrg.name || $t('course.navItem.certificates.editor.sample_org'),
-    orgLogoUrl: $currentOrg.avatarUrl || undefined,
+    orgLogoUrl: isEastRiverSite($currentOrg.siteName) ? EAST_RIVER_MARK.src : $currentOrg.avatarUrl || undefined,
     date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: '2-digit' }),
     certificateId: (store.draft.idFormat || 'N° {seq}').replace('{seq}', '0247')
   });

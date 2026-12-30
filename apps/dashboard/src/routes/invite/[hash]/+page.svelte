@@ -5,7 +5,7 @@
   import { Button } from '@cio/ui/base/button';
   import { AuthUI } from '$features/ui';
   import { currentOrg, mergeAccountOrgFromServer } from '$lib/utils/store/org';
-  import { setTheme } from '$lib/utils/functions/theme';
+  import { resolveOrgTheme, setTheme } from '$lib/utils/functions/theme';
   import { classroomio } from '$lib/utils/services/api';
   import { profile } from '$lib/utils/store/user';
   import { snackbar } from '$features/ui/snackbar/store';
@@ -115,7 +115,7 @@
   onMount(async () => {
     if (!data.currentOrg) return;
 
-    setTheme(data.currentOrg?.theme || '');
+    setTheme(resolveOrgTheme(data.currentOrg?.siteName, data.currentOrg?.theme, ''));
     currentOrg.set(mergeAccountOrgFromServer(data.currentOrg));
   });
 </script>

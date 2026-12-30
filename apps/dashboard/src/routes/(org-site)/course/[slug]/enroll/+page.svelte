@@ -5,7 +5,7 @@
   import { Button } from '@cio/ui/base/button';
   import { AuthUI } from '$features/ui';
   import { currentOrg } from '$lib/utils/store/org';
-  import { setTheme } from '$lib/utils/functions/theme';
+  import { resolveOrgTheme, setTheme } from '$lib/utils/functions/theme';
   import { courseApi } from '$features/course/api';
   import { t } from '$lib/utils/functions/translations';
   import { profile } from '$lib/utils/store/user';
@@ -231,7 +231,7 @@
     const rawTheme = data.currentOrg.theme;
     const themeString = typeof rawTheme === 'string' ? rawTheme : '';
 
-    setTheme(themeString);
+    setTheme(resolveOrgTheme(data.currentOrg.siteName, themeString, ''));
     currentOrg.update((organization) => ({
       ...organization,
       id: data.currentOrg?.id ?? organization.id,

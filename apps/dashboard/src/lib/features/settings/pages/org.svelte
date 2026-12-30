@@ -5,12 +5,14 @@
 
   import { t } from '$lib/utils/functions/translations';
   import { currentOrg } from '$lib/utils/store/org';
-  import { setTheme } from '$lib/utils/functions/theme';
+  import { resolveOrgTheme, setTheme } from '$lib/utils/functions/theme';
   import { orgApi } from '$features/org/api/org.svelte';
 
   import { Input } from '@cio/ui/base/input';
   import { UploadImage, UnsavedChanges } from '$features/ui';
   import * as Field from '@cio/ui/base/field';
+  import { EastRiverMark } from '@cio/ui/custom/east-river-mark';
+  import { isEastRiverSite } from '@cio/utils/constants/east-river-program';
 
   interface Props {
     hasUnsavedChanges?: boolean;
@@ -50,7 +52,7 @@
 
       $currentOrg.theme = t;
 
-      setTheme(t);
+      setTheme(resolveOrgTheme($currentOrg.siteName, t, ''));
 
       updateThemeApi(t);
     };
@@ -110,6 +112,9 @@
         {/if}
       </Field.Field>
       <Field.Field>
+        {#if isEastRiverSite($currentOrg.siteName)}
+          <EastRiverMark class="ui:h-12" />
+        {/if}
         <UploadImage bind:avatar src={$currentOrg.avatarUrl} shape="rounded-md" widthHeight="w-24 h-24" />
       </Field.Field>
     </Field.Group>

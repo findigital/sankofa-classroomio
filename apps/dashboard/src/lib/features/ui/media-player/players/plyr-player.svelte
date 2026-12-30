@@ -6,6 +6,7 @@
   import { PLYR_DEFAULT_CONTROLS } from './constants';
   import { classroomio } from '$lib/utils/services/api';
   import { currentOrg } from '$lib/utils/store/org';
+  import { EAST_RIVER_LOGO_ALT, EAST_RIVER_MARK, isEastRiverSite } from '@cio/utils/constants/east-river-program';
   import type Plyr from 'plyr';
 
   /**
@@ -30,8 +31,10 @@
     return built.toString().replace(/\/\*$/, '') + '/' + rest;
   }
 
-  const watermarkUrl = $derived($currentOrg.avatarUrl || '');
-  const watermarkAlt = $derived($currentOrg.name || '');
+  const watermarkUrl = $derived(
+    isEastRiverSite($currentOrg.siteName) ? EAST_RIVER_MARK.src : $currentOrg.avatarUrl || ''
+  );
+  const watermarkAlt = $derived(isEastRiverSite($currentOrg.siteName) ? EAST_RIVER_LOGO_ALT : $currentOrg.name || '');
 
   interface Props {
     src: string;
@@ -177,7 +180,11 @@
     <div
       class="plyr-logo-overlay absolute top-2 right-2 z-10 opacity-90 transition-opacity duration-200 ease-in-out hover:opacity-100"
     >
-      <img src={watermarkUrl} alt={watermarkAlt} class="h-7 w-7 rounded-sm bg-white/90 p-0.5 shadow-sm" />
+      <img
+        src={watermarkUrl}
+        alt={watermarkAlt}
+        class="h-7 w-auto max-w-16 rounded-sm bg-white/90 object-contain p-0.5 shadow-sm"
+      />
     </div>
   {/if}
 </div>

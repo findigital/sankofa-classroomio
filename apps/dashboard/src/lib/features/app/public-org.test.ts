@@ -95,4 +95,30 @@ describe('toPublicOrg', () => {
 
     expect(toPublicOrg(courseHome).hasStudentHome).toBe(true);
   });
+
+  it('serializes the East River navy theme even when the stored theme is green', () => {
+    const accountOrg = {
+      id: 'org-east-river',
+      name: 'East River',
+      siteName: 'east-river',
+      avatarUrl: '/landing/east-river/mark.png',
+      favicon: '/landing/east-river/favicon.ico',
+      theme: '#1F4D3A',
+      isRestricted: false,
+      landingpage: { theme: 'sankofa' },
+      customDomain: null,
+      isCustomDomainVerified: false,
+      disableSignup: false,
+      disableSignupMessage: null,
+      disableEmailPassword: false,
+      disableGoogleAuth: false,
+      settings: {},
+      customization: {},
+      plans: [],
+      studentHomePath: null,
+      studentHomeCourseId: null
+    } as unknown as AccountOrg;
+
+    expect(toPublicOrg(accountOrg).theme).toBe('#0D2A68');
+  });
 });

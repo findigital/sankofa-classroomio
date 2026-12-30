@@ -60,7 +60,7 @@ async function sendOrgAwareVerifyEmail(options: {
   });
 
   const orgName = org?.name?.trim() || 'ClassroomIO';
-  const branding = buildEmailBranding(org ? { name: org.name, avatarUrl: org.avatarUrl, theme: org.theme } : undefined);
+  const branding = buildEmailBranding(org ?? undefined);
 
   await sendEmail('verifyEmail', {
     to: options.to,

@@ -15,6 +15,8 @@
   import { preventDefault } from '$lib/utils/functions/svelte';
   import { ROUTE } from '$lib/utils/constants/routes';
   import { BrandWash, MachineTrainingLine } from '@cio/ui/custom/animation';
+  import { EastRiverWordmark } from '@cio/ui/custom/east-river-wordmark';
+  import { EAST_RIVER_LOGO_ALT, isEastRiverSite } from '@cio/utils/constants/east-river-program';
 
   interface Props {
     isLogin?: boolean;
@@ -23,6 +25,8 @@
     showLogo?: boolean;
     logoUrl?: string | null;
     logoName?: string;
+    logoAlt?: string;
+    plainLogo?: boolean;
     hideGoogleAuth?: boolean;
     redirectPathname?: string;
     newUserCallbackPathname?: string;
@@ -39,6 +43,8 @@
     showLogo = false,
     logoUrl,
     logoName,
+    logoAlt,
+    plainLogo = false,
     hideGoogleAuth = false,
     redirectPathname = '',
     newUserCallbackPathname,
@@ -82,8 +88,9 @@
   }
 
   const authBackgroundUrl = $derived($currentOrg.customization.auth?.backgroundImage?.trim() ?? '');
+  const eastRiver = $derived(isEastRiverSite(page.data.org?.siteName) || isEastRiverSite($currentOrg.siteName));
   const brandName = $derived(logoName ?? $currentOrg.name);
-  const brandLabel = $derived(brandName || appBrandName());
+  const brandLabel = $derived(eastRiver ? EAST_RIVER_LOGO_ALT : brandName || appBrandName());
   const brandAvatarUrl = $derived(logoName !== undefined ? logoUrl : $currentOrg.avatarUrl);
   const showBlockFooter = $derived(page.data.isOrgSite === false);
 </script>
@@ -112,14 +119,30 @@
     <Card.Root class="ui:notch-cutout w-full shadow-none">
       {#if !showOnlyContent || showLogo}
         <Card.Header class="flex flex-col items-center gap-4">
-          <a href={resolve(ROUTE.HOME, {})} class="inline-flex" aria-label={brandLabel}>
-            <Avatar.Root>
-              <Avatar.Image src={brandAvatarUrl ? brandAvatarUrl : '/logo-192.png'} alt={brandLabel} />
-              <Avatar.Fallback>{brandLabel}</Avatar.Fallback>
-            </Avatar.Root>
+          <a
+            href={resolve(ROUTE.HOME, {})}
+            class="inline-flex"
+            aria-label={eastRiver ? EAST_RIVER_LOGO_ALT : logoAlt || brandLabel}
+          >
+            {#if eastRiver}
+              <EastRiverWordmark class="ui:h-10 ui:max-w-[18rem]" />
+            {:else if plainLogo && brandAvatarUrl}
+              <img
+                src={brandAvatarUrl}
+                alt={logoAlt || brandLabel}
+                width="246"
+                height="96"
+                class="h-12 w-auto object-contain"
+              />
+            {:else}
+              <Avatar.Root>
+                <Avatar.Image src={brandAvatarUrl ? brandAvatarUrl : '/logo-192.png'} alt={logoAlt || brandLabel} />
+                <Avatar.Fallback>{brandLabel}</Avatar.Fallback>
+              </Avatar.Root>
+            {/if}
           </a>
 
-          {#if logoName}
+          {#if logoName && !eastRiver}
             <p class="text-center text-sm font-medium">{logoName}</p>
             <p class="ui:text-muted-foreground text-center text-xs">{$t('login.fellowship')}</p>
           {/if}

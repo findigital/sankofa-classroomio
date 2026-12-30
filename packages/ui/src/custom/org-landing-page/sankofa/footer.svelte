@@ -3,7 +3,7 @@
   import { safeHref } from '../safe-href';
   import EditableLandingSection from '../editable-section.svelte';
   import FooterSocialIcon from '../footer-social-icon.svelte';
-  import { Wordmark } from '../../wordmark';
+  import { EastRiverWordmark } from '../../east-river-wordmark';
 
   interface Props {
     orgName: string;
@@ -11,7 +11,7 @@
     footer: OrgLandingPageFooterConfig;
   }
 
-  let { orgName, logoUrl, footer }: Props = $props();
+  let { footer }: Props = $props();
 
   const displayFont =
     'font-family: var(--landing-mono-family); letter-spacing: var(--landing-heading-tracking); font-weight: var(--landing-heading-weight);';
@@ -36,7 +36,7 @@
             href="/"
             class="ui:inline-flex ui:items-center ui:gap-3 ui:no-underline ui:text-[var(--landing-bg)] {focus}"
           >
-            <Wordmark name={orgName} {logoUrl} class="ui:text-xs ui:uppercase ui:tracking-[0.16em]" />
+            <EastRiverWordmark tone="onDark" />
           </a>
           {#if tagline}
             <p class="ui:mt-5 ui:max-w-[12em] ui:text-4xl ui:leading-[1.05] ui:md:text-5xl" style={displayFont}>

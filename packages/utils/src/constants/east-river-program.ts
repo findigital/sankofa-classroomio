@@ -4,6 +4,44 @@ export const EAST_RIVER_PROGRAM = {
   dates: ''
 } as const;
 
+export const EAST_RIVER_LOGO_ALT = EAST_RIVER_PROGRAM.name;
+
+export const EAST_RIVER_WORDMARK = {
+  src: '/landing/east-river/wordmark.png',
+  srcWebp: '/landing/east-river/wordmark.webp',
+  srcOnDark: '/landing/east-river/wordmark-on-dark.png',
+  srcOnDarkWebp: '/landing/east-river/wordmark-on-dark.webp',
+  width: 1225,
+  height: 145
+} as const;
+
+export const EAST_RIVER_MARK = {
+  src: '/landing/east-river/mark.png',
+  srcWebp: '/landing/east-river/mark.webp',
+  srcOnDark: '/landing/east-river/mark-on-dark.png',
+  srcOnDarkWebp: '/landing/east-river/mark-on-dark.webp',
+  width: 246,
+  height: 96
+} as const;
+
+export const EAST_RIVER_FAVICON = {
+  ico: '/landing/east-river/favicon.ico',
+  appleTouch: '/landing/east-river/apple-touch-icon.png',
+  icon192: '/landing/east-river/icon-192.png',
+  icon512: '/landing/east-river/icon-512.png'
+} as const;
+
+export const EAST_RIVER_BRAND = {
+  navy: '#0D2A68',
+  blue: '#1766D9',
+  red: '#FB182D',
+  pink: '#FD87BC',
+  green: '#21C02B',
+  gold: '#FFB81F',
+  cyan: '#A5EBF3',
+  purple: '#5A01A7'
+} as const;
+
 export const EAST_RIVER_SITE_NAME = 'east-river';
 export const EAST_RIVER_LEGACY_SITE_NAME = 'sankofa-futures';
 

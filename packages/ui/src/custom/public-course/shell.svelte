@@ -13,6 +13,8 @@
     PublicCourseSourceOffer
   } from './types';
   import { ModeSwitcher } from '../../base/dark-mode';
+  import { EastRiverMark } from '../east-river-mark';
+  import { EAST_RIVER_LOGO_ALT, isEastRiverSite } from '@cio/utils/constants/east-river-program';
 
   interface Props {
     sections: PublicCourseSidebarSection[];
@@ -158,10 +160,12 @@
     <div class="ui:flex ui:h-12 ui:items-center ui:gap-3 ui:px-4 ui:lg:px-6">
       <a
         href={homeHref}
-        aria-label={org?.name || undefined}
+        aria-label={isEastRiverSite(org?.siteName) ? EAST_RIVER_LOGO_ALT : org?.name || undefined}
         class="ui:flex ui:shrink-0 ui:items-center ui:gap-2 ui:rounded-md ui:focus-visible:outline-none ui:focus-visible:ring-2 ui:focus-visible:ring-ring"
       >
-        {#if org?.avatarUrl}
+        {#if isEastRiverSite(org?.siteName)}
+          <EastRiverMark class="ui:h-6" />
+        {:else if org?.avatarUrl}
           <img
             src={org.avatarUrl}
             alt=""

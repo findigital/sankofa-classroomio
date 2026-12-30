@@ -3,8 +3,9 @@ import { classroomio, getApiHeaders } from '$lib/utils/services/api';
 import { classifyCourseLoadFailure } from '$lib/utils/services/api/load-failure';
 import { safeServerApi } from '$lib/utils/services/api/server';
 import { error } from '@sveltejs/kit';
+import { resolveOrgTheme } from '$lib/utils/functions/org-theme';
 
-export const load = async ({ params, cookies }) => {
+export const load = async ({ params, cookies, locals }) => {
   const courseId = params.id || '';
   if (!courseId) {
     throw error(404, 'Course not found');
@@ -37,9 +38,18 @@ export const load = async ({ params, cookies }) => {
     throw error(500, result.message);
   }
 
+  const course = result.body.data;
+  const courseOrg =
+    course && typeof course === 'object' && 'org' in course
+      ? (course.org as { siteName?: string | null; theme?: string | null } | null)
+      : null;
+  if (courseOrg) {
+    locals.orgTheme = resolveOrgTheme(courseOrg.siteName, courseOrg.theme);
+  }
+
   return {
     courseId,
-    course: result.body.data,
+    course,
     loadFailure: null
   };
 };

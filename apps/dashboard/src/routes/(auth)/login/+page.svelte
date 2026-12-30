@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { AuthUI } from '$features/ui';
+  import AuthUI from '$features/ui/auth-ui.svelte';
   import { LOGIN_FIELDS } from '$lib/utils/constants/authentication';
   import { t } from '$lib/utils/functions/translations';
   import { authValidation } from '$lib/utils/functions/validator';
@@ -24,7 +24,10 @@
   import { EAST_RIVER_PROGRAM, isEastRiverSite } from '@cio/utils/constants/east-river-program';
 
   const eastRiverLogin = $derived(
-    isEastRiverSite($currentOrg.siteName) || $currentOrg.name === 'Sankofa Futures' || $currentOrg.name === 'East River'
+    isEastRiverSite(page.data.org?.siteName) ||
+      isEastRiverSite($currentOrg.siteName) ||
+      $currentOrg.name === 'Sankofa Futures' ||
+      $currentOrg.name === 'East River'
   );
   const emailFromUrl = page.url.searchParams.get('email') ?? '';
   const isEmailPrefilled = !!emailFromUrl;
@@ -177,9 +180,6 @@
   {handleSubmit}
   isLoading={loading}
   {hideGoogleAuth}
-  showLogo={eastRiverLogin}
-  logoUrl={eastRiverLogin ? '/landing/partners/erfsc.png' : undefined}
-  logoName={eastRiverLogin ? 'East River' : undefined}
   redirectPathname={oauthAuthorizeUrl ?? ''}
   getPasswordAuthAlternative={ssoState.available ? getPasswordAuthAlternative : undefined}
 >

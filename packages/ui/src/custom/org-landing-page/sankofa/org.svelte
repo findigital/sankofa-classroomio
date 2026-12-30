@@ -137,10 +137,10 @@
 
   const partnerColumn = $derived(footer.columns.find((column) => /^partners?$/i.test(column.heading.trim())));
   const primaryPartners = $derived(
-    (partnerColumn?.links ?? []).filter((link) => /erfsc|wdcep/i.test(`${link.image ?? ''} ${link.href}`))
+    (partnerColumn?.links ?? []).filter((link) => /wdcep/i.test(`${link.image ?? ''} ${link.href}`))
   );
   const backerPartners = $derived(
-    (partnerColumn?.links ?? []).filter((link) => !/erfsc|wdcep/i.test(`${link.image ?? ''} ${link.href}`))
+    (partnerColumn?.links ?? []).filter((link) => !/wdcep|erfsc/i.test(`${link.image ?? ''} ${link.href}`))
   );
   const heroVideo = $derived(embeddableVideo(hero.videoUrl));
   const heroPoster = $derived(hero.videoPoster?.trim() ?? '');
@@ -207,7 +207,10 @@
 <Fonts />
 
 <LandingThemeScope theme="sankofa" {accent} class="ui:font-sans">
-  <div style="font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif; font-weight: 400;">
+  <div
+    style="font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif; font-weight: 400;"
+    class={showApplyBar ? 'er-apply-clearance' : ''}
+  >
     <Nav {orgName} {logoUrl} navItems={headerNav} {authAction} {learnerAccount} {labels} />
     <main class="ui:pb-20 ui:md:pb-0">
       <div bind:this={heroSentinel}>
@@ -242,7 +245,7 @@
                 class="ui:aspect-video ui:h-full ui:w-full ui:object-cover"
                 controls
                 playsinline
-                preload="metadata"
+                preload="none"
                 poster={heroPoster || undefined}
                 src={heroVideo.src}
                 aria-label="East River fellowship video"
@@ -261,11 +264,16 @@
             {#if heroPhotos.length > 0}
               {#each heroPhotos as photo (photo.src)}
                 <li class="er-photo ui:min-h-0 ui:overflow-hidden ui:rounded-2xl ui:bg-[var(--landing-card)]">
-                  <img
-                    src={photo.src}
-                    alt={photo.alt}
-                    class="ui:aspect-[4/3] ui:h-full ui:w-full ui:object-cover ui:transition-transform ui:duration-300 ui:lg:aspect-auto"
-                  />
+                  <picture>
+                    <source srcset={photo.src.replace(/\.jpe?g$/i, '.webp')} type="image/webp" />
+                    <img
+                      src={photo.src}
+                      alt={photo.alt}
+                      loading="lazy"
+                      decoding="async"
+                      class="ui:aspect-[4/3] ui:h-full ui:w-full ui:object-cover ui:transition-transform ui:duration-300 ui:lg:aspect-auto"
+                    />
+                  </picture>
                 </li>
               {/each}
             {:else}
@@ -635,6 +643,16 @@
 
   .er-cta:hover .er-cta-arrow {
     transform: translateX(4px);
+  }
+
+  .er-apply-clearance {
+    padding-bottom: 7.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .er-apply-clearance {
+      padding-bottom: 0;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

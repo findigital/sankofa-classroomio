@@ -11,6 +11,8 @@
 
   import { Stepper, TestimonialPanel } from '$features/onboarding/components';
   import { currentOrg } from '$lib/utils/store/org';
+  import OrgBrandMark from '$features/ui/org-brand-mark.svelte';
+  import { EAST_RIVER_LOGO_ALT, isEastRiverSite } from '@cio/utils/constants/east-river-program';
   import { appBrandName } from '$lib/utils/functions/brand';
   import { profile } from '$lib/utils/store/user';
   import { onboardingApi } from '$features/onboarding/api/onboarding.svelte';
@@ -195,11 +197,16 @@
   <div class="ui:bg-background grid min-h-screen w-full grid-cols-1 lg:grid-cols-2">
     <div class="relative flex flex-col px-4 lg:px-12">
       <header class="flex justify-center pt-6 md:block">
-        <a href="/" class="flex w-fit items-center gap-2" aria-label={$currentOrg.name || appBrandName()}>
-          <img
-            src={$currentOrg.avatarUrl || '/logo-512.png'}
-            class="h-7 w-7"
-            alt={$currentOrg.name || appBrandName()}
+        <a
+          href="/"
+          class="flex w-fit items-center gap-2"
+          aria-label={isEastRiverSite($currentOrg.siteName) ? EAST_RIVER_LOGO_ALT : $currentOrg.name || appBrandName()}
+        >
+          <OrgBrandMark
+            siteName={$currentOrg.siteName}
+            avatarUrl={$currentOrg.avatarUrl || '/logo-512.png'}
+            name={$currentOrg.name || appBrandName()}
+            class="h-7"
           />
           <span class="text-base font-semibold dark:text-white">{$currentOrg.name || appBrandName()}</span>
         </a>

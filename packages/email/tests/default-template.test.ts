@@ -21,4 +21,18 @@ describe('getDefaultTemplate', () => {
     expect(rendered).toContain('Tous droits réservés.');
     expect(rendered).toContain('Site web');
   });
+
+  it('uses the East River wordmark, alt text, and navy button', () => {
+    const rendered = getDefaultTemplate('<p>Hello</p>', {
+      orgName: 'East River Youth Entrepreneurial Fellowship',
+      logoUrl: 'https://eastriver.wdcep.com/landing/east-river/wordmark.png',
+      logoAlt: 'East River Youth Entrepreneurial Fellowship',
+      themeColor: '#0D2A68'
+    });
+
+    expect(rendered).toContain('https://eastriver.wdcep.com/landing/east-river/wordmark.png');
+    expect(rendered).toContain('alt="East River Youth Entrepreneurial Fellowship"');
+    expect(rendered).toContain('background: #0D2A68');
+    expect(rendered).not.toContain('#1F4D3A');
+  });
 });

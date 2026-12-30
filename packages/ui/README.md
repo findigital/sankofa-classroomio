@@ -776,7 +776,7 @@ export { IconButton } from './custom/icon-button';
 </script>
 ```
 
-`Wordmark` (`@cio/ui/custom/wordmark`) renders an organization name as text. Pass `logoUrl` when an image wordmark should replace the text. `ScrollToTop` (`@cio/ui/custom/scroll-to-top`) is the shared back to top control. Pass `label` from the host. It stays hidden until the page overflows and the reader has scrolled one viewport.
+`Wordmark` (`@cio/ui/custom/wordmark`) renders an organization name as text. Pass `logoUrl` when an image wordmark should replace the text. `EastRiverWordmark` (`@cio/ui/custom/east-river-wordmark`) is the East River fellowship wordmark swap point. `EastRiverMark` (`@cio/ui/custom/east-river-mark`) is the compact ERF mark. Both accept `tone="onDark"` for navy surfaces. `EastRiverHeaderLogo` shows the mark below the `md` breakpoint and the wordmark from `md` up. `ScrollToTop` (`@cio/ui/custom/scroll-to-top`) is the shared back to top control. Pass `label` from the host. It stays hidden until the page overflows and the reader has scrolled one viewport.
 
 ### Component Index Files
 

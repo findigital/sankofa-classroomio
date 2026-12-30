@@ -16,6 +16,8 @@
   import { FOOTER_SOCIAL_PLATFORMS } from '@cio/ui/custom/org-landing-page/footer-social-platform';
   import type { FooterSocialPlatform, OrgLandingPageJson } from '$lib/utils/types/org';
   import ButtonLinkFields from './button-link-fields.svelte';
+  import { EastRiverWordmark } from '@cio/ui/custom/east-river-wordmark';
+  import { isEastRiverSite } from '@cio/utils/constants/east-river-program';
 
   const MAX_COLUMNS = 6;
   const MAX_LINKS_PER_COLUMN = 10;
@@ -181,10 +183,14 @@
     <Accordion.Content>
       <div class="space-y-4 pb-2">
         <div class="flex items-center gap-2.5 text-sm">
-          {#if $currentOrg.avatarUrl}
-            <img src={$currentOrg.avatarUrl} alt="" class="size-7 rounded object-cover" />
+          {#if isEastRiverSite($currentOrg.siteName)}
+            <EastRiverWordmark class="ui:h-7" />
+          {:else}
+            {#if $currentOrg.avatarUrl}
+              <img src={$currentOrg.avatarUrl} alt="" class="size-7 rounded object-cover" />
+            {/if}
+            <span class="font-medium">{$currentOrg.name}</span>
           {/if}
-          <span class="font-medium">{$currentOrg.name}</span>
         </div>
 
         <Field.Field>

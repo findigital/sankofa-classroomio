@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { PageRestricted } from '$features/ui';
+  import PageRestricted from '$features/ui/page-restricted.svelte';
   import { currentOrg } from '$lib/utils/store/org';
   import { onMount } from 'svelte';
   import { afterNavigate } from '$app/navigation';

@@ -8,6 +8,8 @@ import { isPublicApiRoute, isPublicRoute } from '$lib/utils/functions/routes/isP
 import { ROUTE } from '$lib/utils/constants/routes';
 import { isCustomDomainHost } from '$lib/utils/functions/custom-domain';
 import { eastRiverLegacyLocation } from '@cio/utils/constants/east-river-program';
+import { safeThemeAttribute } from '$lib/utils/functions/org-theme';
+import { buildCustomThemeCss } from '$lib/utils/functions/theme';
 
 export const handleError: HandleServerError = ({ error, event, status, message }) => {
   const err = error as Error;
@@ -178,12 +180,36 @@ export const handle: Handle = async (args) => {
   return applyCspExtensions(response);
 };
 
+function resolvePage(event: Parameters<Handle>[0]['event'], resolve: Parameters<Handle>[0]['resolve']) {
+  return resolve(event, {
+    transformPageChunk: ({ html }) => {
+      const theme = safeThemeAttribute(event.locals.orgTheme);
+      if (!theme) {
+        return html;
+      }
+
+      let nextHtml = html;
+      const bodyTag = nextHtml.match(/<body\b[^>]*>/);
+      if (bodyTag && !bodyTag[0].includes('data-theme=')) {
+        nextHtml = nextHtml.replace(/<body\b/, `<body data-theme="${theme}"`);
+      }
+
+      if (theme.includes('#') && nextHtml.includes('</head>') && !nextHtml.includes(`data-org-theme="${theme}"`)) {
+        const themeStyle = `<style data-org-theme="${theme}">${buildCustomThemeCss(theme)}</style>`;
+        nextHtml = nextHtml.replace('</head>', `${themeStyle}</head>`);
+      }
+
+      return nextHtml;
+    }
+  });
+}
+
 const handlePagesRoutes: Handle = async ({ event, resolve }) => {
   const { pathname } = event.url;
   const hasCioCookie = getHasCioCookies(event.cookies);
 
   if (isPublicRoute(pathname)) {
-    return resolve(event);
+    return resolvePage(event, resolve);
   }
 
   if (!event?.locals?.user && !hasCioCookie) {
@@ -197,7 +223,7 @@ const handlePagesRoutes: Handle = async ({ event, resolve }) => {
     return redirect(303, redirectPath);
   }
 
-  return resolve(event);
+  return resolvePage(event, resolve);
 };
 
 const handleAPIRoutes: Handle = async ({ event, resolve }) => {

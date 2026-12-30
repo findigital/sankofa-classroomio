@@ -2,7 +2,7 @@
   import { page } from '$app/state';
   import { onMount } from 'svelte';
 
-  import { Snackbar } from '$features/ui';
+  import Snackbar from '$features/ui/snackbar/snackbar.svelte';
   import { appInitApi } from '$features/app/init.svelte';
   import PendingInviteModal from '$features/invite/components/pending-invite-modal.svelte';
   import { resolveAppOrgParams } from '$features/app/resolve-app-org-params';
@@ -11,7 +11,7 @@
   import { currentOrg, mergeAccountOrgFromServer } from '$lib/utils/store/org';
   import { get } from 'svelte/store';
   import { user } from '$lib/utils/store/user';
-  import { setTheme } from '$lib/utils/functions/theme';
+  import { resolveOrgTheme, setTheme } from '$lib/utils/functions/theme';
   import { activateLocale, ensureTranslations } from '$lib/utils/functions/translations';
   import { authClient } from '$lib/utils/services/auth/client';
   import merge from 'lodash/merge';
@@ -29,6 +29,7 @@
   setUploadLimitsContext(data.uploadLimits);
 
   const metaTags = $derived(merge(data.baseMetaTags, page.data.pageMetaTags));
+  const orgTheme = $derived(data.org ? resolveOrgTheme(data.org.siteName, data.org.theme) : '');
 
   onMount(() => {
     const sessionUser = data?.locals?.user;
@@ -76,7 +77,7 @@
       currentOrg.set(mergeAccountOrgFromServer(data.org));
     }
 
-    setTheme(data.org.theme || 'blue');
+    setTheme(orgTheme);
 
     return () => {
       isCurrent = false;
