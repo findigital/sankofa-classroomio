@@ -107,8 +107,7 @@
     logoUrl=""
     navItems={[
       { label: 'The fellowship', href: '#about' },
-      { label: 'The path', href: '#path' },
-      { label: 'Partners', href: '#partners' }
+      { label: 'The path', href: '#path' }
     ]}
     authAction={{ label: 'Fellow log in', href: '/login' }}
     hero={{
@@ -127,15 +126,14 @@
         {
           icon: 'book-open',
           title: 'Certifications',
-          description:
-            'Industry credentials from partners like IBM SkillsBuild, ready to put to work in your business.',
-          href: '#partners'
+          description: 'Industry certifications fellows can put to work in a business.',
+          href: '#path'
         },
         {
           icon: 'life-buoy',
           title: 'Financial literacy',
           description: 'Money skills that give a venture staying power.',
-          href: '#partners'
+          href: '#path'
         },
         {
           icon: 'calendar',
@@ -156,7 +154,7 @@
       heading: eastRiverCalloutHeading(),
       description: eastRiverCalloutBody(),
       quote: 'Built in Ward 7. Built to last.',
-      action: { label: 'Meet the partners', href: '#partners' }
+      action: { label: 'See the path', href: '#path' }
     }}
     audiences={{
       apply: {
@@ -187,16 +185,15 @@
       columns: [
         {
           id: 'partners',
-          heading: 'Partners',
+          heading: 'Operated by the Washington DC Economic Partnership',
           description: 'Operated by the Washington DC Economic Partnership',
           links: [
             {
-              id: 'ibm',
-              label: 'IBM SkillsBuild',
-              href: 'https://skillsbuild.org',
-              image: '/landing/partners/ibm-skillsbuild.svg'
-            },
-            { id: 'everfi', label: 'EVERFI', href: 'https://everfi.com', image: '/landing/partners/everfi.svg' }
+              id: 'wdcep',
+              label: 'Washington DC Economic Partnership',
+              href: 'https://wdcep.com',
+              image: '/landing/partners/wdcep.svg'
+            }
           ]
         }
       ]
