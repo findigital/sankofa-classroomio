@@ -9,6 +9,9 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 const clientDir = path.join(dirname, 'build', 'client');
 const landingPrefix = '/landing/';
 const landingCacheControl = 'public, max-age=604800, stale-while-revalidate=86400';
+const eastRiverFaviconPath = path.join(clientDir, 'landing', 'east-river', 'favicon.ico');
+const eastRiverHosts = new Set(['eastriver.wdcep.com', 'www.eastriver.wdcep.com']);
+const eastRiverSiteNames = new Set(['east-river', 'sankofa-futures']);
 const compressibleType = /^(text\/|application\/(javascript|json|xml|manifest\+json)|image\/svg\+xml)/;
 
 const mimeTypes = {
@@ -54,6 +57,78 @@ function safeLandingPath(pathname) {
   }
 
   return absolute;
+}
+
+function hostnameFromHostHeader(header) {
+  const host = String(header || '')
+    .trim()
+    .toLowerCase();
+  if (host.startsWith('[')) {
+    const end = host.indexOf(']');
+    return end === -1 ? host : host.slice(1, end);
+  }
+
+  return host.split(':')[0];
+}
+
+function cookieValue(header, name) {
+  const parts = String(header || '').split(';');
+  for (const part of parts) {
+    const trimmed = part.trim();
+    if (!trimmed.startsWith(`${name}=`)) continue;
+
+    try {
+      return decodeURIComponent(trimmed.slice(name.length + 1));
+    } catch {
+      return '';
+    }
+  }
+
+  return '';
+}
+
+function isEastRiverFaviconRequest(req, url) {
+  if (url.pathname !== '/favicon.ico') return false;
+  if (process.env.PUBLIC_IS_SELFHOSTED === 'true') return true;
+
+  const hostname = hostnameFromHostHeader(req.headers.host);
+  if (eastRiverHosts.has(hostname)) return true;
+
+  const subdomain = hostname.split('.')[0];
+  if (eastRiverSiteNames.has(subdomain)) return true;
+
+  const requestedOrg = url.searchParams.get('org') || cookieValue(req.headers.cookie, '_orgSiteName');
+  return eastRiverSiteNames.has(requestedOrg);
+}
+
+function serveEastRiverFavicon(req, res) {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return false;
+
+  const url = new URL(req.url ?? '/', 'http://localhost');
+  if (!isEastRiverFaviconRequest(req, url)) return false;
+
+  let stats;
+  try {
+    stats = fs.statSync(eastRiverFaviconPath);
+  } catch {
+    return false;
+  }
+
+  if (!stats.isFile()) return false;
+
+  res.statusCode = 200;
+  res.setHeader('Content-Type', 'image/x-icon');
+  res.setHeader('Content-Length', String(stats.size));
+  res.setHeader('Cache-Control', landingCacheControl);
+  res.setHeader('ETag', `"${stats.size.toString(16)}-${Math.trunc(stats.mtimeMs).toString(16)}"`);
+
+  if (req.method === 'HEAD') {
+    res.end();
+    return true;
+  }
+
+  fs.createReadStream(eastRiverFaviconPath).pipe(res);
+  return true;
 }
 
 function serveLanding(req, res) {
@@ -204,6 +279,7 @@ const host = process.env.HOST || '0.0.0.0';
 
 http
   .createServer((req, res) => {
+    if (serveEastRiverFavicon(req, res)) return;
     if (serveLanding(req, res)) return;
 
     withCompression(req, res, handler);

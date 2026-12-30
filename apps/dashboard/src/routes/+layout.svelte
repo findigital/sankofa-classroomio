@@ -4,7 +4,6 @@
 
   import Snackbar from '$features/ui/snackbar/snackbar.svelte';
   import { appInitApi } from '$features/app/init.svelte';
-  import PendingInviteModal from '$features/invite/components/pending-invite-modal.svelte';
   import { resolveAppOrgParams } from '$features/app/resolve-app-org-params';
   import { setupCloudAnalytics } from '$lib/utils/functions/appSetup';
   import { globalStore } from '$lib/utils/store/app';
@@ -141,11 +140,13 @@
   <AppVersionNotifier />
 
   {#if appInitApi.pendingOrgInvite}
-    <PendingInviteModal
-      bind:open={appInitApi.showPendingInviteModal}
-      invite={appInitApi.pendingOrgInvite}
-      onAccepted={(redirectTo) => appInitApi.handlePendingInviteAccepted(redirectTo)}
-    />
+    {#await import('$features/invite/components/pending-invite-modal.svelte') then { default: PendingInviteModal }}
+      <PendingInviteModal
+        bind:open={appInitApi.showPendingInviteModal}
+        invite={appInitApi.pendingOrgInvite}
+        onAccepted={(redirectTo) => appInitApi.handlePendingInviteAccepted(redirectTo)}
+      />
+    {/await}
   {/if}
 
   {@render children?.()}
