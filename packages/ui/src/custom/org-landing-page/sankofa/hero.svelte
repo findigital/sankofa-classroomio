@@ -1,7 +1,6 @@
 <script lang="ts">
   import type { LandingPageHero } from '../types';
   import LandingButton from '../landing-button.svelte';
-  import Motif from './motif.svelte';
 
   interface Props {
     hero: LandingPageHero;
@@ -12,6 +11,8 @@
 
   const displayFont =
     'font-family: var(--landing-mono-family); letter-spacing: var(--landing-heading-tracking); font-weight: var(--landing-heading-weight);';
+  const serifItalic =
+    'font-family: Fraunces, ui-serif, Georgia, serif; font-style: italic; font-weight: 500; letter-spacing: -0.01em;';
 
   const trimmedHeading = $derived(hero.heading.trim());
   const headingWords = $derived(trimmedHeading.split(/\s+/).filter(Boolean));
@@ -39,35 +40,40 @@
 
 <section
   id={markPath && !image ? 'path' : undefined}
-  class="er-hero ui:scroll-mt-28 ui:px-5 ui:pt-10 ui:pb-6 ui:md:scroll-mt-24 ui:md:px-8 ui:md:pt-16 ui:md:pb-8"
+  class="er-hero ui:relative ui:scroll-mt-28 ui:overflow-hidden ui:px-5 ui:pt-12 ui:pb-12 ui:md:scroll-mt-24 ui:md:px-8 ui:md:pt-20 ui:md:pb-20"
 >
   <div
-    class="ui:mx-auto ui:grid ui:max-w-[1180px] ui:items-end ui:gap-10 ui:lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.75fr)] ui:lg:gap-12"
+    class="er-guides ui:pointer-events-none ui:absolute ui:inset-y-0 ui:left-1/2 ui:hidden ui:w-full ui:max-w-[1180px] ui:-translate-x-1/2 ui:lg:block"
+    aria-hidden="true"
+  ></div>
+  <div
+    class="ui:relative ui:mx-auto ui:grid ui:max-w-[1180px] ui:gap-12 ui:lg:grid-cols-12 ui:lg:items-end ui:lg:gap-8"
   >
-    <div>
+    <div class="ui:lg:col-span-8">
       {#if hero.eyebrow?.trim()}
         <p
-          class="er-hero-eyebrow ui:m-0 ui:mb-6 ui:inline-flex ui:items-center ui:gap-2 ui:rounded-full ui:border ui:border-[var(--landing-border)] ui:bg-[var(--landing-card)] ui:px-3 ui:py-1 ui:text-[12px] ui:font-medium ui:tracking-[0.14em] ui:text-[var(--landing-fg-muted)] ui:uppercase"
+          class="er-hero-eyebrow ui:m-0 ui:mb-8 ui:flex ui:items-center ui:gap-3 ui:text-[13px] ui:font-bold ui:tracking-[0.18em] ui:text-[var(--landing-fg)] ui:uppercase"
         >
-          <span class="ui:size-1.5 ui:rounded-full ui:bg-[#FFB81F]" aria-hidden="true"></span>
+          <span class="ui:h-0.5 ui:w-10 ui:shrink-0 ui:bg-[#FB182D]" aria-hidden="true"></span>
           {hero.eyebrow}
         </p>
       {/if}
 
       <h1
-        class="er-hero-heading ui:m-0 ui:max-w-[11em] ui:text-[clamp(2.7rem,6.4vw,5.4rem)] ui:leading-[0.92] ui:text-[var(--landing-fg)]"
+        class="er-hero-heading ui:m-0 ui:max-w-[10.5em] ui:text-[clamp(2.9rem,7vw,6.25rem)] ui:leading-[0.9] ui:text-[var(--landing-fg)]"
         style={displayFont}
       >
-        {headingLead}{#if accentWord}<span
-            class="er-ward ui:relative ui:ml-[0.2em] ui:inline-block ui:font-medium ui:italic ui:text-[var(--landing-fg)]"
-            style="font-family: Fraunces, ui-serif, Georgia, serif;"
+        {headingLead}{#if accentWord}{' '}<span
+            class="er-ward ui:relative ui:inline-block ui:text-[var(--landing-fg)]"
+            style={serifItalic}
             >{accentWord}<svg
               class="er-ward-line ui:pointer-events-none ui:absolute ui:right-0 ui:-bottom-1 ui:left-0 ui:h-3 ui:w-full"
               viewBox="0 0 180 12"
               fill="none"
+              preserveAspectRatio="none"
               aria-hidden="true"
             >
-              <path d="M3 8.5C42 3.5 92 2.5 177 7.5" stroke="#FFB81F" stroke-width="4" stroke-linecap="round" />
+              <path d="M3 8.5C42 3.5 92 2.5 177 7.5" stroke="#FFB81F" stroke-width="5" stroke-linecap="round" />
             </svg></span
           >{/if}
         {#if displayLine}
@@ -77,17 +83,17 @@
 
       {#if bodyCopy}
         <p
-          class="er-hero-copy ui:mt-6 ui:max-w-[46rem] ui:text-base ui:leading-relaxed ui:text-[var(--landing-fg)] ui:md:text-lg"
+          class="er-hero-copy ui:mt-8 ui:mb-0 ui:max-w-[38rem] ui:text-lg ui:leading-relaxed ui:text-[var(--landing-fg-muted)] ui:md:text-xl ui:md:leading-relaxed"
         >
           {bodyCopy}
         </p>
       {/if}
 
-      <div class="er-hero-ctas ui:mt-8 ui:flex ui:flex-wrap ui:items-center ui:gap-3">
+      <div class="er-hero-ctas ui:mt-10 ui:flex ui:flex-wrap ui:items-center ui:gap-x-8 ui:gap-y-4">
         <LandingButton
           href={hero.primaryAction.href}
           disabled={hero.primaryAction.disabled}
-          class="er-cta ui:h-11 ui:rounded-full ui:px-5 ui:focus-visible:ring-[var(--landing-fg)] ui:focus-visible:ring-offset-2 ui:focus-visible:ring-offset-[var(--landing-bg)]"
+          class="er-cta ui:h-12 ui:gap-3 ui:rounded-[3px] ui:px-6 ui:text-base ui:font-semibold ui:focus-visible:ring-[var(--landing-fg)] ui:focus-visible:ring-offset-2 ui:focus-visible:ring-offset-[var(--landing-bg)]"
         >
           <span>{hero.primaryAction.label}</span>
           <span class="er-cta-arrow" aria-hidden="true">→</span>
@@ -95,54 +101,45 @@
         {#if showSecondary && hero.secondaryAction}
           <LandingButton
             href={hero.secondaryAction.href}
-            variant="secondary"
-            class="er-cta ui:h-11 ui:rounded-full ui:px-5 ui:focus-visible:ring-[var(--landing-fg)] ui:focus-visible:ring-offset-2"
+            variant="tertiary"
+            class="er-text-link ui:h-12 ui:rounded-none ui:px-0 ui:text-base ui:font-semibold ui:text-[var(--landing-fg)] ui:hover:bg-transparent ui:focus-visible:ring-[var(--landing-fg)] ui:focus-visible:ring-offset-2"
           >
-            <span>{hero.secondaryAction.label}</span>
-            <span class="er-cta-arrow" aria-hidden="true">→</span>
+            {hero.secondaryAction.label}
           </LandingButton>
         {/if}
       </div>
     </div>
 
-    {#if image || featured}
-      <div
-        class="er-hero-card ui:relative ui:min-h-[280px] ui:overflow-hidden ui:rounded-3xl ui:text-[var(--landing-bg)]"
-        style="background:
-          radial-gradient(120% 90% at 100% 0%, rgb(23 102 217 / 0.85), transparent 58%),
-          radial-gradient(90% 80% at 0% 100%, rgb(165 235 243 / 0.45), transparent 55%),
-          var(--landing-fg);"
-      >
-        {#if image}
-          <img src={image} alt="" class="ui:absolute ui:inset-0 ui:h-full ui:w-full ui:object-cover" />
-        {:else if featured}
-          <Motif
-            class="ui:pointer-events-none ui:absolute ui:-right-6 ui:-bottom-8 ui:size-40 ui:text-[var(--landing-bg)] ui:opacity-25"
-          />
-          <div
-            class="ui:relative ui:flex ui:h-full ui:min-h-[320px] ui:flex-col ui:justify-between ui:gap-10 ui:p-6 ui:md:p-7"
+    {#if image}
+      <figure class="er-hero-side ui:m-0 ui:lg:col-span-4">
+        <img src={image} alt="" class="ui:aspect-[4/5] ui:w-full ui:rounded-[4px] ui:object-cover ui:lg:aspect-[3/4]" />
+      </figure>
+    {:else if featured}
+      <dl class="er-hero-side ui:m-0 ui:border-t-2 ui:border-[var(--landing-fg)] ui:pt-5 ui:lg:col-span-4 ui:lg:mb-2">
+        <div>
+          <dt class="ui:text-[13px] ui:font-bold ui:tracking-[0.18em] ui:text-[var(--landing-fg-muted)] ui:uppercase">
+            {featured.label}
+          </dt>
+          <dd
+            class="ui:m-0 ui:mt-2 ui:text-[clamp(3rem,6vw,4.75rem)] ui:leading-[0.95] ui:text-[var(--landing-fg)]"
+            style={serifItalic}
           >
-            <div>
-              <p class="ui:m-0 ui:text-[12px] ui:font-medium ui:tracking-[0.16em] ui:uppercase">{featured.label}</p>
-              <p class="ui:m-0 ui:mt-3 ui:text-5xl ui:leading-none ui:md:text-6xl" style={displayFont}>
-                {featured.value}
-              </p>
-            </div>
-            {#if rowStats.length > 0}
-              <dl class="ui:m-0">
-                {#each rowStats as stat (stat.label + stat.value)}
-                  <div
-                    class="ui:flex ui:flex-wrap ui:items-baseline ui:justify-between ui:gap-x-4 ui:gap-y-1 ui:border-t ui:border-[var(--landing-bg)]/20 ui:py-2.5"
-                  >
-                    <dt class="ui:text-[12px] ui:font-medium ui:tracking-[0.14em] ui:uppercase">{stat.label}</dt>
-                    <dd class="ui:m-0 ui:ml-auto ui:text-right ui:text-sm ui:font-semibold">{stat.value}</dd>
-                  </div>
-                {/each}
-              </dl>
-            {/if}
+            {featured.value}
+          </dd>
+        </div>
+        {#each rowStats as stat (stat.label + stat.value)}
+          <div
+            class="ui:mt-5 ui:flex ui:flex-wrap ui:items-baseline ui:justify-between ui:gap-x-6 ui:gap-y-1 ui:border-t ui:border-[var(--landing-border)] ui:pt-4"
+          >
+            <dt class="ui:text-[13px] ui:font-bold ui:tracking-[0.18em] ui:text-[var(--landing-fg-muted)] ui:uppercase">
+              {stat.label}
+            </dt>
+            <dd class="ui:m-0 ui:text-right ui:text-lg ui:leading-snug ui:font-bold ui:text-[var(--landing-fg)]">
+              {stat.value}
+            </dd>
           </div>
-        {/if}
-      </div>
+        {/each}
+      </dl>
     {/if}
   </div>
 </section>
@@ -150,56 +147,69 @@
 {#if image && rowStats.length > 0}
   <section
     id={markPath ? 'path' : undefined}
-    class="ui:scroll-mt-28 ui:px-5 ui:pb-4 ui:md:scroll-mt-24 ui:md:px-8"
+    class="ui:scroll-mt-28 ui:px-5 ui:pb-8 ui:md:scroll-mt-24 ui:md:px-8"
     aria-label={rowStats.map((stat) => stat.label).join(', ')}
   >
-    <div
-      class="ui:mx-auto ui:max-w-[1180px] ui:rounded-3xl ui:bg-[var(--landing-bg-section)] ui:px-4 ui:py-8 ui:md:px-8"
+    <dl
+      class="ui:mx-auto ui:m-0 ui:grid ui:max-w-[1180px] ui:grid-cols-2 ui:border-t-2 ui:border-[var(--landing-fg)] ui:md:grid-cols-4"
     >
-      <dl class="ui:m-0 ui:grid ui:grid-cols-2 ui:gap-x-6 ui:gap-y-8 ui:md:grid-cols-4">
-        {#each rowStats as stat (stat.label + stat.value)}
-          <div>
-            <dd
-              class="ui:m-0 ui:text-4xl ui:leading-none ui:text-[var(--landing-fg)] ui:md:text-5xl"
-              style={displayFont}
-            >
-              {stat.value}
-            </dd>
-            <dt
-              class="ui:mt-2 ui:text-[12px] ui:font-medium ui:tracking-[0.14em] ui:text-[var(--landing-fg-muted)] ui:uppercase"
-            >
-              {stat.label}
-            </dt>
-          </div>
-        {/each}
-      </dl>
-    </div>
+      {#each rowStats as stat (stat.label + stat.value)}
+        <div class="er-ledger-cell ui:border-[var(--landing-border)] ui:py-6 ui:pr-6">
+          <dd
+            class="ui:m-0 ui:text-3xl ui:leading-tight ui:text-[var(--landing-fg)] ui:md:text-4xl"
+            style={serifItalic}
+          >
+            {stat.value}
+          </dd>
+          <dt
+            class="ui:mt-2 ui:text-[13px] ui:font-bold ui:tracking-[0.18em] ui:text-[var(--landing-fg-muted)] ui:uppercase"
+          >
+            {stat.label}
+          </dt>
+        </div>
+      {/each}
+    </dl>
   </section>
 {/if}
 
 <style>
+  .er-guides {
+    background-image: repeating-linear-gradient(
+      to right,
+      rgb(13 42 104 / 0.07) 0,
+      rgb(13 42 104 / 0.07) 1px,
+      transparent 1px,
+      transparent calc(100% / 12)
+    );
+    mask-image: linear-gradient(to bottom, black 0%, black 55%, transparent 100%);
+  }
+
+  .er-ledger-cell + .er-ledger-cell {
+    border-left-width: 1px;
+    padding-left: 1.5rem;
+  }
+
   .er-hero-eyebrow,
-  .er-hero-heading,
   .er-hero-copy,
   .er-hero-ctas,
-  .er-hero-card {
-    animation: er-rise 0.7s ease both;
+  .er-hero-side {
+    animation: er-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
 
   .er-hero-heading {
-    animation-delay: 0.08s;
+    animation: er-lift 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
 
   .er-hero-copy {
-    animation-delay: 0.18s;
+    animation-delay: 0.14s;
   }
 
   .er-hero-ctas {
-    animation-delay: 0.28s;
+    animation-delay: 0.22s;
   }
 
-  .er-hero-card {
-    animation-delay: 0.22s;
+  .er-hero-side {
+    animation-delay: 0.3s;
   }
 
   .er-ward-line path {
@@ -208,32 +218,53 @@
     animation: er-draw 0.8s ease 0.45s forwards;
   }
 
-  .er-cta {
+  .er-hero :global(.er-cta) {
     transition:
-      transform 0.18s ease,
-      box-shadow 0.18s ease;
+      background-color 0.18s ease,
+      transform 0.18s ease;
   }
 
-  .er-cta:hover {
-    transform: translateY(-2px);
+  .er-hero :global(.er-cta:hover) {
+    transform: translateY(-1px);
   }
 
   .er-cta-arrow {
     display: inline-block;
-    transition: transform 0.18s ease;
+    transition: transform 0.2s ease;
   }
 
-  .er-cta:hover .er-cta-arrow {
+  .er-hero :global(.er-cta:hover .er-cta-arrow) {
     transform: translateX(4px);
+  }
+
+  .er-hero :global(.er-text-link) {
+    background-image: linear-gradient(#ffb81f, #ffb81f);
+    background-position: 0 calc(100% - 0.55rem);
+    background-repeat: no-repeat;
+    background-size: 100% 3px;
+    transition: background-size 0.22s ease;
+  }
+
+  .er-hero :global(.er-text-link:hover) {
+    background-size: 100% 0.85rem;
   }
 
   @keyframes er-rise {
     from {
       opacity: 0;
-      transform: translateY(16px);
+      transform: translateY(14px);
     }
     to {
       opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes er-lift {
+    from {
+      transform: translateY(18px);
+    }
+    to {
       transform: translateY(0);
     }
   }
@@ -244,15 +275,27 @@
     }
   }
 
+  @media (max-width: 767px) {
+    .er-ledger-cell:nth-child(odd) {
+      border-left-width: 0;
+      padding-left: 0;
+    }
+
+    .er-ledger-cell:nth-child(n + 3) {
+      border-top-width: 1px;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .er-hero-eyebrow,
     .er-hero-heading,
     .er-hero-copy,
     .er-hero-ctas,
-    .er-hero-card,
+    .er-hero-side,
     .er-ward-line path,
-    .er-cta,
-    .er-cta-arrow {
+    .er-cta-arrow,
+    .er-hero :global(.er-cta),
+    .er-hero :global(.er-text-link) {
       animation: none;
       transition: none;
       transform: none;

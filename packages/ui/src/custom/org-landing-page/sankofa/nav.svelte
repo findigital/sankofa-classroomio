@@ -9,6 +9,7 @@
   import { isLoginHref } from './auth-href';
   import * as Sheet from '../../../base/sheet';
   import { buttonVariants } from '../../../base/button/button.svelte';
+  import { cn } from '../../../tools';
   import type { Attachment } from 'svelte/attachments';
 
   interface Props {
@@ -38,7 +39,10 @@
     'ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-[var(--landing-fg)]';
 
   const menuButtonClass = $derived(
-    `${buttonVariants({ variant: 'secondary', size: 'icon' })} ui:border ui:border-[var(--landing-border)] ui:bg-[var(--landing-card)] ui:text-[var(--landing-fg)] ui:md:hidden ${focus}`
+    cn(
+      buttonVariants({ variant: 'secondary', size: 'icon' }),
+      `ui:rounded-[3px] ui:border ui:border-[var(--landing-fg)] ui:bg-transparent ui:text-[var(--landing-fg)] ui:md:hidden ${focus}`
+    )
   );
   const menuLabel = $derived(labels?.menuLabel || 'Menu');
   const loginLabel = $derived(
@@ -87,7 +91,7 @@
               size="sm"
               loading={authAction.loading}
               disabled={authAction.disabled}
-              class="ui:h-9 ui:rounded-full ui:px-3.5 ui:whitespace-nowrap ui:focus-visible:ring-[var(--landing-fg)] ui:focus-visible:ring-offset-2 ui:focus-visible:ring-offset-[var(--landing-bg)] ui:md:px-4"
+              class="ui:h-9 ui:rounded-[3px] ui:px-3.5 ui:whitespace-nowrap ui:focus-visible:ring-[var(--landing-fg)] ui:focus-visible:ring-offset-2 ui:focus-visible:ring-offset-[var(--landing-bg)] ui:md:px-4"
             >
               {loginLabel}
             </LandingButton>
@@ -114,7 +118,7 @@
               {#each navItems as item (item.href + item.label)}
                 <a
                   href={safeHref(item.href)}
-                  class="ui:rounded-xl ui:px-3 ui:py-3 ui:text-lg ui:font-medium ui:text-[var(--landing-fg)] ui:no-underline ui:hover:bg-[var(--landing-bg-section)] {focus}"
+                  class="ui:rounded-[3px] ui:px-3 ui:py-3 ui:text-lg ui:font-medium ui:text-[var(--landing-fg)] ui:no-underline ui:hover:bg-[var(--landing-bg-section)] {focus}"
                   onclick={closeMenu}
                 >
                   {item.label}
@@ -127,7 +131,7 @@
                   href={authAction.href}
                   loading={authAction.loading}
                   disabled={authAction.disabled}
-                  class="ui:h-11 ui:w-full ui:rounded-full ui:focus-visible:ring-[var(--landing-fg)] ui:focus-visible:ring-offset-2"
+                  class="ui:h-11 ui:w-full ui:rounded-[3px] ui:focus-visible:ring-[var(--landing-fg)] ui:focus-visible:ring-offset-2"
                   onclick={closeMenu}
                 >
                   {loginLabel}
