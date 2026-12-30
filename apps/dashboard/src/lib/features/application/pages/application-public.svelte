@@ -51,7 +51,9 @@
   const textareaClass =
     'er-control text-base md:text-base focus-visible:border-[#0D2A68] focus-visible:ring-2 focus-visible:ring-[#0D2A68] focus-visible:ring-offset-2';
   const choiceControlClass = 'size-5';
-  const errorTextClass = 'text-base text-[#FB182D]';
+  const errorTextClass = 'text-base text-[#D0021B]';
+  const introHeadingClass = 'text-4xl leading-[1.02] font-extrabold tracking-[-0.025em] md:text-5xl';
+  const introKickerClass = 'er-kicker flex items-center gap-3 text-base font-bold text-[var(--landing-fg)]';
   const actionButtonClass = 'er-next h-10 px-4 text-base';
   const choiceCardClass =
     'er-choice flex w-full cursor-pointer items-center gap-3 rounded-xl border border-[var(--landing-border)] bg-white px-4 py-3 text-left transition-colors';
@@ -851,15 +853,20 @@
 
 <LandingThemeScope theme="sankofa" class="ui:font-sans">
   <div style="font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif; font-weight: 400;">
-    <header class="border-b border-[var(--landing-border-soft)] px-5 py-4">
-      <a href="/" class="text-[var(--landing-fg)] no-underline">
-        <EastRiverHeaderLogo />
-      </a>
+    <header class="border-b border-[var(--landing-border-soft)]">
+      <div class="mx-auto flex max-w-[1180px] items-center px-5 py-3 md:px-8">
+        <a
+          href="/"
+          class="rounded-sm text-[var(--landing-fg)] no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--landing-fg)]"
+        >
+          <EastRiverHeaderLogo />
+        </a>
+      </div>
     </header>
-    <main class="mx-auto w-full max-w-2xl px-5 py-8 md:py-12">
+    <main class="mx-auto w-full max-w-2xl px-5 py-10 md:py-16">
       {#if phase === 'before_open'}
-        {#if form?.title}<p class="text-base font-medium text-[var(--landing-fg)]">{form.title}</p>{/if}
-        <h1 class="mt-2 text-3xl font-extrabold tracking-tight">
+        {#if form?.title}<p class={introKickerClass}>{form.title}</p>{/if}
+        <h1 class="mt-4 {introHeadingClass}">
           {form && new Date(form.opensAt).getTime() <= Date.now()
             ? $t('applications.public.apply_now')
             : $t('applications.public.open', { date: openDate })}
@@ -868,14 +875,14 @@
           {$t('applications.public.closed_body')}
         </p>
       {:else if phase === 'closed'}
-        <h1 class="text-3xl font-extrabold tracking-tight">{$t('applications.public.closed')}</h1>
+        <h1 class={introHeadingClass}>{$t('applications.public.closed')}</h1>
         <p class="mt-3 text-lg leading-relaxed text-[var(--landing-fg-muted)]">
           {$t('applications.public.closed_body')}
         </p>
         {#if form?.title}<p class="mt-2 text-base text-[var(--landing-fg)]">{form.title}</p>{/if}
       {:else if phase !== 'open' || !form}
-        {#if form?.title}<p class="text-base font-medium text-[var(--landing-fg)]">{form.title}</p>{/if}
-        <h1 class="mt-2 text-3xl font-extrabold tracking-tight">
+        {#if form?.title}<p class={introKickerClass}>{form.title}</p>{/if}
+        <h1 class="mt-4 {introHeadingClass}">
           {phase === 'unpublished' ? $t('applications.public.unpublished') : $t('applications.public.missing')}
         </h1>
       {:else if stepKey === 'done'}
@@ -886,7 +893,7 @@
           </svg>
           <span class="er-burst" aria-hidden="true"></span>
         </div>
-        <h1 bind:this={headingEl} tabindex="-1" class="text-3xl font-extrabold tracking-tight">
+        <h1 bind:this={headingEl} tabindex="-1" class="{introHeadingClass} outline-none">
           {$t('applications.public.received')}
         </h1>
         <p class="mt-3 text-lg leading-relaxed">{form.title}</p>
@@ -898,7 +905,7 @@
           <p class="mt-4 text-base leading-relaxed">{$t('applications.public.email_sent')}</p>
         {/if}
       {:else if stepKey === 'ineligible'}
-        <h1 bind:this={headingEl} tabindex="-1" class="text-3xl font-extrabold tracking-tight">
+        <h1 bind:this={headingEl} tabindex="-1" class="{introHeadingClass} outline-none">
           {ineligibleReason === 'age'
             ? $t('applications.public.eligibility_age')
             : $t('applications.public.eligibility_ward')}
@@ -941,7 +948,7 @@
         {/if}
       {:else if currentStep}
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <p class="text-base font-medium text-[var(--landing-fg)]">
+          <p class={introKickerClass}>
             {$t('applications.public.step_count', {
               current: currentIndex + 1,
               total: steps.length
@@ -956,28 +963,29 @@
         </div>
         <p class="mt-1 text-base leading-relaxed text-[var(--landing-fg)]">{$t('applications.public.progress')}</p>
         <div
-          class="mt-3 h-2 overflow-hidden rounded-full bg-[var(--landing-border-soft)]"
+          class="mt-4 flex gap-1"
           role="progressbar"
           aria-label={$t('applications.public.steps')}
           aria-valuemin={1}
           aria-valuemax={steps.length}
           aria-valuenow={currentIndex + 1}
         >
-          <div
-            class="er-progress h-full rounded-full bg-[#0D2A68]"
-            style="width: {((currentIndex + 1) / Math.max(steps.length, 1)) * 100}%;"
-          ></div>
+          {#each steps as step, index (step.key)}
+            <span
+              class="er-progress h-1.5 flex-1 {index <= currentIndex ? 'bg-[#0D2A68]' : 'bg-[var(--landing-border)]'}"
+            ></span>
+          {/each}
         </div>
         {#key `${stepKey}-${shakeTick}`}
           <div
-            class="er-step mt-6 {stepDirection === 'back' ? 'from-back' : 'from-next'} {shakeTick > 0
+            class="er-step mt-10 {stepDirection === 'back' ? 'from-back' : 'from-next'} {shakeTick > 0
               ? 'er-shake'
               : ''}"
           >
             <h1
               bind:this={headingEl}
               tabindex="-1"
-              class="text-3xl font-extrabold tracking-tight outline-none"
+              class="{introHeadingClass} outline-none"
               aria-label={$t('applications.public.step_progress', {
                 current: currentIndex + 1,
                 total: steps.length,
@@ -987,10 +995,10 @@
               {currentStep.title}
             </h1>
             {#if currentIndex === 0 && form.description}
-              <p class="mt-3 text-lg leading-relaxed text-[var(--landing-fg-muted)]">{form.description}</p>
+              <p class="mt-4 text-lg leading-relaxed text-[var(--landing-fg-muted)] md:text-xl">{form.description}</p>
             {/if}
             {#if currentIndex === 0 && showDataUse}
-              <p class="mt-4 rounded-lg border border-[var(--landing-border-soft)] p-5 text-base leading-relaxed">
+              <p class="mt-6 rounded-[4px] bg-[var(--landing-bg-section)] px-5 py-4 text-base leading-relaxed">
                 {$t('applications.public.data_use')}
               </p>
             {/if}
@@ -1170,8 +1178,16 @@
     animation: er-pop 0.22s ease;
   }
 
+  .er-kicker::before {
+    content: '';
+    width: 2.5rem;
+    height: 2px;
+    flex: none;
+    background: #fb182d;
+  }
+
   .er-progress {
-    transition: width 0.28s ease;
+    transition: background-color 0.28s ease;
   }
 
   .er-step.from-next {
