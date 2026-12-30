@@ -33,10 +33,19 @@
 
   onMount(() => {
     const sessionUser = data?.locals?.user;
-    setupCloudAnalytics(
-      sessionUser ? { id: sessionUser.id, email: sessionUser.email, name: sessionUser.name } : undefined,
-      data.isOrgSite
-    );
+    let analyticsStarted = false;
+    const startAnalytics = () => {
+      if (analyticsStarted) return;
+
+      analyticsStarted = true;
+      setupCloudAnalytics(
+        sessionUser ? { id: sessionUser.id, email: sessionUser.email, name: sessionUser.name } : undefined,
+        data.isOrgSite
+      );
+    };
+
+    window.addEventListener('load', startAnalytics, { once: true });
+    if (document.readyState === 'complete') startAnalytics();
 
     if (data?.locals?.user) {
       user.set({

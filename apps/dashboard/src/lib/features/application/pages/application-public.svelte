@@ -9,7 +9,7 @@
   import { Checkbox } from '@cio/ui/base/checkbox';
   import { ScrollToTop } from '@cio/ui/custom/scroll-to-top';
   import { EastRiverHeaderLogo } from '@cio/ui/custom/east-river-header-logo';
-  import { LandingThemeScope } from '@cio/ui/custom/org-landing-page';
+  import LandingThemeScope from '@cio/ui/custom/org-landing-page/landing-theme-scope.svelte';
   import { EAST_RIVER_PROGRAM } from '@cio/utils/constants/east-river-program';
   import { ageAt, fellowshipAgeDecision, requiresGuardianContact } from '@cio/utils/functions/application-eligibility';
   import {

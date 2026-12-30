@@ -14,7 +14,8 @@
   import { Separator } from '@cio/ui/base/separator';
   import { preventDefault } from '$lib/utils/functions/svelte';
   import { ROUTE } from '$lib/utils/constants/routes';
-  import { BrandWash, MachineTrainingLine } from '@cio/ui/custom/animation';
+  import BrandWash from '@cio/ui/custom/animation/brand-wash/brand-wash.svelte';
+  import MachineTrainingLine from '@cio/ui/custom/animation/machines/training-line.svelte';
   import { EastRiverWordmark } from '@cio/ui/custom/east-river-wordmark';
   import { EAST_RIVER_LOGO_ALT, isEastRiverSite } from '@cio/utils/constants/east-river-program';
 

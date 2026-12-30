@@ -21,7 +21,9 @@
     themeRendersNavInsideHero
   } from '$features/org/utils/landing-page';
 
-  import { LandingButton, LandingThemeScope, OrgLandingPageFooter } from '@cio/ui/custom/org-landing-page';
+  import LandingButton from '@cio/ui/custom/org-landing-page/landing-button.svelte';
+  import LandingThemeScope from '@cio/ui/custom/org-landing-page/landing-theme-scope.svelte';
+  import OrgLandingPageFooter from '@cio/ui/custom/org-landing-page/landing-page-footer.svelte';
 
   import { Input } from '@cio/ui/base/input';
   import { DebouncedSearch } from '$lib/utils/functions/debounced-search.svelte';
