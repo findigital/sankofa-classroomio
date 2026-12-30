@@ -5,7 +5,7 @@
   import * as Card from '@cio/ui/base/card';
   import { currentOrg } from '$lib/utils/store/org';
   import { appBrandName } from '$lib/utils/functions/brand';
-  import * as Avatar from '@cio/ui/base/avatar';
+  import OrgBrandMark from '$features/ui/org-brand-mark.svelte';
 
   const errorCode = $derived(new URLSearchParams(page.url.search).get('error'));
 
@@ -20,13 +20,12 @@
 
 <AuthUI isLogin={false} showOnlyContent={true}>
   <div class="flex flex-col items-center gap-4">
-    <Avatar.Root>
-      <Avatar.Image
-        src={$currentOrg.avatarUrl ? $currentOrg.avatarUrl : '/logo-192.png'}
-        alt={$currentOrg.name || appBrandName()}
-      />
-      <Avatar.Fallback>{$currentOrg.name || appBrandName()}</Avatar.Fallback>
-    </Avatar.Root>
+    <OrgBrandMark
+      siteName={$currentOrg.siteName}
+      avatarUrl={$currentOrg.avatarUrl || '/logo-192.png'}
+      name={$currentOrg.name || appBrandName()}
+      class="size-10"
+    />
 
     <p class="text-xl font-semibold">Something went wrong</p>
 

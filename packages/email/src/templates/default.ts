@@ -17,12 +17,14 @@ function escapeHtmlAttr(value: string): string {
 function buildMasthead(branding: EmailBranding): string {
   const logoUrl = branding?.logoUrl;
   const orgName = branding?.orgName ? escapeHtmlAttr(branding.orgName) : '';
+  const logoAlt = branding?.logoAlt ? escapeHtmlAttr(branding.logoAlt) : orgName || 'Logo';
 
   if (logoUrl) {
-    const nameHtml = orgName
-      ? `<span style="margin-left:10px;font-size:16px;font-weight:600;color:#111827;vertical-align:middle;">${orgName}</span>`
-      : '';
-    return `<img src="${logoUrl}" alt="${orgName || 'Logo'}" style="max-height:40px;width:auto;display:inline-block;vertical-align:middle;" />${nameHtml}`;
+    const nameHtml =
+      orgName && !branding?.logoAlt
+        ? `<span style="margin-left:10px;font-size:16px;font-weight:600;color:#111827;vertical-align:middle;">${orgName}</span>`
+        : '';
+    return `<img src="${logoUrl}" alt="${logoAlt}" style="max-height:40px;width:auto;display:inline-block;vertical-align:middle;" />${nameHtml}`;
   }
 
   if (orgName) {
@@ -83,7 +85,7 @@ export const getDefaultTemplate = (
     }
 
     .brandcolor {
-      color: #00c4b8;
+      color: ${branding?.themeColor || '#00c4b8'};
     }
 
     .tooltip {

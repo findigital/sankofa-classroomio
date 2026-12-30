@@ -4,7 +4,7 @@
   import { Button } from '@cio/ui/base/button';
   import { Input } from '@cio/ui/base/input';
   import * as Field from '@cio/ui/base/field';
-  import { LandingThemeScope } from '@cio/ui/custom/org-landing-page';
+  import LandingThemeScope from '@cio/ui/custom/org-landing-page/landing-theme-scope.svelte';
   import { t } from '$lib/utils/functions/translations';
 
   import { applicationApi } from '$features/application/api/application.svelte';

@@ -159,6 +159,8 @@ Rendered from root `+layout.svelte` via `OrgSiteFavicon` when `data.isOrgSite` i
 2. Else `org.avatarUrl`
 3. Relative URLs resolved against `page.url.origin`
 
+East River (`east-river`, `sankofa-futures`): `OrgSiteFavicon` uses `EAST_RIVER_FAVICON` for the `.ico`, apple touch icon, and manifest 192/512 icons. A custom domain favicon upload does not override that program favicon.
+
 ## Invalidation matrix
 
 | Org field changed | Content etag changes? | Meta text updates | PNG regen |

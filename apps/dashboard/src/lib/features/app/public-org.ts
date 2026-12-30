@@ -1,4 +1,5 @@
 import { resolveCatalogPresentation } from '@cio/utils/functions';
+import { resolveOrgTheme } from '$lib/utils/functions/org-theme';
 
 import type { AccountOrg, PublicOrg } from './types';
 
@@ -26,7 +27,7 @@ export function toPublicOrg(org: AccountOrg): PublicOrg {
     siteName: org.siteName,
     avatarUrl: org.avatarUrl,
     favicon: org.favicon,
-    theme: org.theme,
+    theme: resolveOrgTheme(org.siteName, org.theme),
     isRestricted: org.isRestricted,
     landingpage: org.landingpage,
     customDomain: org.customDomain,

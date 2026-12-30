@@ -8,8 +8,8 @@
   import * as RadioGroup from '@cio/ui/base/radio-group';
   import { Checkbox } from '@cio/ui/base/checkbox';
   import { ScrollToTop } from '@cio/ui/custom/scroll-to-top';
-  import { Wordmark } from '@cio/ui/custom/wordmark';
-  import { LandingThemeScope } from '@cio/ui/custom/org-landing-page';
+  import { EastRiverHeaderLogo } from '@cio/ui/custom/east-river-header-logo';
+  import LandingThemeScope from '@cio/ui/custom/org-landing-page/landing-theme-scope.svelte';
   import { EAST_RIVER_PROGRAM } from '@cio/utils/constants/east-river-program';
   import { ageAt, fellowshipAgeDecision, requiresGuardianContact } from '@cio/utils/functions/application-eligibility';
   import {
@@ -43,7 +43,7 @@
 
   let { audience, siteName, orgName, application }: Props = $props();
 
-  const questionLabelClass = 'text-[17px] font-semibold leading-snug';
+  const questionLabelClass = 'text-[12px] font-semibold leading-snug';
   const optionLabelClass = 'text-base font-medium leading-snug';
   const helperTextClass = 'text-[15px] leading-relaxed text-[var(--landing-fg-muted)]';
   const controlClass =
@@ -51,7 +51,7 @@
   const textareaClass =
     'er-control text-base md:text-base focus-visible:border-[#0D2A68] focus-visible:ring-2 focus-visible:ring-[#0D2A68] focus-visible:ring-offset-2';
   const choiceControlClass = 'size-5';
-  const errorTextClass = 'text-base text-red-700';
+  const errorTextClass = 'text-base text-[#FB182D]';
   const actionButtonClass = 'er-next h-10 px-4 text-base';
   const choiceCardClass =
     'er-choice flex w-full cursor-pointer items-center gap-3 rounded-xl border border-[var(--landing-border)] bg-white px-4 py-3 text-left transition-colors';
@@ -853,7 +853,7 @@
   <div style="font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif; font-weight: 400;">
     <header class="border-b border-[var(--landing-border-soft)] px-5 py-4">
       <a href="/" class="text-[var(--landing-fg)] no-underline">
-        <Wordmark name={orgName || 'East River'} logoUrl="/landing/partners/erfsc.png" />
+        <EastRiverHeaderLogo />
       </a>
     </header>
     <main class="mx-auto w-full max-w-2xl px-5 py-8 md:py-12">

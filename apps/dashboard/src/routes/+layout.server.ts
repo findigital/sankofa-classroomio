@@ -8,6 +8,7 @@ import { getBaseMetaTags } from '$lib/utils/functions/metaTags.server';
 import { getOrgSiteInfo } from '$features/app/layout-setup';
 import { getUploadLimits } from '$lib/utils/config/upload-limits';
 import { resolveOrgSiteOgWarmUrl } from '$lib/utils/functions/org-site-og-url';
+import { resolveOrgTheme } from '$lib/utils/functions/org-theme';
 
 export const ssr = true;
 
@@ -30,6 +31,10 @@ export const load = async ({ url, cookies, request, locals }): Promise<LoadOutpu
   const orgSiteInfoStart = performance.now();
   const orgSiteInfo = await getOrgSiteInfo(url, cookies);
   const orgSiteInfoMs = Math.round((performance.now() - orgSiteInfoStart) * 100) / 100;
+
+  if (orgSiteInfo.org) {
+    locals.orgTheme = resolveOrgTheme(orgSiteInfo.org.siteName, orgSiteInfo.org.theme);
+  }
 
   if (orgSiteInfo.isOrgSite && orgSiteInfo.org?.siteName) {
     const warmUrl = resolveOrgSiteOgWarmUrl({

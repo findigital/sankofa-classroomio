@@ -41,16 +41,9 @@ routes/
 
 ## Key Architecture Decisions
 
-### 1. Root Layout is Ultra-Thin
+### 1. Root Layout
 
-`+layout.svelte` only contains:
-
-- Global CSS import
-- `MetaTags` (with merge from page data)
-- `ModeWatcher` (dark mode)
-- `Snackbar`
-
-No auth logic, no org-specific logic, no heavy component imports. This ensures the shared root bundle is minimal for all routes.
+`+layout.svelte` loads global CSS, meta tags, snackbar, and app mode watching. It also checks the auth session, initializes account and org context, and starts cloud analytics after the window `load` event. Public pages still share this root bundle, so heavy LMS and admin modules stay out of it.
 
 ### 2. Root Page (`+page.svelte`) Branches by Context
 
@@ -61,19 +54,9 @@ The `/` route handles two completely different experiences:
 
 The dynamic imports are critical — they prevent the dashboard's auth dependencies from being bundled with the org landing page, and vice versa.
 
-### 3. `(org-site)` Layout — Lightweight with Optional Auth
+### 3. `(org-site)` Layout — Public Pages
 
-`(org-site)/+layout.svelte` responsibilities:
-
-- Set up org stores from server data (`currentOrg`, `globalStore.isOrgSite`, theme)
-- Set user store from `data.locals` if available
-- Check auth session via `authClient.useSession()`
-- When session is ready, call `appInitApi.setupApp()` to load full account details
-- **Does NOT redirect to `/login`** — these pages are public
-
-The auth handling is needed so that logged-in users see the correct state (e.g. "Go to LMS" vs "Login" button in the nav). `setupApp` loads the user's organizations and roles, which populates `isOrgStudent` and `basePath`.
-
-`routeUserToNextPage` inside `setupApp` already handles org-site public routes — it skips redirects when `isPublicRoute(path) && (path !== '/' || isOrgSite)`.
+`(org-site)/+layout.svelte` shows `PageRestricted` when the org is restricted, and otherwise renders the public page. It records first-party page views. Auth session checks and `appInitApi.setupApp()` stay in the root layout. These pages do not redirect to `/login`.
 
 ### 4. `(app)` Layout — Full Auth + App Initialization
 
@@ -216,4 +199,4 @@ An earlier iteration put auth in each group layout (`(app)`, `(org-site)`, `_das
 - **Compliance utils (`isSelfPacedLikeCourse`)**: Several components (`exercise.svelte`, `view-mode.svelte`, `content-list.svelte`, `content-section-list.svelte`) had `isSelfPacedLikeCourse` from `compliance-utils.ts` mixed into the `isOrgStudent` commit. These have been reverted to inline `=== 'SELF_PACED'` checks and should be re-introduced in a dedicated compliance commit.
 - **`$inspect` and `console.log` cleanup**: `(app)/+layout.svelte` contains `$inspect('session', $session)` and env-logging `console.log` calls that should be removed before production.
 - **Bundle size verification**: Run `pnpm --filter @cio/dashboard build` and compare chunk sizes for org-site vs app routes to confirm the code splitting is effective.
-- **`(org-site)` course pages**: `courses/+page.svelte` and `course/[slug]/+page.svelte` still statically import nav/hero components from `@cio/ui/custom/org-landing-page`. These could be dynamically imported for further optimization.
+- **`(org-site)` course pages**: `courses/+page.svelte` statically imports `landing-button`, `landing-theme-scope`, and `landing-page-footer` from their component files, not from the `@cio/ui/custom/org-landing-page` barrel. Those modules could still be dynamically imported.

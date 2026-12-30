@@ -1,11 +1,10 @@
 <script lang="ts">
-  import * as Avatar from '@cio/ui/base/avatar';
   import * as Sidebar from '@cio/ui/base/sidebar';
+  import OrgBrandMark from '$features/ui/org-brand-mark.svelte';
   import { Skeleton } from '@cio/ui/base/skeleton';
   import { PercentRingProgress } from '@cio/ui/custom/percent-ring-progress';
   import { resolve } from '$app/paths';
   import { currentOrg } from '$lib/utils/store/org';
-  import { shortenName } from '$lib/utils/functions/string';
   import { courseApi } from '$features/course/api';
   import { getNavItemRoute } from '$features/course/utils/functions';
   import { getCourseProgress } from '$features/course/utils/content';
@@ -49,10 +48,7 @@
               </span>
             </div>
           {:else if $currentOrg.name}
-            <Avatar.Root class="flex size-6! items-center justify-center rounded-md!">
-              <Avatar.Image src={$currentOrg.avatarUrl} alt={$currentOrg.name} />
-              <Avatar.Fallback class="rounded-md! text-xs">{shortenName($currentOrg.name)}</Avatar.Fallback>
-            </Avatar.Root>
+            <OrgBrandMark siteName={$currentOrg.siteName} avatarUrl={$currentOrg.avatarUrl} name={$currentOrg.name} />
             {#if courseTitle}
               <span class="truncate text-sm font-medium">{courseTitle}</span>
             {:else}

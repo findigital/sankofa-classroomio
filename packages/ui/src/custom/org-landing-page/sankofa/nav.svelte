@@ -5,7 +5,7 @@
   import EditableLandingSection from '../editable-section.svelte';
   import LearnerMenu from '../learner-menu.svelte';
   import LandingButton from '../landing-button.svelte';
-  import { Wordmark } from '../../wordmark';
+  import { EastRiverHeaderLogo } from '../../east-river-header-logo';
   import { isLoginHref } from './auth-href';
   import * as Sheet from '../../../base/sheet';
   import { buttonVariants } from '../../../base/button/button.svelte';
@@ -20,7 +20,7 @@
     labels?: OrgLandingPageProps['labels'];
   }
 
-  let { orgName, logoUrl, navItems, authAction, learnerAccount, labels }: Props = $props();
+  let { orgName, navItems, authAction, learnerAccount, labels }: Props = $props();
 
   let menuOpen = $state(false);
   let portalTarget = $state<HTMLElement | undefined>(undefined);
@@ -63,7 +63,7 @@
         href="/"
         class="ui:flex ui:min-w-0 ui:items-center ui:gap-2.5 ui:text-[var(--landing-fg)] ui:no-underline {focus}"
       >
-        <Wordmark name={orgName} {logoUrl} />
+        <EastRiverHeaderLogo />
       </a>
 
       {#if navItems.length > 0}

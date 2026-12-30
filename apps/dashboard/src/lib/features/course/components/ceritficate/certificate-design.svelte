@@ -10,6 +10,7 @@
 
   import { courseApi } from '$features/course/api';
   import { currentOrg, isFreePlan } from '$lib/utils/store/org';
+  import { EAST_RIVER_MARK, isEastRiverSite } from '@cio/utils/constants/east-river-program';
   import { CERTIFICATE_TEMPLATES, type CertificateDesign, resolveCertificateDesign } from '@cio/certificates';
 
   type Props = {
@@ -25,7 +26,7 @@
     courseName: courseApi.course?.title ?? 'Course Title',
     courseDescription: design.descriptionOverride || courseApi.course?.description || '',
     orgName: $currentOrg.name || 'Organization',
-    orgLogoUrl: $currentOrg.avatarUrl || undefined,
+    orgLogoUrl: isEastRiverSite($currentOrg.siteName) ? EAST_RIVER_MARK.src : $currentOrg.avatarUrl || undefined,
     date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: '2-digit' }),
     certificateId: (design.idFormat ?? 'N° {seq}').replace('{seq}', '0247')
   });

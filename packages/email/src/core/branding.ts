@@ -1,17 +1,17 @@
 import * as z from 'zod';
+import {
+  EAST_RIVER_BRAND,
+  EAST_RIVER_LOGO_ALT,
+  EAST_RIVER_PROGRAM,
+  EAST_RIVER_WORDMARK,
+  isEastRiverSite
+} from '@cio/utils/constants/east-river-program';
 
-/**
- * Branding passed into org-scoped emails so the masthead, logo, and primary
- * button reflect the sending organization rather than ClassroomIO defaults.
- *
- * `themeColor` is always a resolved hex (e.g. `#1d4ed8`) — named org themes are
- * resolved to a hex by `buildEmailBranding` so the template never has to know
- * about ClassroomIO's theme tokens.
- */
 export const ZEmailBranding = z
   .object({
     orgName: z.string().optional(),
     logoUrl: z.string().url().optional(),
+    logoAlt: z.string().optional(),
     themeColor: z
       .string()
       .regex(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/)
@@ -23,11 +23,6 @@ export type EmailBranding = z.infer<typeof ZEmailBranding>;
 
 const HEX_REGEX = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 
-/**
- * sRGB hex for each named org theme's primary button color. Mirrors the
- * `--primary` token each theme sets in the dashboard (see `app.css`), pinned to
- * plain hex because email clients can't resolve CSS vars or oklch reliably.
- */
 const NAMED_THEME_HEX: Record<string, string> = {
   default: '#1d4ed8',
   blue: '#1d4ed8',
@@ -43,11 +38,6 @@ const NAMED_THEME_HEX: Record<string, string> = {
   violet: '#7c3aed'
 };
 
-/**
- * Resolves an org `theme` value to an email-safe hex. Accepts either a named
- * theme token (`blue`, `rose`, …) or a raw hex; returns undefined when the
- * value is empty or unrecognized so callers fall back to the default color.
- */
 export function resolveThemeColor(theme?: string | null): string | undefined {
   if (!theme) {
     return undefined;
@@ -61,26 +51,78 @@ export function resolveThemeColor(theme?: string | null): string | undefined {
   return NAMED_THEME_HEX[trimmed.toLowerCase()];
 }
 
-/**
- * Builds the email branding payload from an organization's raw fields. Pass the
- * result as the `branding` field of any org-scoped transactional email.
- */
-export function buildEmailBranding(org?: {
+type EmailBrandingOrg = {
   name?: string | null;
   avatarUrl?: string | null;
   theme?: string | null;
-}): EmailBranding {
+  siteName?: string | null;
+  customDomain?: string | null;
+  isCustomDomainVerified?: boolean | null;
+};
+
+function isEastRiverOrg(org: EmailBrandingOrg): boolean {
+  if (isEastRiverSite(org.siteName)) {
+    return true;
+  }
+
+  const avatarUrl = org.avatarUrl ?? '';
+  if (/east-river|erfsc/i.test(avatarUrl)) {
+    return true;
+  }
+
+  const name = org.name?.trim();
+  return name === 'East River' || name === 'Sankofa Futures' || name === EAST_RIVER_PROGRAM.name;
+}
+
+function emailAssetOrigin(org: EmailBrandingOrg): string {
+  if (org.customDomain && org.isCustomDomainVerified) {
+    return `https://${org.customDomain}`;
+  }
+
+  const dashboardOrigin = process.env.DASHBOARD_ORIGIN?.replace(/\/$/, '');
+  if (dashboardOrigin) {
+    return dashboardOrigin;
+  }
+
+  if (process.env.NODE_ENV !== 'production') {
+    return 'http://localhost:5173';
+  }
+
+  return '';
+}
+
+function absoluteAssetUrl(path: string, org: EmailBrandingOrg): string | undefined {
+  if (/^https?:\/\//i.test(path)) {
+    return path;
+  }
+
+  if (!path.startsWith('/')) {
+    return undefined;
+  }
+
+  const origin = emailAssetOrigin(org);
+  if (!origin) {
+    return undefined;
+  }
+
+  return `${origin}${path}`;
+}
+
+export function buildEmailBranding(org?: EmailBrandingOrg): EmailBranding {
   if (!org) {
     return undefined;
   }
 
-  const orgName = org.name?.trim() || undefined;
-  const logoUrl = org.avatarUrl?.trim() || undefined;
-  const themeColor = resolveThemeColor(org.theme);
+  const eastRiver = isEastRiverOrg(org);
+  const orgName = eastRiver ? EAST_RIVER_LOGO_ALT : org.name?.trim() || undefined;
+  const logoPath = eastRiver ? EAST_RIVER_WORDMARK.src : org.avatarUrl?.trim() || undefined;
+  const logoUrl = logoPath ? absoluteAssetUrl(logoPath, org) : undefined;
+  const logoAlt = eastRiver ? EAST_RIVER_LOGO_ALT : undefined;
+  const themeColor = eastRiver ? EAST_RIVER_BRAND.navy : resolveThemeColor(org.theme);
 
   if (!orgName && !logoUrl && !themeColor) {
     return undefined;
   }
 
-  return { orgName, logoUrl, themeColor };
+  return { orgName, logoUrl, logoAlt, themeColor };
 }

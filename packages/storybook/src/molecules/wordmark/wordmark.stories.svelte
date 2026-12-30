@@ -25,4 +25,4 @@
 
 <Story name="Text" />
 
-<Story name="Image" args={{ name: 'East River', logoUrl: '/landing/partners/erfsc.png' }} />
+<Story name="Image" args={{ name: 'East River', logoUrl: '/landing/east-river/wordmark.png' }} />

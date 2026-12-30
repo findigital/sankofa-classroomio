@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { SvelteSet } from 'svelte/reactivity';
   import type { CourseItem, LandingPageAudienceEntry, OrgLandingPageProps } from '../types';
   import { safeHref } from '../safe-href';
   import EditableLandingSection from '../editable-section.svelte';
@@ -51,18 +50,6 @@
   const focus =
     'ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-[var(--landing-fg)]';
 
-  const brokenLogos = new SvelteSet<string>();
-
-  function logoSrc(value: string | undefined): string {
-    if (!value) return '';
-
-    const trimmed = value.trim();
-    if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
-    if (/^https?:\/\//i.test(trimmed)) return trimmed;
-
-    return '';
-  }
-
   function audienceCard(
     entry: LandingPageAudienceEntry | undefined,
     id: 'apply' | 'mentor',
@@ -96,7 +83,7 @@
   }
 
   const headerNav = $derived.by(() => {
-    const items = [...navItems];
+    const items = navItems.filter((item) => item.href.trim() !== '#partners');
     const apply = audienceLink(audiences?.apply, '#apply');
     const mentor = audienceLink(audiences?.mentor, '#mentor');
     if (apply) items.push(apply);
@@ -135,18 +122,21 @@
     return cards;
   });
 
-  const partnerColumn = $derived(footer.columns.find((column) => /^partners?$/i.test(column.heading.trim())));
-  const primaryPartners = $derived(
-    (partnerColumn?.links ?? []).filter((link) => /erfsc|wdcep/i.test(`${link.image ?? ''} ${link.href}`))
-  );
-  const backerPartners = $derived(
-    (partnerColumn?.links ?? []).filter((link) => !/erfsc|wdcep/i.test(`${link.image ?? ''} ${link.href}`))
+  const logoColumn = $derived(
+    footer.columns.find((column) => {
+      const heading = column.heading.trim();
+      return (
+        column.id === 'partners' ||
+        /^partners?$/i.test(heading) ||
+        heading === 'Operated by the Washington DC Economic Partnership'
+      );
+    })
   );
   const heroVideo = $derived(embeddableVideo(hero.videoUrl));
   const heroPoster = $derived(hero.videoPoster?.trim() ?? '');
   const heroPhotos = $derived(hero.photos ?? []);
   const footerForRender = $derived(
-    partnerColumn ? { ...footer, columns: footer.columns.filter((column) => column.id !== partnerColumn.id) } : footer
+    logoColumn ? { ...footer, columns: footer.columns.filter((column) => column.id !== logoColumn.id) } : footer
   );
 
   const pathItems = $derived.by(() => {
@@ -207,7 +197,10 @@
 <Fonts />
 
 <LandingThemeScope theme="sankofa" {accent} class="ui:font-sans">
-  <div style="font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif; font-weight: 400;">
+  <div
+    style="font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif; font-weight: 400;"
+    class={showApplyBar ? 'er-apply-clearance' : ''}
+  >
     <Nav {orgName} {logoUrl} navItems={headerNav} {authAction} {learnerAccount} {labels} />
     <main class="ui:pb-20 ui:md:pb-0">
       <div bind:this={heroSentinel}>
@@ -242,7 +235,7 @@
                 class="ui:aspect-video ui:h-full ui:w-full ui:object-cover"
                 controls
                 playsinline
-                preload="metadata"
+                preload="none"
                 poster={heroPoster || undefined}
                 src={heroVideo.src}
                 aria-label="East River fellowship video"
@@ -261,11 +254,16 @@
             {#if heroPhotos.length > 0}
               {#each heroPhotos as photo (photo.src)}
                 <li class="er-photo ui:min-h-0 ui:overflow-hidden ui:rounded-2xl ui:bg-[var(--landing-card)]">
-                  <img
-                    src={photo.src}
-                    alt={photo.alt}
-                    class="ui:aspect-[4/3] ui:h-full ui:w-full ui:object-cover ui:transition-transform ui:duration-300 ui:lg:aspect-auto"
-                  />
+                  <picture>
+                    <source srcset={photo.src.replace(/\.jpe?g$/i, '.webp')} type="image/webp" />
+                    <img
+                      src={photo.src}
+                      alt={photo.alt}
+                      loading="lazy"
+                      decoding="async"
+                      class="ui:aspect-[4/3] ui:h-full ui:w-full ui:object-cover ui:transition-transform ui:duration-300 ui:lg:aspect-auto"
+                    />
+                  </picture>
                 </li>
               {/each}
             {:else}
@@ -331,90 +329,6 @@
                   </li>
                 {/each}
               </ul>
-            </div>
-          </section>
-        </EditableLandingSection>
-      {/if}
-
-      {#if partnerColumn && partnerColumn.links.length > 0}
-        <EditableLandingSection sectionKey="footer">
-          <section
-            id="partners"
-            class="ui:scroll-mt-28 ui:px-5 ui:pb-16 ui:md:scroll-mt-24 ui:md:px-8 ui:md:pb-24"
-            aria-labelledby="sankofa-partners-heading"
-          >
-            <div class="ui:mx-auto ui:max-w-[1180px]">
-              <h2
-                id="sankofa-partners-heading"
-                class="ui:m-0 ui:text-4xl ui:leading-[1.05] ui:[font-weight:var(--landing-heading-weight)] ui:md:text-5xl"
-                style={displayFont}
-              >
-                {partnerColumn.heading}
-              </h2>
-              {#if partnerColumn.description?.trim()}
-                <p
-                  class="ui:mt-4 ui:max-w-2xl ui:text-base ui:leading-relaxed ui:text-[var(--landing-fg-muted)] ui:md:text-lg"
-                >
-                  {partnerColumn.description}
-                </p>
-              {/if}
-              <ul class="ui:mt-8 ui:grid ui:list-none ui:gap-3 ui:p-0 ui:sm:grid-cols-2">
-                {#each primaryPartners.length > 0 ? primaryPartners : partnerColumn.links as link (link.id)}
-                  {@const src = logoSrc(link.image)}
-                  <li>
-                    <a
-                      href={safeHref(link.href)}
-                      class="ui:flex ui:h-36 ui:items-center ui:justify-center ui:rounded-2xl ui:bg-[var(--landing-card)] ui:px-6 ui:py-5 ui:text-[var(--landing-fg)] ui:no-underline {focus}"
-                    >
-                      {#if src && !brokenLogos.has(link.id)}
-                        <img
-                          {src}
-                          alt={link.label}
-                          class="ui:h-16 ui:w-auto ui:max-w-full ui:object-contain"
-                          onerror={() => brokenLogos.add(link.id)}
-                        />
-                      {:else}
-                        <span
-                          class="ui:text-center ui:text-lg ui:leading-snug ui:[font-weight:var(--landing-heading-weight)]"
-                          style={displayFont}>{link.label}</span
-                        >
-                      {/if}
-                    </a>
-                  </li>
-                {/each}
-              </ul>
-              {#if primaryPartners.length > 0 && backerPartners.length > 0}
-                <h3
-                  class="ui:mt-8 ui:mb-3 ui:text-sm ui:font-semibold ui:tracking-[0.14em] ui:text-[var(--landing-fg-muted)] ui:uppercase"
-                >
-                  Builders and backers
-                </h3>
-                <ul class="ui:grid ui:list-none ui:gap-3 ui:p-0 ui:sm:grid-cols-3">
-                  {#each backerPartners as link (link.id)}
-                    {@const src = logoSrc(link.image)}
-                    <li>
-                      <a
-                        href={safeHref(link.href)}
-                        class="ui:flex ui:h-20 ui:items-center ui:justify-center ui:rounded-2xl ui:bg-[var(--landing-card)] ui:px-4 ui:py-3 ui:text-[var(--landing-fg)] ui:no-underline {focus}"
-                      >
-                        {#if src && !brokenLogos.has(link.id)}
-                          <img
-                            {src}
-                            alt={link.label}
-                            class="ui:h-8 ui:w-auto ui:max-w-full ui:object-contain"
-                            onerror={() => brokenLogos.add(link.id)}
-                          />
-                        {:else}
-                          <span
-                            class="ui:text-center ui:text-sm ui:[font-weight:var(--landing-heading-weight)]"
-                            style={displayFont}>{link.label}</span
-                          >
-                        {/if}
-                      </a>
-                    </li>
-                  {/each}
-                </ul>
-              {/if}
             </div>
           </section>
         </EditableLandingSection>
@@ -635,6 +549,16 @@
 
   .er-cta:hover .er-cta-arrow {
     transform: translateX(4px);
+  }
+
+  .er-apply-clearance {
+    padding-bottom: 7.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .er-apply-clearance {
+      padding-bottom: 0;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

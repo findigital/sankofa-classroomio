@@ -35,7 +35,7 @@ import {
 import { page } from '$app/state';
 import { resolve } from '$app/paths';
 import { setSentryUser } from '$lib/utils/services/sentry';
-import { setTheme } from '$lib/utils/functions/theme';
+import { resolveOrgTheme, setTheme } from '$lib/utils/functions/theme';
 import { setupAnalyticsBasedOnLicense } from '$lib/utils/functions/appSetup';
 import shouldRedirectOnAuth from '$lib/utils/functions/routes/shouldRedirectOnAuth';
 import { postAuthDestination } from './post-auth-destination';
@@ -349,9 +349,9 @@ class AppInitApi extends BaseApi {
       localStorage.setItem('classroomio_org_sitename', nextOrg.siteName);
     }
 
-    const theme = get(currentOrg)?.theme;
+    const activeOrg = get(currentOrg);
 
-    setTheme(theme || 'blue');
+    setTheme(resolveOrgTheme(activeOrg?.siteName, activeOrg?.theme));
     this.syncedTenantKey = tenantSyncKey(params ?? { isOrgSite: false, orgSiteName: '' });
   }
 

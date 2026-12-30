@@ -27,6 +27,7 @@ import {
   type CatalogPresentationSettings
 } from '@cio/utils/functions';
 import { t } from '$lib/utils/functions/translations';
+import { EAST_RIVER_WORDMARK } from '@cio/utils/constants/east-river-program';
 
 export const landingPageThemes = [
   'minimal',
@@ -1144,7 +1145,7 @@ export function buildOrgLandingPageProps(
 
   return {
     orgName: org.name,
-    logoUrl: landing.theme === 'sankofa' ? '/landing/partners/erfsc.png' : org.avatarUrl || undefined,
+    logoUrl: landing.theme === 'sankofa' ? EAST_RIVER_WORDMARK.src : org.avatarUrl || undefined,
     accent: landing.theme === 'sankofa' ? undefined : landingAccentFromOrgTheme(org.theme),
     authAction,
     learnerAccount: options?.learnerAccount,

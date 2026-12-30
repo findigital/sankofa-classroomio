@@ -456,6 +456,20 @@
       "when": 1798496795288,
       "tag": "0065_east_river_remove_cohort2_details",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1798639634836,
+      "tag": "0066_east_river_brand_logos",
+      "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1798661989249,
+      "tag": "0067_east_river_remove_program_names",
+      "breakpoints": true
     }
   ]
 }

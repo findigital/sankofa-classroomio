@@ -1,12 +1,11 @@
 <script lang="ts">
-  import * as Avatar from '@cio/ui/base/avatar';
   import * as Sidebar from '@cio/ui/base/sidebar';
   import { Badge } from '@cio/ui/base/badge';
   import { PLAN, PLAN_NAMES } from '@cio/utils/plans';
   import { appBrandName } from '$lib/utils/functions/brand';
-  import { shortenName } from '$lib/utils/functions/string';
   import { currentOrg, currentOrgPath, currentOrgPlan } from '$lib/utils/store/org';
   import { showOrgPlanBadge } from '$lib/utils/constants/promos';
+  import OrgBrandMark from '$features/ui/org-brand-mark.svelte';
 
   const plan = $derived($currentOrgPlan?.planName || PLAN.BASIC);
   const brandName = $derived($currentOrg.name || appBrandName());
@@ -21,10 +20,7 @@
     >
       {#snippet child({ props })}
         <a href={homeHref} {...props}>
-          <Avatar.Root class="flex size-6 items-center justify-center rounded-md">
-            <Avatar.Image src={$currentOrg.avatarUrl} alt={brandName} />
-            <Avatar.Fallback class="rounded-md text-xs">{shortenName(brandName)}</Avatar.Fallback>
-          </Avatar.Root>
+          <OrgBrandMark siteName={$currentOrg.siteName} avatarUrl={$currentOrg.avatarUrl} name={brandName} />
 
           <span class="truncate font-normal">{brandName}</span>
           {#if showOrgPlanBadge(plan)}

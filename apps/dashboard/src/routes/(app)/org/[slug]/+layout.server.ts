@@ -4,11 +4,13 @@ import { getApiKeyHeaders } from '$lib/utils/services/api/server';
 import { getOrgBySiteName } from '$features/org/api/org.server';
 import { getSubdomain } from '$features/app/layout-setup';
 import { redirect } from '@sveltejs/kit';
+import { EAST_RIVER_BRAND, isEastRiverSite } from '@cio/utils/constants/east-river-program';
+import { resolveOrgTheme } from '$lib/utils/functions/org-theme';
 
 const APP_SUBDOMAINS = env.PRIVATE_APP_SUBDOMAINS?.split(',') || ['app'];
 const ORG_ID_COOKIE_PREFIX = 'cio_org_id_';
 
-export const load = async ({ params, url, cookies }) => {
+export const load = async ({ params, url, cookies, locals }) => {
   const loadStart = performance.now();
   const subdomain = getSubdomain(url);
   const isOrgSite = subdomain && !APP_SUBDOMAINS.includes(subdomain);
@@ -20,6 +22,9 @@ export const load = async ({ params, url, cookies }) => {
   }
 
   const siteName = params.slug;
+  if (isEastRiverSite(siteName)) {
+    locals.orgTheme = EAST_RIVER_BRAND.navy;
+  }
   const cookieKey = `${ORG_ID_COOKIE_PREFIX}${siteName}`;
   const cachedOrgId = cookies.get(cookieKey);
 
@@ -34,6 +39,7 @@ export const load = async ({ params, url, cookies }) => {
 
     if (org?.id) {
       orgId = org.id;
+      locals.orgTheme = resolveOrgTheme(org.siteName, org.theme);
 
       cookies.set(cookieKey, org.id, {
         path: '/',

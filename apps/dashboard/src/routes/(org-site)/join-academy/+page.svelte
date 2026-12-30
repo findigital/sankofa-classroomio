@@ -6,7 +6,7 @@
   import { getPostJoinRedirect } from '$features/org/utils/org-join-redirect';
   import { t } from '$lib/utils/functions/translations';
   import { currentOrg } from '$lib/utils/store/org';
-  import { Avatar, AvatarFallback, AvatarImage } from '@cio/ui/base/avatar';
+  import OrgBrandMark from '$features/ui/org-brand-mark.svelte';
   import { Button } from '@cio/ui/base/button';
   import { Card } from '@cio/ui/base/card';
   import { EmptyDescription, EmptyTitle } from '@cio/ui/base/empty';
@@ -44,10 +44,12 @@
   {#if hasFailed && isLimitReached}
     <Card class="w-full max-w-md gap-5 p-8">
       <div class="flex flex-col items-center gap-3 text-center">
-        <Avatar class="size-11 rounded-xl">
-          <AvatarImage src={$currentOrg.avatarUrl} alt={$currentOrg.name} />
-          <AvatarFallback class="rounded-xl">{$currentOrg.name.charAt(0)}</AvatarFallback>
-        </Avatar>
+        <OrgBrandMark
+          siteName={$currentOrg.siteName}
+          avatarUrl={$currentOrg.avatarUrl}
+          name={$currentOrg.name}
+          class="size-11"
+        />
         <span class="ui:text-muted-foreground text-sm">{$currentOrg.name}</span>
         <EmptyTitle>{$t('invite.organization.limit_reached.title')}</EmptyTitle>
         <EmptyDescription>

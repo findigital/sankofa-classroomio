@@ -1,5 +1,4 @@
 <script lang="ts">
-  import * as Avatar from '@cio/ui/base/avatar';
   import * as Sidebar from '@cio/ui/base/sidebar';
   import * as Breadcrumb from '@cio/ui/base/breadcrumb';
   import PlusIcon from '@lucide/svelte/icons/plus';
@@ -8,11 +7,11 @@
   import * as DropdownMenu from '@cio/ui/base/dropdown-menu';
   import ChevronsUpDownIcon from '@lucide/svelte/icons/chevrons-up-down';
   import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
-  import { shortenName } from '$lib/utils/functions/string';
   import type { AccountOrg } from '$features/app/types';
   import { mediaUploadManager } from '$features/media/api';
 
-  import { setTheme } from '$lib/utils/functions/theme';
+  import { resolveOrgTheme, setTheme } from '$lib/utils/functions/theme';
+  import OrgBrandMark from '$features/ui/org-brand-mark.svelte';
   import {
     currentOrg,
     currentOrgPath,
@@ -57,7 +56,7 @@
     localStorage.setItem('classroomio_org_sitename', org.siteName!);
     currentOrg.set(mergeAccountOrgFromServer(org));
 
-    setTheme(org.theme!);
+    setTheme(resolveOrgTheme(org.siteName, org.theme));
     window.location.href = $currentOrgPath;
   }
 </script>
@@ -67,10 +66,7 @@
   {#if variant === 'breadcrumb'}
     <Breadcrumb.Link href={$currentOrgPath} class="flex items-center gap-2">
       {#if $currentOrg.name}
-        <Avatar.Root class="flex size-6! items-center justify-center rounded-md!">
-          <Avatar.Image src={$currentOrg.avatarUrl} alt={$currentOrg.name} />
-          <Avatar.Fallback class="rounded-md! text-xs">{shortenName($currentOrg.name)}</Avatar.Fallback>
-        </Avatar.Root>
+        <OrgBrandMark siteName={$currentOrg.siteName} avatarUrl={$currentOrg.avatarUrl} name={$currentOrg.name} />
         <span class="hidden truncate text-sm font-medium md:block">{$currentOrg.name}</span>
       {:else}
         <Skeleton class="h-4 w-24" />
@@ -81,10 +77,12 @@
       <Sidebar.MenuItem>
         <div class="flex items-center gap-3 px-2 py-1.5">
           {#if $currentOrg.name}
-            <Avatar.Root class="flex size-8 items-center justify-center rounded-lg">
-              <Avatar.Image src={$currentOrg.avatarUrl} alt={$currentOrg.name} />
-              <Avatar.Fallback class="rounded-lg">{shortenName($currentOrg.name)}</Avatar.Fallback>
-            </Avatar.Root>
+            <OrgBrandMark
+              siteName={$currentOrg.siteName}
+              avatarUrl={$currentOrg.avatarUrl}
+              name={$currentOrg.name}
+              class="size-8"
+            />
             <div class="grid flex-1 text-left text-sm leading-tight">
               <span class="truncate font-normal">{$currentOrg.name}</span>
               <span class="truncate text-xs">{currentPlanName}</span>
@@ -103,10 +101,7 @@
       {#snippet child({ props })}
         <Breadcrumb.Link {...props} href="##" class="flex items-center gap-2" data-testid="org-switcher-trigger">
           {#if $currentOrg.name}
-            <Avatar.Root class="flex size-6! items-center justify-center rounded-md!">
-              <Avatar.Image src={$currentOrg.avatarUrl} alt={$currentOrg.name} />
-              <Avatar.Fallback class="rounded-md! text-xs">{shortenName($currentOrg.name)}</Avatar.Fallback>
-            </Avatar.Root>
+            <OrgBrandMark siteName={$currentOrg.siteName} avatarUrl={$currentOrg.avatarUrl} name={$currentOrg.name} />
             <span class="hidden truncate text-sm font-medium md:block">{$currentOrg.name}</span>
             <ChevronDownIcon class="ml-auto hidden size-4 md:block" />
           {:else}
@@ -127,10 +122,7 @@
 
       {#each accountWorkspaces as org (org.id)}
         <DropdownMenu.Item onSelect={() => onClick(org)} class="gap-2 p-2">
-          <Avatar.Root class="flex size-8 items-center justify-center rounded-lg">
-            <Avatar.Image src={org.avatarUrl} alt={org.name} />
-            <Avatar.Fallback class="rounded-lg">{shortenName(org.name)}</Avatar.Fallback>
-          </Avatar.Root>
+          <OrgBrandMark siteName={org.siteName} avatarUrl={org.avatarUrl} name={org.name} class="size-8" />
 
           {org.name}
         </DropdownMenu.Item>
@@ -143,10 +135,7 @@
         >
         {#each otherOrgs as org (org.id)}
           <DropdownMenu.Item onSelect={() => onClick(org)} class="gap-2 p-2">
-            <Avatar.Root class="flex size-8 items-center justify-center rounded-lg">
-              <Avatar.Image src={org.avatarUrl} alt={org.name} />
-              <Avatar.Fallback class="rounded-lg">{shortenName(org.name)}</Avatar.Fallback>
-            </Avatar.Root>
+            <OrgBrandMark siteName={org.siteName} avatarUrl={org.avatarUrl} name={org.name} class="size-8" />
 
             {org.name}
           </DropdownMenu.Item>
@@ -179,10 +168,12 @@
               class="ui:data-[state=open]:bg-sidebar-accent ui:data-[state=open]:text-sidebar-accent-foreground"
             >
               {#if $currentOrg.name}
-                <Avatar.Root class="flex size-8 items-center justify-center rounded-lg">
-                  <Avatar.Image src={$currentOrg.avatarUrl} alt={$currentOrg.name} />
-                  <Avatar.Fallback class="rounded-lg">{shortenName($currentOrg.name)}</Avatar.Fallback>
-                </Avatar.Root>
+                <OrgBrandMark
+                  siteName={$currentOrg.siteName}
+                  avatarUrl={$currentOrg.avatarUrl}
+                  name={$currentOrg.name}
+                  class="size-8"
+                />
 
                 <div class="grid flex-1 text-left text-sm leading-tight">
                   <span class="truncate font-normal">
@@ -213,10 +204,7 @@
 
           {#each accountWorkspaces as org (org.id)}
             <DropdownMenu.Item onSelect={() => onClick(org)} class="gap-2 p-2">
-              <Avatar.Root class="flex size-8 items-center justify-center rounded-lg">
-                <Avatar.Image src={org.avatarUrl} alt={org.name} />
-                <Avatar.Fallback class="rounded-lg">{shortenName(org.name)}</Avatar.Fallback>
-              </Avatar.Root>
+              <OrgBrandMark siteName={org.siteName} avatarUrl={org.avatarUrl} name={org.name} class="size-8" />
 
               {org.name}
             </DropdownMenu.Item>
@@ -229,10 +217,7 @@
             >
             {#each otherOrgs as org (org.id)}
               <DropdownMenu.Item onSelect={() => onClick(org)} class="gap-2 p-2">
-                <Avatar.Root class="flex size-8 items-center justify-center rounded-lg">
-                  <Avatar.Image src={org.avatarUrl} alt={org.name} />
-                  <Avatar.Fallback class="rounded-lg">{shortenName(org.name)}</Avatar.Fallback>
-                </Avatar.Root>
+                <OrgBrandMark siteName={org.siteName} avatarUrl={org.avatarUrl} name={org.name} class="size-8" />
 
                 {org.name}
               </DropdownMenu.Item>

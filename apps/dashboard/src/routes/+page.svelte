@@ -2,7 +2,6 @@
   import { onMount } from 'svelte';
 
   import { appInitApi } from '$features/app/init.svelte';
-  import * as Block from '@cio/ui/custom/block';
   import { Button } from '@cio/ui/base/button';
   import FrownIcon from '@lucide/svelte/icons/frown';
   import { Empty } from '@cio/ui/custom/empty';
@@ -25,8 +24,11 @@
     isEastRiverSite
   } from '@cio/utils/constants/east-river-program';
   import { appBrandName, defaultDocumentTitle, supportEmail } from '$lib/utils/functions/brand';
+  import type { Component } from 'svelte';
 
   let { data } = $props();
+
+  let BlockLoader = $state<Component | null>(null);
 
   const hasSetupError = $derived(!appInitApi.loading && !!appInitApi.error);
 
@@ -89,6 +91,10 @@
 
   onMount(() => {
     if (!data.isOrgSite || !data.org) {
+      void import('@cio/ui/custom/block').then((block) => {
+        BlockLoader = block.Loader;
+      });
+
       if (!appInitApi.loading) {
         appInitApi.setupApp(data.locals, {
           isOrgSite: data.isOrgSite,
@@ -132,10 +138,12 @@
 {:else}
   <div class="m-2 flex h-screen w-screen flex-col items-center justify-center font-sans sm:m-0">
     <SimpleLogoNav name={appBrandName()} href="/" />
-    <Block.Loader
-      blockText={false}
-      title={$t('common.loading_states.opening_academy.title')}
-      caption={$t('common.loading_states.opening_academy.caption')}
-    />
+    {#if BlockLoader}
+      <BlockLoader
+        blockText={false}
+        title={$t('common.loading_states.opening_academy.title')}
+        caption={$t('common.loading_states.opening_academy.caption')}
+      />
+    {/if}
   </div>
 {/if}
