@@ -46,7 +46,12 @@ vi.mock('@cio/core/services/organization/course-roles', () => ({
   scheduleCourseRoleReconcile: vi.fn()
 }));
 
+vi.mock('@api/services/auth/self-signup', () => ({
+  isSelfSignupClosed: vi.fn()
+}));
+
 import { joinOrganization } from '@api/services/organization/join';
+import { isSelfSignupClosed } from '@api/services/auth/self-signup';
 import { scheduleCourseRoleReconcile } from '@cio/core/services/organization/course-roles';
 import { assertStudentCapacityOrThrow } from '@api/services/organization/student-limit';
 import { env } from '@cio/core/config/env';
@@ -70,6 +75,7 @@ describe('joinOrganization', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     env.PUBLIC_IS_SELFHOSTED = 'false';
+    vi.mocked(isSelfSignupClosed).mockReturnValue(false);
     vi.mocked(getOrganizationMemberIdByOrgAndProfile).mockResolvedValue(null);
     vi.mocked(createOrganizationMember).mockResolvedValue({ id: 1 } as never);
     vi.mocked(getProfileById).mockResolvedValue({ id: USER_ID, email: 'Learner@Example.com' } as never);
@@ -137,6 +143,27 @@ describe('joinOrganization', () => {
     } as never);
 
     await expect(joinOrganization(USER_ID, ORG_ID)).rejects.toMatchObject({ statusCode: 403 });
+    expect(createOrganizationMember).not.toHaveBeenCalled();
+  });
+
+  it('rejects joins while self sign up is closed for the deployment', async () => {
+    vi.mocked(isSelfSignupClosed).mockReturnValue(true);
+
+    await expect(joinOrganization(USER_ID, ORG_ID)).rejects.toMatchObject({ statusCode: 403 });
+    expect(createOrganizationMember).not.toHaveBeenCalled();
+  });
+
+  it('still links an email-only roster row while self sign up is closed', async () => {
+    vi.mocked(isSelfSignupClosed).mockReturnValue(true);
+    vi.mocked(selectOrganizationMemberByOrgAndNormalizedEmail).mockResolvedValue({
+      id: 'member-1',
+      profileId: null,
+      roleId: ROLE.STUDENT
+    } as never);
+
+    const result = await joinOrganization(USER_ID, ORG_ID);
+
+    expect(result).toEqual({ alreadyMember: true, linkedExistingMember: true });
     expect(createOrganizationMember).not.toHaveBeenCalled();
   });
 

@@ -26,6 +26,7 @@
   import { onboardingApi } from '$features/onboarding/api/onboarding.svelte';
   import { PUBLIC_IS_SELFHOSTED } from '$env/static/public';
   import { isGoogleAuthConfigured } from '$features/auth/utils/google-auth';
+  import { SIGNUP_INVITE_KIND_HEADER, SIGNUP_INVITE_TOKEN_HEADER } from '@cio/utils/functions/self-signup';
 
   let { data } = $props();
   const emailFromUrl = page.url.searchParams.get('email') ?? '';
@@ -71,7 +72,10 @@
   const signupRestricted = $derived($globalStore.isOrgSite && (org.disableSignup || (inviteOnly && !hasInviteContext)));
 
   let googleConfigured = $state(false);
-  const hideGoogleAuth = $derived(!googleConfigured || !!($globalStore.isOrgSite && org.disableGoogleAuth));
+  const googleSignupBlocked = $derived(data.selfSignupDisabled && data.signupInvite?.kind !== 'organization');
+  const hideGoogleAuth = $derived(
+    !googleConfigured || googleSignupBlocked || !!($globalStore.isOrgSite && org.disableGoogleAuth)
+  );
 
   onMount(() => {
     void isGoogleAuthConfigured().then((configured) => {
@@ -114,6 +118,22 @@
     });
   }
 
+  /** Org id only on org sites (always on self-hosted, subdomain only on cloud), plus the invite the visitor followed. */
+  function buildSignupHeaders(): Record<string, string> {
+    const headers: Record<string, string> = {};
+
+    if ($globalStore.isOrgSite) {
+      headers['cio-org-id'] = org.id;
+    }
+
+    if (data.signupInvite) {
+      headers[SIGNUP_INVITE_KIND_HEADER] = data.signupInvite.kind;
+      headers[SIGNUP_INVITE_TOKEN_HEADER] = data.signupInvite.token;
+    }
+
+    return headers;
+  }
+
   async function handleSubmit() {
     if (signupRestricted) {
       submitError = t.get('settings.auth.login.signup_disabled_error');
@@ -137,9 +157,7 @@
       loading = true;
       const name = fields.email.split('@')[0];
 
-      // if in selfhosted instance always pass org id
-      // if in cloud instance, ONLY pass when on subdomain i.e student experience
-      const headers = $globalStore.isOrgSite ? { 'cio-org-id': org.id } : undefined;
+      const headers = buildSignupHeaders();
 
       const { error } = await authClient.signUp.email(
         {

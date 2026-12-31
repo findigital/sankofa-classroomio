@@ -196,7 +196,7 @@ function generateToken(): string {
   return crypto.randomBytes(32).toString('base64url');
 }
 
-function getInviteStatus(invite: {
+export function getInviteStatus(invite: {
   isRevoked: boolean;
   expiresAt: string;
   usedCount: number;
@@ -227,7 +227,7 @@ export function buildEnrollLink(courseSlug: string, token: string, org?: OrgUrlI
   return `${base}/course/${encodeURIComponent(courseSlug)}/enroll?invite_token=${encodeURIComponent(token)}`;
 }
 
-function getEmailDomain(email: string): string {
+export function getEmailDomain(email: string): string {
   const [, domain = ''] = email.toLowerCase().split('@');
   return domain;
 }

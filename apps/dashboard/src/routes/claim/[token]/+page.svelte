@@ -25,7 +25,9 @@
       <Button class="w-full" onclick={continueToAcademy}>{$t('early_adopter_claim.page.continue')}</Button>
     {:else}
       <div class="flex w-full flex-col gap-3">
-        <Button class="w-full" href="/signup">{$t('early_adopter_claim.page.sign_up')}</Button>
+        {#if !page.data.selfSignupDisabled}
+          <Button class="w-full" href="/signup">{$t('early_adopter_claim.page.sign_up')}</Button>
+        {/if}
         <Button class="w-full" variant="outline" href="/login">{$t('early_adopter_claim.page.log_in')}</Button>
       </div>
     {/if}

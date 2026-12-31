@@ -149,8 +149,10 @@ must also be routed to the `storage` service, or browser uploads and media won't
 ### 9. Open the app and sign up
 
 Once the certificate is issued, open your dashboard URL (`https://dash.yourdomain.com`) in a new browser
-tab and **sign up**. The **first** account becomes the organization **admin**; every signup after that
-joins as a student unless you invite them with a specific role.
+tab and **sign up**. The **first** account becomes the organization **admin**. Sign up is closed by
+default, so set `DISABLE_SELF_SIGNUP=false` on the api and dashboard and redeploy before you do this,
+then set it back ([Self sign up](/self-hosted/configuration/self-signup)). Everyone after that joins
+through an invitation.
 
 ![The running ClassroomIO dashboard sign-up page](/docs/dokploy-07-signup.webp)
 

@@ -47,8 +47,12 @@
 
   const displayFont =
     'font-family: var(--landing-mono-family); letter-spacing: var(--landing-heading-tracking); font-weight: var(--landing-heading-weight);';
+  const serifItalic = 'font-family: Fraunces, ui-serif, Georgia, serif; font-style: italic; font-weight: 500;';
+  const eyebrowClass = 'ui:text-[13px] ui:font-bold ui:tracking-[0.18em] ui:uppercase';
   const focus =
     'ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-[var(--landing-fg)]';
+  const ctaClass =
+    'er-cta ui:h-12 ui:gap-3 ui:rounded-[3px] ui:px-6 ui:text-base ui:font-semibold ui:focus-visible:ring-[var(--landing-fg)] ui:focus-visible:ring-offset-2';
 
   function audienceCard(
     entry: LandingPageAudienceEntry | undefined,
@@ -146,7 +150,6 @@
 
     return eastRiverPathMilestones();
   });
-  const outcomeAccents = ['#1766D9', '#21C02B', '#FFB81F', '#5A01A7'];
   const applyHref = $derived(audiences?.apply?.href?.trim() || '/apply');
   const applyLabel = $derived(audiences?.apply?.cta?.trim() || 'Apply now');
   let showApplyBar = $state(false);
@@ -178,6 +181,10 @@
     return course.link || (course.slug ? `/course/${course.slug}` : undefined);
   }
 
+  function numeral(index: number) {
+    return String(index + 1).padStart(2, '0');
+  }
+
   onMount(() => {
     const sentinel = heroSentinel;
     if (!sentinel) return;
@@ -199,7 +206,7 @@
 <LandingThemeScope theme="sankofa" {accent} class="ui:font-sans">
   <div
     style="font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif; font-weight: 400;"
-    class={showApplyBar ? 'er-apply-clearance' : ''}
+    class="er-page {showApplyBar ? 'er-apply-clearance' : ''}"
   >
     <Nav {orgName} {logoUrl} navItems={headerNav} {authAction} {learnerAccount} {labels} />
     <main class="ui:pb-20 ui:md:pb-0">
@@ -208,52 +215,54 @@
       </div>
       <Marquee items={EAST_RIVER_MARQUEE_ITEMS} />
       <ImpactStats stats={eastRiverImpactStats()} />
+
       <section
-        class="ui:relative ui:overflow-hidden ui:px-5 ui:pt-16 ui:pb-6 ui:md:px-8 ui:md:pt-24"
+        class="ui:relative ui:overflow-hidden ui:px-5 ui:pt-16 ui:pb-20 ui:md:px-8 ui:md:pt-24 ui:md:pb-28"
         aria-label="Fellowship video and photos"
       >
         <p
-          class="er-ward-mark ui:pointer-events-none ui:absolute ui:top-2 ui:left-1/2 ui:z-0 ui:-translate-x-1/2 ui:text-[clamp(4.5rem,16vw,11rem)] ui:leading-none ui:font-black ui:tracking-[-0.06em] ui:uppercase ui:md:top-4"
+          class="er-ward-mark ui:pointer-events-none ui:absolute ui:top-0 ui:left-1/2 ui:z-0 ui:m-0 ui:-translate-x-1/2 ui:text-[clamp(5rem,19vw,15rem)] ui:leading-none ui:font-black ui:tracking-[-0.06em] ui:whitespace-nowrap ui:uppercase"
           aria-hidden="true"
         >
           Ward 7
         </p>
-        <div
-          class="ui:relative ui:z-10 ui:mx-auto ui:grid ui:max-w-[1180px] ui:gap-6 ui:lg:grid-cols-[minmax(0,1.4fr)_minmax(280px,0.8fr)] ui:lg:items-stretch"
-        >
-          <div class="ui:overflow-hidden ui:rounded-2xl ui:bg-[var(--landing-card)]">
-            {#if heroVideo.kind === 'youtube'}
-              <iframe
-                class="ui:aspect-video ui:w-full"
-                src={heroVideo.src}
-                title="East River fellowship video"
-                allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowfullscreen
-              ></iframe>
-            {:else if heroVideo.kind === 'file'}
-              <video
-                class="ui:aspect-video ui:h-full ui:w-full ui:object-cover"
-                controls
-                playsinline
-                preload="none"
-                poster={heroPoster || undefined}
-                src={heroVideo.src}
-                aria-label="East River fellowship video"
-              ></video>
-            {:else}
-              <div class="ui:flex ui:aspect-video ui:items-center ui:justify-center ui:p-6 ui:text-center">
-                <p class="ui:m-0 ui:text-sm ui:text-[var(--landing-fg-muted)]">Hero video coming soon</p>
-              </div>
-            {/if}
+        <div class="ui:relative ui:z-10 ui:mx-auto ui:max-w-[1180px] ui:pt-[clamp(2.5rem,10vw,8rem)]">
+          <div class="er-frame ui:relative">
+            <div class="ui:relative ui:overflow-hidden ui:rounded-[4px] ui:bg-[var(--landing-fg)]">
+              {#if heroVideo.kind === 'youtube'}
+                <iframe
+                  class="ui:block ui:aspect-video ui:w-full"
+                  src={heroVideo.src}
+                  title="East River fellowship video"
+                  allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowfullscreen
+                ></iframe>
+              {:else if heroVideo.kind === 'file'}
+                <video
+                  class="ui:block ui:aspect-video ui:h-full ui:w-full ui:object-cover"
+                  controls
+                  playsinline
+                  preload="none"
+                  poster={heroPoster || undefined}
+                  src={heroVideo.src}
+                  aria-label="East River fellowship video"
+                ></video>
+              {:else}
+                <div class="ui:flex ui:aspect-video ui:items-center ui:justify-center ui:p-6 ui:text-center">
+                  <p class="ui:m-0 ui:text-sm ui:text-white/80">Hero video coming soon</p>
+                </div>
+              {/if}
+            </div>
           </div>
           <ul
-            class="ui:m-0 ui:grid ui:list-none ui:grid-cols-2 ui:gap-3 ui:p-0 {heroPhotos.length > 0
-              ? 'ui:lg:h-full'
-              : ''}"
+            class="ui:m-0 ui:mt-4 ui:grid ui:list-none ui:grid-cols-2 ui:gap-4 ui:p-0 ui:md:mt-6 ui:md:gap-6 {heroPhotos.length >=
+            4
+              ? 'ui:md:grid-cols-4'
+              : 'ui:md:grid-cols-3'}"
           >
             {#if heroPhotos.length > 0}
               {#each heroPhotos as photo (photo.src)}
-                <li class="er-photo ui:min-h-0 ui:overflow-hidden ui:rounded-2xl ui:bg-[var(--landing-card)]">
+                <li class="er-photo ui:m-0 ui:overflow-hidden ui:rounded-[4px] ui:bg-[var(--landing-bg-section)]">
                   <picture>
                     <source srcset={photo.src.replace(/\.jpe?g$/i, '.webp')} type="image/webp" />
                     <img
@@ -261,7 +270,7 @@
                       alt={photo.alt}
                       loading="lazy"
                       decoding="async"
-                      class="ui:aspect-[4/3] ui:h-full ui:w-full ui:object-cover ui:transition-transform ui:duration-300 ui:lg:aspect-auto"
+                      class="ui:block ui:aspect-[4/5] ui:h-full ui:w-full ui:object-cover"
                     />
                   </picture>
                 </li>
@@ -269,7 +278,7 @@
             {:else}
               {#each ['Mentors working with fellows', 'A fellowship session', 'Fellows building in Ward 7'] as label (label)}
                 <li
-                  class="ui:flex ui:h-28 ui:items-center ui:justify-center ui:rounded-2xl ui:bg-[var(--landing-card)] ui:px-4 ui:text-center ui:text-sm ui:text-[var(--landing-fg-muted)]"
+                  class="ui:flex ui:aspect-[4/5] ui:items-center ui:justify-center ui:rounded-[4px] ui:bg-[var(--landing-bg-section)] ui:px-4 ui:text-center ui:text-sm ui:text-[var(--landing-fg-muted)]"
                 >
                   {label}
                 </li>
@@ -281,54 +290,52 @@
 
       {#if showLinks && links}
         <EditableLandingSection sectionKey="links">
-          <section class="ui:px-5 ui:py-16 ui:md:px-8 ui:md:py-24" aria-labelledby="sankofa-links-heading">
-            <div class="ui:mx-auto ui:max-w-[1180px]">
-              <div class="ui:max-w-2xl">
+          <section
+            class="ui:bg-[var(--landing-bg-section)] ui:px-5 ui:py-20 ui:md:px-8 ui:md:py-28"
+            aria-labelledby="sankofa-links-heading"
+          >
+            <div class="ui:mx-auto ui:grid ui:max-w-[1180px] ui:gap-10 ui:lg:grid-cols-12 ui:lg:gap-8">
+              <div class="ui:lg:col-span-4">
                 <h2
                   id="sankofa-links-heading"
-                  class="ui:m-0 ui:text-4xl ui:leading-[1.05] ui:[font-weight:var(--landing-heading-weight)] ui:text-[var(--landing-fg)] ui:md:text-5xl"
+                  class="ui:m-0 ui:text-5xl ui:leading-[0.95] ui:text-[var(--landing-fg)] ui:md:text-6xl"
                   style={displayFont}
                 >
                   {links.heading}
                 </h2>
                 {#if links.description?.trim()}
-                  <p class="ui:mt-4 ui:text-base ui:leading-relaxed ui:text-[var(--landing-fg-muted)] ui:md:text-lg">
+                  <p
+                    class="ui:mt-5 ui:mb-0 ui:max-w-sm ui:text-lg ui:leading-relaxed ui:text-[var(--landing-fg-muted)]"
+                  >
                     {links.description}
                   </p>
                 {/if}
               </div>
-              <ul class="ui:mt-10 ui:grid ui:list-none ui:gap-4 ui:p-0 ui:sm:grid-cols-2">
+              <ol class="ui:m-0 ui:list-none ui:border-b ui:border-[var(--landing-fg)] ui:p-0 ui:lg:col-span-8">
                 {#each links.cards as card, index (card.title + card.href)}
-                  <li>
+                  <li class="ui:border-t ui:border-[var(--landing-fg)]">
                     <a
                       href={safeHref(card.href)}
-                      class="er-outcome ui:relative ui:flex ui:h-full ui:flex-col ui:overflow-hidden ui:rounded-2xl ui:border ui:border-[var(--landing-border)] ui:bg-[var(--landing-card)] ui:p-6 ui:no-underline ui:text-[var(--landing-fg)] {focus}"
+                      class="er-outcome ui:grid ui:grid-cols-[2.75rem_minmax(0,1fr)] ui:items-baseline ui:gap-x-4 ui:px-2 ui:py-7 ui:no-underline ui:text-[var(--landing-fg)] ui:md:grid-cols-[4rem_minmax(0,1fr)_minmax(0,1.1fr)_2rem] ui:md:gap-x-6 ui:md:px-4 ui:md:py-9 {focus}"
                     >
-                      <span
-                        class="ui:absolute ui:inset-x-0 ui:top-0 ui:h-1.5"
-                        style="background: {outcomeAccents[index % outcomeAccents.length]};"
-                        aria-hidden="true"
-                      ></span>
-                      <span
-                        class="ui:text-[13px] ui:font-semibold ui:tracking-[0.16em]"
-                        style="color: {outcomeAccents[index % outcomeAccents.length]};"
+                      <span class="er-outcome-num ui:text-2xl ui:md:text-3xl" style={serifItalic} aria-hidden="true"
+                        >{numeral(index)}</span
                       >
-                        ({String(index + 1).padStart(2, '0')})
-                      </span>
-                      <span
-                        class="ui:mt-4 ui:text-2xl ui:leading-tight ui:[font-weight:var(--landing-heading-weight)]"
-                        style={displayFont}>{card.title}</span
-                      >
+                      <span class="ui:text-2xl ui:leading-tight ui:md:text-3xl" style={displayFont}>{card.title}</span>
                       {#if card.description?.trim()}
                         <span
-                          class="er-outcome-copy ui:mt-3 ui:text-sm ui:leading-relaxed ui:text-[var(--landing-fg-muted)]"
+                          class="er-outcome-copy ui:col-start-2 ui:mt-2 ui:text-base ui:leading-relaxed ui:md:col-start-3 ui:md:mt-0 ui:md:text-lg"
                           >{card.description}</span
                         >
                       {/if}
+                      <span
+                        class="er-outcome-arrow ui:hidden ui:text-2xl ui:md:col-start-4 ui:md:row-start-1 ui:md:block"
+                        aria-hidden="true">→</span
+                      >
                     </a>
                   </li>
                 {/each}
-              </ul>
+              </ol>
             </div>
           </section>
         </EditableLandingSection>
@@ -346,42 +353,46 @@
         <EditableLandingSection sectionKey="callout">
           <section
             id="about"
-            class="ui:scroll-mt-28 ui:px-5 ui:py-16 ui:md:scroll-mt-24 ui:md:px-8 ui:md:py-28"
+            class="ui:scroll-mt-28 ui:px-5 ui:pt-8 ui:pb-20 ui:md:scroll-mt-24 ui:md:px-8 ui:md:pt-12 ui:md:pb-28"
             aria-labelledby="sankofa-about-heading"
           >
-            <div class="ui:mx-auto ui:max-w-[760px]">
+            <div
+              class="ui:mx-auto ui:grid ui:max-w-[1180px] ui:gap-10 ui:border-t-2 ui:border-[var(--landing-fg)] ui:pt-10 ui:lg:grid-cols-12 ui:lg:gap-8 ui:md:pt-14"
+            >
               <h2
                 id="sankofa-about-heading"
-                class="ui:m-0 ui:text-4xl ui:leading-[1.08] ui:[font-weight:var(--landing-heading-weight)] ui:md:text-6xl"
+                class="ui:m-0 ui:text-4xl ui:leading-[1] ui:text-[var(--landing-fg)] ui:md:text-6xl ui:lg:col-span-6"
                 style={displayFont}
               >
                 {callout.heading}
               </h2>
-              {#if callout.description?.trim()}
-                <p
-                  class="ui:mt-6 ui:text-base ui:leading-relaxed ui:text-[var(--landing-fg)] ui:whitespace-pre-line ui:md:text-lg"
-                >
-                  {callout.description}
-                </p>
-              {/if}
-              {#if callout.quote?.trim()}
-                <p
-                  class="ui:mt-8 ui:mb-0 ui:text-xl ui:leading-snug ui:[font-weight:var(--landing-heading-weight)]"
-                  style={displayFont}
-                >
-                  {callout.quote}
-                </p>
-              {/if}
-              {#if showCalloutAction}
-                <div class="ui:mt-8">
-                  <LandingButton
-                    href={callout.action.href}
-                    class="ui:h-11 ui:rounded-full ui:px-5 ui:focus-visible:ring-[var(--landing-fg)] ui:focus-visible:ring-offset-2"
+              <div class="ui:lg:col-span-5 ui:lg:col-start-8 ui:lg:pt-2">
+                {#if callout.description?.trim()}
+                  <p
+                    class="ui:m-0 ui:text-lg ui:leading-relaxed ui:whitespace-pre-line ui:text-[var(--landing-fg-muted)] ui:md:text-xl"
                   >
-                    {callout.action.label}
-                  </LandingButton>
-                </div>
-              {/if}
+                    {callout.description}
+                  </p>
+                {/if}
+                {#if callout.quote?.trim()}
+                  <figure class="er-quote ui:m-0 ui:mt-10 ui:pt-8">
+                    <blockquote
+                      class="ui:m-0 ui:text-3xl ui:leading-[1.15] ui:text-[var(--landing-fg)] ui:md:text-4xl"
+                      style={serifItalic}
+                    >
+                      {callout.quote}
+                    </blockquote>
+                  </figure>
+                {/if}
+                {#if showCalloutAction}
+                  <div class="ui:mt-10">
+                    <LandingButton href={callout.action.href} class={ctaClass}>
+                      <span>{callout.action.label}</span>
+                      <span class="er-cta-arrow" aria-hidden="true">→</span>
+                    </LandingButton>
+                  </div>
+                {/if}
+              </div>
             </div>
           </section>
         </EditableLandingSection>
@@ -391,47 +402,56 @@
         <EditableLandingSection sectionKey="audiences">
           <section
             id="join"
-            class="ui:scroll-mt-28 ui:px-5 ui:py-16 ui:md:scroll-mt-24 ui:md:px-8 ui:md:py-24"
+            class="ui:scroll-mt-28 ui:px-5 ui:pt-4 ui:pb-20 ui:md:scroll-mt-24 ui:md:px-8 ui:md:pb-28"
             aria-labelledby="sankofa-join-heading"
           >
             <div class="ui:mx-auto ui:max-w-[1180px]">
               <h2
                 id="sankofa-join-heading"
-                class="ui:m-0 ui:text-4xl ui:leading-[1.05] ui:[font-weight:var(--landing-heading-weight)] ui:md:text-5xl"
+                class="ui:m-0 ui:text-5xl ui:leading-[0.95] ui:text-[var(--landing-fg)] ui:md:text-6xl"
                 style={displayFont}
               >
                 {labels?.audiencesHeading || 'Get involved'}
               </h2>
-              <ul class="ui:mt-8 ui:grid ui:list-none ui:gap-4 ui:p-0 ui:md:grid-cols-2">
+              <ul
+                class="ui:mt-10 ui:grid ui:list-none ui:gap-4 ui:p-0 ui:md:mt-14 {audienceCards.length > 1
+                  ? 'ui:md:grid-cols-2'
+                  : ''}"
+              >
                 {#each audienceCards as card (card.id)}
                   <li
                     id={card.id}
-                    class="er-join ui:relative ui:scroll-mt-28 ui:flex ui:flex-col ui:overflow-hidden ui:rounded-2xl ui:border ui:border-[var(--landing-border)] ui:bg-[var(--landing-card)] ui:p-6 ui:md:scroll-mt-24 ui:md:p-8"
+                    class="er-join ui:flex ui:scroll-mt-28 ui:flex-col ui:justify-between ui:gap-10 ui:rounded-[4px] ui:p-7 ui:md:min-h-[24rem] ui:md:scroll-mt-24 ui:md:p-10 {card.id ===
+                    'apply'
+                      ? 'is-apply ui:bg-[#0D2A68] ui:text-white'
+                      : 'ui:bg-[#A5EBF3] ui:text-[#0D2A68]'}"
                   >
-                    <span
-                      class="ui:absolute ui:inset-y-0 ui:left-0 ui:w-1.5"
-                      style="background: {card.id === 'apply' ? '#FFB81F' : '#1766D9'};"
-                      aria-hidden="true"
-                    ></span>
-                    <p
-                      class="ui:m-0 ui:text-[12px] ui:font-semibold ui:tracking-[0.16em] ui:text-[var(--landing-accent)] ui:uppercase"
-                    >
-                      {card.eyebrow}
-                    </p>
-                    <h3
-                      class="ui:mt-3 ui:mb-0 ui:text-3xl ui:leading-tight ui:[font-weight:var(--landing-heading-weight)]"
-                      style={displayFont}
-                    >
-                      {card.title}
-                    </h3>
-                    <p class="ui:mt-3 ui:mb-0 ui:text-base ui:leading-relaxed ui:text-[var(--landing-fg-muted)]">
-                      {card.body}
-                    </p>
+                    <div>
+                      <p
+                        class="ui:m-0 {eyebrowClass} {card.id === 'apply' ? 'ui:text-[#FFB81F]' : 'ui:text-[#0D2A68]'}"
+                      >
+                        {card.eyebrow}
+                      </p>
+                      <h3 class="ui:mt-4 ui:mb-0 ui:text-4xl ui:leading-[1] ui:md:text-5xl" style={displayFont}>
+                        {card.title}
+                      </h3>
+                      {#if card.body}
+                        <p
+                          class="ui:mt-5 ui:mb-0 ui:max-w-md ui:text-lg ui:leading-relaxed {card.id === 'apply'
+                            ? 'ui:text-white/85'
+                            : 'ui:text-[#0D2A68]'}"
+                        >
+                          {card.body}
+                        </p>
+                      {/if}
+                    </div>
                     {#if card.href}
-                      <div class="ui:mt-6">
+                      <div>
                         <LandingButton
                           href={card.href}
-                          class="er-cta ui:h-11 ui:rounded-full ui:px-5 ui:focus-visible:ring-[var(--landing-fg)] ui:focus-visible:ring-offset-2"
+                          class="{ctaClass} {card.id === 'apply'
+                            ? 'ui:bg-[#FFB81F] ui:text-[#0D2A68] ui:hover:bg-white ui:focus-visible:ring-white ui:focus-visible:ring-offset-[#0D2A68]'
+                            : 'ui:bg-[#0D2A68] ui:text-white ui:hover:bg-[#1766D9] ui:focus-visible:ring-[#0D2A68] ui:focus-visible:ring-offset-[#A5EBF3]'}"
                         >
                           <span>{card.cta || card.title}</span>
                           <span class="er-cta-arrow" aria-hidden="true">→</span>
@@ -450,10 +470,12 @@
         <EditableLandingSection sectionKey="courses">
           <section id="courses" class="ui:px-5 ui:py-16 ui:md:px-8" aria-labelledby="sankofa-courses-heading">
             <div class="ui:mx-auto ui:max-w-[1180px]">
-              <div class="ui:mb-8 ui:flex ui:flex-col ui:gap-4 ui:md:flex-row ui:md:items-end ui:md:justify-between">
+              <div
+                class="ui:mb-8 ui:flex ui:flex-col ui:gap-4 ui:border-t-2 ui:border-[var(--landing-fg)] ui:pt-6 ui:md:flex-row ui:md:items-end ui:md:justify-between"
+              >
                 <h2
                   id="sankofa-courses-heading"
-                  class="ui:m-0 ui:text-4xl ui:leading-tight ui:[font-weight:var(--landing-heading-weight)]"
+                  class="ui:m-0 ui:text-4xl ui:leading-tight ui:text-[var(--landing-fg)]"
                   style={displayFont}
                 >
                   {labels?.catalogHeading ?? 'Courses'}
@@ -462,7 +484,7 @@
                   <LandingButton
                     href={disableCourseLinks ? undefined : '/courses'}
                     variant="secondary"
-                    class="ui:rounded-full"
+                    class="ui:h-11 ui:rounded-[3px] ui:px-5 ui:text-base ui:font-semibold"
                   >
                     {labels?.browseCoursesLabel ?? 'Browse all courses'}
                   </LandingButton>
@@ -471,7 +493,7 @@
               {#if coursesLoaded && courses.length === 0}
                 <OrgLandingPageCoursesEmpty {labels} />
               {:else}
-                <div class="ui:grid ui:grid-cols-1 ui:gap-4 ui:md:grid-cols-2 ui:lg:grid-cols-3">
+                <div class="ui:grid ui:grid-cols-1 ui:gap-x-6 ui:gap-y-10 ui:md:grid-cols-2 ui:lg:grid-cols-3">
                   {#each courses as course, index (course.id)}
                     <CourseCard {course} href={courseHref(course)} {index} {labels} />
                   {/each}
@@ -485,12 +507,9 @@
     <Footer {orgName} {logoUrl} footer={footerForRender} />
     {#if showApplyBar}
       <div
-        class="ui:fixed ui:inset-x-0 ui:bottom-0 ui:z-40 ui:border-t ui:border-[var(--landing-border)] ui:bg-[var(--landing-card)] ui:px-4 ui:py-3 ui:md:hidden"
+        class="er-apply-bar ui:fixed ui:inset-x-0 ui:bottom-0 ui:z-40 ui:border-t ui:border-[var(--landing-border)] ui:bg-[var(--landing-bg)] ui:px-4 ui:py-3 ui:md:hidden"
       >
-        <LandingButton
-          href={applyHref}
-          class="er-cta ui:h-11 ui:w-full ui:rounded-full ui:px-5 ui:focus-visible:ring-[var(--landing-fg)] ui:focus-visible:ring-offset-2"
-        >
+        <LandingButton href={applyHref} class="{ctaClass} ui:w-full">
           <span>{applyLabel}</span>
           <span class="er-cta-arrow" aria-hidden="true">→</span>
         </LandingButton>
@@ -502,52 +521,101 @@
 <style>
   .er-ward-mark {
     color: transparent;
-    -webkit-text-stroke: 2px rgb(13 42 104 / 0.28);
+    -webkit-text-stroke: 2px rgb(13 42 104 / 0.2);
+  }
+
+  .er-frame::before {
+    content: '';
+    position: absolute;
+    inset: 1.25rem -1.25rem -1.25rem 1.25rem;
+    z-index: -1;
+    border-radius: 4px;
+    background: #a5ebf3;
+  }
+
+  .er-quote {
+    position: relative;
+  }
+
+  .er-quote::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3rem;
+    height: 3px;
+    background: #ffb81f;
+  }
+
+  .er-photo img {
+    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
   .er-photo:hover img {
-    transform: scale(1.04);
+    transform: scale(1.035);
   }
 
-  .er-outcome,
-  .er-join {
+  .er-outcome {
+    background-image: linear-gradient(#0d2a68, #0d2a68);
+    background-repeat: no-repeat;
+    background-size: 0% 100%;
     transition:
-      transform 0.18s ease,
-      box-shadow 0.18s ease,
-      border-color 0.18s ease;
+      background-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+      color 0.2s ease;
   }
 
-  .er-outcome:hover,
-  .er-join:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 28px rgb(13 42 104 / 0.1);
-    border-color: #0d2a68;
+  .er-outcome-num {
+    color: #1766d9;
+    transition: color 0.2s ease;
   }
 
   .er-outcome-copy {
-    transition: transform 0.18s ease;
+    color: var(--landing-fg-muted);
+    transition: color 0.2s ease;
   }
 
-  .er-outcome:hover .er-outcome-copy {
-    transform: translateY(-2px);
+  .er-outcome-arrow {
+    transition: transform 0.25s ease;
   }
 
-  .er-cta {
+  .er-outcome:hover,
+  .er-outcome:focus-visible {
+    background-size: 100% 100%;
+    color: #ffffff;
+  }
+
+  .er-outcome:hover .er-outcome-num,
+  .er-outcome:focus-visible .er-outcome-num {
+    color: #ffb81f;
+  }
+
+  .er-outcome:hover .er-outcome-copy,
+  .er-outcome:focus-visible .er-outcome-copy {
+    color: rgb(255 255 255 / 0.85);
+  }
+
+  .er-outcome:hover .er-outcome-arrow,
+  .er-outcome:focus-visible .er-outcome-arrow {
+    transform: translateX(6px);
+  }
+
+  .er-page :global(.er-cta) {
     transition:
-      transform 0.18s ease,
-      box-shadow 0.18s ease;
+      background-color 0.18s ease,
+      color 0.18s ease,
+      transform 0.18s ease;
   }
 
-  .er-cta:hover {
-    transform: translateY(-2px);
+  .er-page :global(.er-cta:hover) {
+    transform: translateY(-1px);
   }
 
   .er-cta-arrow {
     display: inline-block;
-    transition: transform 0.18s ease;
+    transition: transform 0.2s ease;
   }
 
-  .er-cta:hover .er-cta-arrow {
+  .er-page :global(.er-cta:hover .er-cta-arrow) {
     transform: translateX(4px);
   }
 
@@ -559,25 +627,35 @@
     .er-apply-clearance {
       padding-bottom: 0;
     }
+
+    .er-photo:nth-child(even) {
+      transform: translateY(2.5rem);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .er-frame::before {
+      inset: 0.75rem -0.5rem -0.75rem 0.75rem;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .er-photo img,
     .er-outcome,
-    .er-join,
+    .er-outcome-num,
     .er-outcome-copy,
-    .er-cta,
-    .er-cta-arrow {
+    .er-outcome-arrow,
+    .er-cta-arrow,
+    .er-page :global(.er-cta),
+    .er-page :global(.er-cta .er-cta-arrow) {
       transition: none;
-      transform: none;
     }
 
     .er-photo:hover img,
-    .er-outcome:hover,
-    .er-join:hover,
-    .er-outcome:hover .er-outcome-copy,
-    .er-cta:hover,
-    .er-cta:hover .er-cta-arrow {
+    .er-page :global(.er-cta:hover),
+    .er-page :global(.er-cta:hover .er-cta-arrow),
+    .er-outcome:hover .er-outcome-arrow,
+    .er-outcome:focus-visible .er-outcome-arrow {
       transform: none;
     }
   }

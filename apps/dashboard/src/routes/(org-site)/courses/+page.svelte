@@ -91,7 +91,8 @@
       org: data.org,
       locals: data.locals,
       user: $user,
-      appInitApi
+      appInitApi,
+      selfSignupDisabled: data.selfSignupDisabled
     })
   );
 
@@ -101,7 +102,8 @@
       locals: data.locals,
       user: $user,
       profile: $profile,
-      appInitApi
+      appInitApi,
+      selfSignupDisabled: data.selfSignupDisabled
     })
   );
 

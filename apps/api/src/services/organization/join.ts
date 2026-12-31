@@ -17,6 +17,7 @@ import { getProfileById } from '@cio/db/queries/auth';
 import { db } from '@cio/db/drizzle';
 import { env } from '@cio/core/config/env';
 import { autoEnrollOrgStudentQuietly } from '@api/services/course/member-auto-enroll';
+import { isSelfSignupClosed } from '@api/services/auth/self-signup';
 import { assertStudentCapacityOrThrow } from './student-limit';
 
 interface OrgSignupSettings {
@@ -106,7 +107,7 @@ export async function joinOrganization(userId: string, orgId: string): Promise<J
     throw new AppError('Organization not found', ErrorCodes.NOT_FOUND, 404);
   }
 
-  if (organization.disableSignup) {
+  if (organization.disableSignup || isSelfSignupClosed()) {
     throw new AppError('Signup is disabled for this organization', ErrorCodes.FORBIDDEN, 403);
   }
 

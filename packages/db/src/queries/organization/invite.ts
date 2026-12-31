@@ -257,6 +257,49 @@ export async function hasActiveOrganizationInviteForEmail(organizationId: string
   }
 }
 
+/**
+ * True when any organization holds an unaccepted, unexpired invite for this email, or a member row an admin added
+ * for it that no account has claimed yet.
+ */
+export async function hasPendingOrganizationAccessForEmail(email: string): Promise<boolean> {
+  const normalizedEmail = email.toLowerCase().trim();
+  if (!normalizedEmail) return false;
+
+  try {
+    const [invite] = await db
+      .select({ id: schema.organizationInvite.id })
+      .from(schema.organizationInvite)
+      .where(
+        and(
+          eq(schema.organizationInvite.email, normalizedEmail),
+          eq(schema.organizationInvite.isRevoked, false),
+          isNull(schema.organizationInvite.acceptedAt),
+          gt(schema.organizationInvite.expiresAt, sql`NOW()`)
+        )
+      )
+      .limit(1);
+    if (invite) return true;
+
+    const [member] = await db
+      .select({ id: schema.organizationmember.id })
+      .from(schema.organizationmember)
+      .where(
+        and(
+          sql`lower(${schema.organizationmember.email}) = ${normalizedEmail}`,
+          isNull(schema.organizationmember.profileId)
+        )
+      )
+      .limit(1);
+
+    return !!member;
+  } catch (error) {
+    console.error('hasPendingOrganizationAccessForEmail error:', error);
+    throw new Error(
+      `Failed to check pending organization access: ${error instanceof Error ? error.message : 'Unknown error'}`
+    );
+  }
+}
+
 export type TLatestOrgInviteByEmail = {
   email: string;
   acceptedAt: string | null;

@@ -18,13 +18,22 @@
 </script>
 
 {#snippet body()}
-  <div class="ui:relative ui:aspect-[16/10] ui:overflow-hidden" style="background: {washes[index % washes.length]};">
+  <div
+    class="ui:relative ui:aspect-[16/10] ui:overflow-hidden ui:rounded-[4px]"
+    style="background: {washes[index % washes.length]};"
+  >
     {#if course.bannerImage}
-      <img src={course.bannerImage} alt="" class="ui:h-full ui:w-full ui:object-cover" />
+      <img
+        src={course.bannerImage}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        class="ui:h-full ui:w-full ui:object-cover"
+      />
     {/if}
   </div>
-  <div class="ui:flex ui:flex-1 ui:flex-col ui:gap-2 ui:p-5">
-    <h3 class="ui:m-0 ui:text-xl ui:leading-tight" style={displayFont}>{course.title}</h3>
+  <div class="ui:mt-5 ui:flex ui:flex-1 ui:flex-col ui:gap-2 ui:border-t ui:border-[var(--landing-fg)] ui:pt-4">
+    <h3 class="ui:m-0 ui:text-2xl ui:leading-tight" style={displayFont}>{course.title}</h3>
     {#if course.description}
       <p class="ui:m-0 ui:line-clamp-3 ui:text-sm ui:leading-relaxed ui:text-[var(--landing-fg-muted)]">
         {course.description}
@@ -39,14 +48,33 @@
 {#if href}
   <a
     {href}
-    class="ui:flex ui:h-full ui:flex-col ui:overflow-hidden ui:rounded-2xl ui:border ui:border-[var(--landing-border)] ui:bg-[var(--landing-card)] ui:text-[var(--landing-fg)] ui:no-underline ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-[var(--landing-fg)]"
+    class="er-course ui:flex ui:h-full ui:flex-col ui:rounded-[4px] ui:text-[var(--landing-fg)] ui:no-underline ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-[var(--landing-fg)]"
   >
     {@render body()}
   </a>
 {:else}
-  <div
-    class="ui:flex ui:h-full ui:flex-col ui:overflow-hidden ui:rounded-2xl ui:border ui:border-[var(--landing-border)] ui:bg-[var(--landing-card)] ui:text-[var(--landing-fg)]"
-  >
+  <div class="ui:flex ui:h-full ui:flex-col ui:text-[var(--landing-fg)]">
     {@render body()}
   </div>
 {/if}
+
+<style>
+  .er-course h3 {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.2s ease;
+  }
+
+  .er-course:hover h3,
+  .er-course:focus-visible h3 {
+    text-decoration-color: #ffb81f;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .er-course h3 {
+      transition: none;
+    }
+  }
+</style>

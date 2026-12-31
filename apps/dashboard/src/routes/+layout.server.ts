@@ -9,6 +9,7 @@ import { getOrgSiteInfo } from '$features/app/layout-setup';
 import { getUploadLimits } from '$lib/utils/config/upload-limits';
 import { resolveOrgSiteOgWarmUrl } from '$lib/utils/functions/org-site-og-url';
 import { resolveOrgTheme } from '$lib/utils/functions/org-theme';
+import { isSelfSignupDisabled } from '@cio/utils/functions/self-signup';
 
 export const ssr = true;
 
@@ -22,6 +23,7 @@ interface LoadOutput {
   localeCookie: string;
   locals: App.Locals;
   uploadLimits: UploadLimits;
+  selfSignupDisabled: boolean;
 }
 
 export const load = async ({ url, cookies, request, locals }): Promise<LoadOutput> => {
@@ -60,7 +62,8 @@ export const load = async ({ url, cookies, request, locals }): Promise<LoadOutpu
     serverLang: request.headers?.get('accept-language') || '',
     localeCookie: cookies.get('classroomio_locale') || '',
     locals,
-    uploadLimits: getUploadLimits()
+    uploadLimits: getUploadLimits(),
+    selfSignupDisabled: isSelfSignupDisabled(env.DISABLE_SELF_SIGNUP)
   };
 
   const loadMs = Math.round((performance.now() - loadStart) * 100) / 100;

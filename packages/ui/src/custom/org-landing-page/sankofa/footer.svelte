@@ -26,10 +26,8 @@
 </script>
 
 <EditableLandingSection sectionKey="footer">
-  <div class="ui:px-4 ui:pt-6 ui:pb-4 ui:md:px-6 ui:md:pb-6">
-    <footer
-      class="ui:mx-auto ui:max-w-[1180px] ui:rounded-3xl ui:bg-[var(--landing-fg)] ui:px-6 ui:py-12 ui:text-[var(--landing-bg)] ui:md:px-10 ui:md:py-16"
-    >
+  <footer class="ui:bg-[var(--landing-fg)] ui:px-5 ui:pt-16 ui:pb-8 ui:text-[var(--landing-bg)] ui:md:px-8 ui:md:pt-24">
+    <div class="ui:mx-auto ui:max-w-[1180px]">
       <div class="ui:grid ui:gap-12 ui:lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] ui:lg:gap-16">
         <div>
           <a
@@ -39,7 +37,7 @@
             <EastRiverWordmark tone="onDark" />
           </a>
           {#if tagline}
-            <p class="ui:mt-5 ui:max-w-[12em] ui:text-4xl ui:leading-[1.05] ui:md:text-5xl" style={displayFont}>
+            <p class="ui:mt-8 ui:max-w-[12em] ui:text-4xl ui:leading-[1] ui:md:text-6xl" style={displayFont}>
               {tagline}
             </p>
           {/if}
@@ -67,7 +65,9 @@
           <div class="ui:grid ui:grid-cols-2 ui:gap-8">
             {#each footer.columns as column (column.id)}
               <div>
-                <h2 class="ui:m-0 ui:text-[12px] ui:font-semibold ui:tracking-[0.16em] ui:uppercase">
+                <h2
+                  class="ui:m-0 ui:border-t ui:border-[var(--landing-bg)]/25 ui:pt-4 ui:text-[12px] ui:font-bold ui:tracking-[0.18em] ui:uppercase ui:text-[#FFB81F]"
+                >
                   {column.heading}
                 </h2>
                 <ul class="ui:mt-4 ui:list-none ui:space-y-2 ui:p-0">
@@ -90,7 +90,7 @@
 
       {#if visibleBottomText || bottomLinks.length > 0}
         <div
-          class="ui:mt-12 ui:flex ui:flex-col ui:gap-3 ui:border-t ui:border-[var(--landing-bg)]/15 ui:pt-6 ui:text-xs ui:text-[var(--landing-bg)]/70 ui:sm:flex-row ui:sm:items-center ui:sm:justify-between"
+          class="ui:mt-16 ui:flex ui:flex-col ui:gap-3 ui:border-t ui:border-[var(--landing-bg)]/15 ui:pt-6 ui:text-xs ui:text-[var(--landing-bg)]/70 ui:sm:flex-row ui:sm:items-center ui:sm:justify-between"
         >
           {#if visibleBottomText}
             <p class="ui:m-0">{visibleBottomText}</p>
@@ -111,6 +111,6 @@
           {/if}
         </div>
       {/if}
-    </footer>
-  </div>
+    </div>
+  </footer>
 </EditableLandingSection>

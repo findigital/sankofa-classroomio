@@ -32,7 +32,8 @@
       org,
       locals: page.data?.locals,
       user: $user,
-      appInitApi
+      appInitApi,
+      selfSignupDisabled: page.data?.selfSignupDisabled
     })
   );
 
@@ -42,7 +43,8 @@
       locals: page.data?.locals,
       user: $user,
       profile: $profile,
-      appInitApi
+      appInitApi,
+      selfSignupDisabled: page.data?.selfSignupDisabled
     })
   );
 

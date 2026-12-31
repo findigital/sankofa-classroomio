@@ -288,6 +288,7 @@ export default defineConfig({
               '/self-hosted/configuration/integrations',
               '/self-hosted/configuration/ai',
               '/self-hosted/configuration/fellow-pace',
+              '/self-hosted/configuration/self-signup',
               '/self-hosted/enterprise'
             ]
           },
