@@ -94,6 +94,7 @@
   const brandLabel = $derived(eastRiver ? EAST_RIVER_LOGO_ALT : brandName || appBrandName());
   const brandAvatarUrl = $derived(logoName !== undefined ? logoUrl : $currentOrg.avatarUrl);
   const showBlockFooter = $derived(page.data.isOrgSite === false);
+  const hideSignupFooter = $derived(isLogin && !!page.data.selfSignupDisabled);
 </script>
 
 <div
@@ -185,7 +186,7 @@
           </div>
         {/if}
       </Card.Content>
-      {#if !showOnlyContent}
+      {#if !showOnlyContent && !hideSignupFooter}
         <Card.Footer class="flex-col gap-2 border-t pt-6">
           <p class="ui:text-muted-foreground text-center text-sm">
             {#if isLogin}

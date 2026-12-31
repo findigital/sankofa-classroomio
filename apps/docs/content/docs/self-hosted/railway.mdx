@@ -131,7 +131,7 @@ Redeploy **cio-dashboard**, then **cio-api**, so both pick up the newly generate
 
 ### 10. Open the app and sign up
 
-Open the generated dashboard URL in a **new browser tab** and **sign up** to create your first account.
+Sign up is closed by default. Add `DISABLE_SELF_SIGNUP=false` to both `cio-api` and `cio-dashboard` and redeploy them, then open the generated dashboard URL in a **new browser tab** and **sign up** to create your first account. Remove the variable again afterwards ([Self sign up](/self-hosted/configuration/self-signup)).
 
 ![The running ClassroomIO dashboard sign-up page on the Railway domain](/docs/railway-12-signup.webp)
 

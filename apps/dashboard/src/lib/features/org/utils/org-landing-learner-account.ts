@@ -21,6 +21,7 @@ export interface OrgLandingLearnerAccountOptions {
   org: AccountOrg;
   organizations?: OrganizationMembership[];
   hasPendingInvite?: boolean;
+  selfSignupDisabled?: boolean;
   inert?: boolean;
 }
 
@@ -31,6 +32,7 @@ export function getOrgLandingLearnerAccount({
   org,
   organizations = [],
   hasPendingInvite = false,
+  selfSignupDisabled = false,
   inert = false
 }: OrgLandingLearnerAccountOptions): LandingLearnerAccount | undefined {
   if (!isLoggedIn) {
@@ -72,7 +74,7 @@ export function getOrgLandingLearnerAccount({
     : [{ key: 'accountSettings', label: t.get('landing.learner_menu.account_settings'), href: '/lms/settings' }];
 
   const inviteOnly = org.settings?.signup?.inviteOnly ?? false;
-  const showNote = !isMember && !hasPendingInvite && !org.disableSignup && !inviteOnly;
+  const showNote = !isMember && !hasPendingInvite && !org.disableSignup && !inviteOnly && !selfSignupDisabled;
   const note = showNote ? t.get('landing.learner_menu.not_enrolled_note') : undefined;
 
   const email = profile.email ?? '';
@@ -107,6 +109,7 @@ export interface ResolveOrgLandingLearnerAccountOptions {
     data?: { success?: boolean; organizations?: OrganizationMembership[] } | null;
     pendingOrgInvite?: unknown;
   };
+  selfSignupDisabled?: boolean;
   inert?: boolean;
 }
 
@@ -116,6 +119,7 @@ export function resolveOrgLandingLearnerAccount({
   user,
   profile,
   appInitApi,
+  selfSignupDisabled = false,
   inert = false
 }: ResolveOrgLandingLearnerAccountOptions): LandingLearnerAccount | undefined {
   if (!org) {
@@ -144,6 +148,7 @@ export function resolveOrgLandingLearnerAccount({
     org,
     organizations,
     hasPendingInvite,
+    selfSignupDisabled,
     inert
   });
 }

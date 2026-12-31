@@ -1,0 +1,40 @@
+---
+title: Self sign up
+description: Close public account registration so only invited people can create an account.
+---
+
+Self sign up is **off by default**. Nobody can create an account from the login page; people get an account through an invitation or an admin adding them.
+
+## Environment variable
+
+Set the same value on **both** the API and the dashboard services.
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `DISABLE_SELF_SIGNUP` | `true` | Blocks account registration unless the person was invited |
+
+Any value other than `false` keeps sign up closed, including leaving it unset. Set it to `false` to let anyone register again. The bundled Docker Compose files pass the variable from your root `.env` to both services.
+
+```bash title=".env"
+DISABLE_SELF_SIGNUP=true
+```
+
+Restart both services after changing the variable.
+
+## First admin on a fresh install
+
+The first admin also signs up through `/signup`, so a new install needs sign up open once. Set `DISABLE_SELF_SIGNUP=false`, create the admin account and the organization, then remove the variable or set it back to `true` and restart both services.
+
+## What changes when it is on
+
+- The login page has no sign up link, and `/signup` redirects to `/login` unless it was opened from an invitation.
+- The API answers `403` with code `SIGNUP_DISABLED` to an email and password registration from someone who was not invited.
+- Google can only create an account for an email address an organization has invited or added to its roster. Existing accounts still sign in with Google.
+- Signed in users cannot join an organization they were not invited to, and the landing page hides the **Join academy** button.
+
+## What keeps working
+
+- Existing users sign in, and **Forgot password** resets their password.
+- Team invitations, invitation links, course invite links, and learners an admin adds or imports. The invitation opens the sign up form, and the API accepts that registration.
+
+People who open an invitation link that is not addressed to their email sign up with email and password. The Google button is shown only for email invitations.

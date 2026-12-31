@@ -21,6 +21,7 @@ interface OrgLandingAuthActionOptions {
   org: AccountOrg | PublicOrg;
   organizations?: OrganizationMembership[];
   hasPendingInvite?: boolean;
+  selfSignupDisabled?: boolean;
 }
 
 /**
@@ -32,7 +33,8 @@ export function getOrgLandingAuthAction({
   isInitialized,
   org,
   organizations = [],
-  hasPendingInvite = false
+  hasPendingInvite = false,
+  selfSignupDisabled = false
 }: OrgLandingAuthActionOptions): LandingNavAuthAction | undefined {
   if (!isLoggedIn) {
     return { label: t.get('navigation.login'), href: '/login' };
@@ -64,7 +66,7 @@ export function getOrgLandingAuthAction({
   }
 
   const inviteOnly = org.settings?.signup?.inviteOnly ?? false;
-  if (hasPendingInvite || org.disableSignup || inviteOnly) {
+  if (hasPendingInvite || org.disableSignup || inviteOnly || selfSignupDisabled) {
     return undefined;
   }
 
@@ -82,13 +84,15 @@ export interface ResolveOrgLandingAuthActionOptions {
     data?: { success?: boolean; organizations?: OrganizationMembership[] } | null;
     pendingOrgInvite?: unknown;
   };
+  selfSignupDisabled?: boolean;
 }
 
 export function resolveOrgLandingAuthAction({
   org,
   locals,
   user,
-  appInitApi
+  appInitApi,
+  selfSignupDisabled = false
 }: ResolveOrgLandingAuthActionOptions): LandingNavAuthAction | undefined {
   if (!org) {
     return undefined;
@@ -104,7 +108,8 @@ export function resolveOrgLandingAuthAction({
     isInitialized,
     org,
     organizations,
-    hasPendingInvite
+    hasPendingInvite,
+    selfSignupDisabled
   });
 }
 
