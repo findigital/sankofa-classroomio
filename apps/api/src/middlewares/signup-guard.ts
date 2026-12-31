@@ -7,6 +7,14 @@ import {
 } from '@cio/db/queries/organization';
 
 import { env } from '@cio/core/config/env';
+import {
+  isSignupInviteKind,
+  SIGNUP_INVITE_KIND_HEADER,
+  SIGNUP_INVITE_TOKEN_HEADER,
+  type SignupInvite
+} from '@cio/utils/functions/self-signup';
+
+import { isInvitedSignup, isSelfSignupClosed } from '@api/services/auth/self-signup';
 
 type OrgSettings = {
   signup?: {
@@ -41,6 +49,11 @@ const SIGNUP_DISABLED = {
 const INVITE_REQUIRED = {
   code: 'INVITE_REQUIRED',
   message: 'This organization requires an invitation to sign up'
+} as const;
+
+const SELF_SIGNUP_DISABLED = {
+  code: 'SIGNUP_DISABLED',
+  message: 'Signup is by invitation only'
 } as const;
 
 const isSelfHosted = env.PUBLIC_IS_SELFHOSTED === 'true';
@@ -90,6 +103,30 @@ async function canProceedWithoutOrgContext(c: Context) {
   return checkEmailExistsInOrg(firstOrg.id, email);
 }
 
+function getSignupInviteHeaders(c: Context): SignupInvite | null {
+  const kind = c.req.header(SIGNUP_INVITE_KIND_HEADER);
+  const token = c.req.header(SIGNUP_INVITE_TOKEN_HEADER);
+  if (!isSignupInviteKind(kind) || !token) return null;
+
+  return { kind, token };
+}
+
+async function rejectUninvitedSignup(c: Context) {
+  const { email, parseFailed } = await getSignupEmail(c);
+
+  if (parseFailed) {
+    return c.json(INVALID_REQUEST, 400);
+  }
+
+  if (!email) {
+    return c.json(EMAIL_REQUIRED, 400);
+  }
+
+  const invited = await isInvitedSignup(email, getSignupInviteHeaders(c));
+
+  return invited ? null : c.json(SELF_SIGNUP_DISABLED, 403);
+}
+
 function isInviteOnlySignup(settings: OrgSettings | null) {
   return settings?.signup?.inviteOnly ?? false;
 }
@@ -114,7 +151,10 @@ async function handleInviteOnlySignup(c: Context, next: Next, orgId: string) {
 }
 
 /**
- * Enforces organization-level signup restrictions server-side.
+ * Enforces signup restrictions server-side.
+ *
+ * While `DISABLE_SELF_SIGNUP` is on, every signup is rejected unless the email was invited or added to an
+ * organization, or the `cio-invite-kind` and `cio-invite-token` headers name a usable invite link.
  *
  * When the `cio-org-id` header is present the middleware looks up the org and
  * rejects the request when:
@@ -127,6 +167,11 @@ async function handleInviteOnlySignup(c: Context, next: Next, orgId: string) {
  *     signup email is already an organization member (e.g. invited, profile_id null).
  */
 export const signupGuard: MiddlewareHandler = async (c, next) => {
+  if (isSelfSignupClosed()) {
+    const rejection = await rejectUninvitedSignup(c);
+    if (rejection) return rejection;
+  }
+
   const orgId = c.req.header('cio-org-id');
 
   if (!orgId) {

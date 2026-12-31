@@ -10,6 +10,7 @@ import {
 } from './auth/email-verification';
 
 import { betterAuth } from 'better-auth/minimal';
+import { allowsSocialSignup } from './auth/hooks/self-signup-gate';
 import { createProfileHook } from './auth/hooks/create-profile';
 import { customSession } from 'better-auth/plugins/custom-session';
 import { db } from '@db/drizzle';
@@ -111,6 +112,13 @@ const authInstance = betterAuth({
   databaseHooks: {
     user: {
       create: {
+        before: async (user, ctx) => {
+          const allowed = await allowsSocialSignup(user.email, ctx?.path);
+          if (!allowed) {
+            console.warn('[auth] databaseHooks.user.create.before: self sign up is disabled', { path: ctx?.path });
+            return false;
+          }
+        },
         after: async (user) => {
           console.log('[auth] databaseHooks.user.create.after: running', { userId: user.id });
           await createProfileHook(user);
